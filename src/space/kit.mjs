@@ -24,9 +24,9 @@ export function studio(bg=0xf7dfb6,options={},lamps={}){
 }
 export function sky(w,bottom,top,sun=null){
   const u={low:{value:col(bottom)},high:{value:col(top)},sun:{value:V(.48,.23,-1).normalize()},glow:{value:col(sun??0)},size:{value:.08}};
-  const o=mesh(w.root,new T.SphereGeometry(125,32,12),new T.ShaderMaterial({
-    uniforms:u,side:T.BackSide,depthWrite:false,
-    vertexShader:'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',
+  const o=mesh(w.root,w.ortho?new T.PlaneGeometry(2,2):new T.SphereGeometry(125,32,12),new T.ShaderMaterial({
+    uniforms:u,side:w.ortho?T.DoubleSide:T.BackSide,depthWrite:false,
+    vertexShader:w.ortho?'varying vec3 dir;void main(){dir=vec3(position.x*.72,position.y*.42+.19,-1.);gl_Position=vec4(position.xy,.999,1.);}':'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}',
     fragmentShader:'varying vec3 dir;uniform vec3 low,high,sun,glow;uniform float size;void main(){vec3 d=normalize(dir);float l=distance(d,sun);vec3 c=mix(low,high,smoothstep(-.13,.63,d.y));gl_FragColor=vec4(c+glow*(1.-smoothstep(size,size+.004,l)+.62*exp(-l*6.)),1.);\n#include <colorspace_fragment>\n}'
   }));
   o.castShadow=false;o.frustumCulled=false;o.renderOrder=-2;return u;

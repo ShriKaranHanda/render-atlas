@@ -1,2 +1,3 @@
 import {shadows} from './shadows.mjs';
-export const chapters={2:shadows};
+import {lighting} from './lighting.mjs';
+export const chapters={1:lighting,2:shadows};
