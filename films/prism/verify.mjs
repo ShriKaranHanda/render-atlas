@@ -2,6 +2,7 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import './verify-type.mjs';
 
 const master='Showcase/Render-Atlas-The-Reveal-Prism.mp4';
 const base='.work/prism',number=j=>j.toString().padStart(4,'0');

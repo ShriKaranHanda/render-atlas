@@ -17,8 +17,8 @@ function lettering(faces,weight,s,tracking){
         if(key==='close')shape.currentPath.closePath();
         else shape[key](...v);
       }
-      const geo=new T.ExtrudeGeometry(shape.toShapes(false),{curveSegments:8,depth:.118,
-        bevelEnabled:true,bevelSegments:3,bevelSize:.0052,bevelThickness:.0072});
+      const geo=new T.ExtrudeGeometry(shape.toShapes(),{curveSegments:12,depth:.118,
+        bevelEnabled:true,bevelSegments:3,bevelSize:.003,bevelThickness:.005});
       geo.translate(-width*.5,-.361,-.118);
       letters.push({geo,offset:x+width*.5});
     }
@@ -60,7 +60,7 @@ export function titles(faces){
   const w={scene};lights(w,{sky:0xfbfaff,ground:0xc0a3ed,fill:1.68,power:3.21,pos:[-4,5,6]});
   const clock={value:0},inks=[0,1,2].map(v=>alloy(v,clock));
   const root=group(scene),lines=[];
-  function line(s,x,y,size,{weight=680,tracking=weight===680?-.046:-.024,ink=0,align='left',plate=false,
+  function line(s,x,y,size,{weight=680,tracking=weight===680?-.023:-.014,ink=0,align='left',plate=false,
     maxWidth=1810,angle=.055,z=10,reveal=0,span=.6,stagger=.16,enter=0,exit=null,drift=0}={}){
     const {letters,width}=lettering(faces,weight,s,tracking);
     const k=Math.min(size,maxWidth/width);
@@ -93,7 +93,8 @@ export function titles(faces){
         g.visible=v>0;
         g.position.y=-.115*(1-v);
         g.rotation.x=-(1-v)*1.36;
-        g.position.z=-.21*(1-v);
+        // Keep the rotating face in front of a raised label during its entrance.
+        g.position.z=(plate ? .55 : -.21)*(1-v);
       }
     });
     return o;

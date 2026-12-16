@@ -66,7 +66,7 @@ function ending(faces){
     phase:TAU*i/34+.73*random(),r:.36+random()*3.11,y:(random()-.5)*6.21,
     color:[0x8450fa,0xca9aff,0xf1d7ff][Math.floor(i/115)]
   }));
-  labels.line('Render Atlas',-306,64,212,{maxWidth:1142,angle:.06,tracking:-.059,ink:1,reveal:2.02,enter:56,span:.57});
+  labels.line('Render Atlas',-306,64,212,{maxWidth:1142,angle:.06,tracking:-.037,ink:1,reveal:2.02,enter:56,span:.57});
   labels.line('ratlas.shrikaranhanda.com',-293,-131,78,{maxWidth:1134,weight:535,reveal:2.35,enter:39,span:.49});
   return {w,labels,render(r,t){
     const align=ramp(t,.21,1.89),shift=ramp(t,.95,2.01);
@@ -89,7 +89,7 @@ function ending(faces){
 }
 function chapterTitle(labels,c,title){
   const item=String(c).padStart(2,'0');
-  labels.line(item+'   /   '+title,-849,-390,80,{maxWidth:1180,plate:true,ink:1,span:0,angle:.085,z:110});
+  labels.line(item+'  /  '+title,-849,-390,80,{maxWidth:1180,plate:true,ink:1,span:0,angle:.025,z:110});
 }
 function lesson(faces,c){
   const [title,which]=reel[c-2],labels=titles(faces);

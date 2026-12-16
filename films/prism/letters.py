@@ -1,6 +1,7 @@
-"""Extract the bundled Inter outlines. The renderer extrudes each contour into a mesh."""
+"""Resolve overlapping Inter outlines before triangulating the 3D letters."""
 import json
 from pathlib import Path
+import pathops
 from fontTools.ttLib import TTFont
 from fontTools.pens.basePen import BasePen
 from fontTools.varLib.instancer import instantiateVariableFont
@@ -33,9 +34,15 @@ for weight in (535, 680):
     data = {}
     for code in [*range(32,127),183]:
         glyph = glyphs[mapping[code]]
+        # Variable type can double back on itself inside a single contour,
+        # especially at the joins in M, W and V. A font rasterizer applies
+        # the nonzero winding rule there. A mesh needs simple contours first.
+        outline = pathops.Path()
+        glyph.draw(outline.getPen(glyphSet=glyphs))
+        outline.simplify(fix_winding=True, clockwise=True)
         pen = Outlines(glyphs)
-        glyph.draw(pen)
-        data[chr(code)] = [glyph.width / units, pen.edges]
+        outline.draw(pen)
+        data[chr(code)] = [glyph.width / units, pen.edges, outline.area / units**2]
     faces[weight] = data
 
 output = root / '.work/prism/letters.json'

@@ -10,8 +10,9 @@ From the project root, install Node.js, Chrome, Blender, clang++, Python and FFm
 npm ci
 npm run build
 python3 -m venv .work/film/venv
-.work/film/venv/bin/python -m pip install 'fonttools[woff]' numpy scipy
+.work/film/venv/bin/python -m pip install 'fonttools[woff]' skia-pathops numpy scipy
 .work/film/venv/bin/python films/prism/letters.py
+node films/prism/verify-type.mjs
 .work/film/venv/bin/python films/music.py --reveal
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python-exit-code 1 -P films/prism/opening.py -- --full
 node films/prism/engines.mjs blender
