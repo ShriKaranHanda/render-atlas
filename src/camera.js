@@ -1,33 +1,33 @@
 // Camera studies. Image-space experiments use the same Cycles plate.
 ;(()=>{
 const post=[
-["HDR keeps brightness values above display white until the scene is ready to display.","Watch the bright bands. Lowering exposure can reveal bright detail only if the original values survived.","Clipped first","HDR retained","Exposure reduction"],
-["A tone mapper fits a wide range of scene brightness into the range a display can show.","The brightest bands merge into white on the left. A curve separates them again.","Hard clip","Soft shoulder","Light level"],
-["ACES is a color management system. Its display transforms shape contrast, hue and highlight roll-off.","Compare the bright bands and middle tones. This small curve fit illustrates the response, without a full ACES pipeline.","Hard clip","ACES-style fit","Light level"],
-["A filmic curve eases into dark shadows and bright highlights to compress a wide range of light.","Look for separation between bright bars as light increases. The curved line shows where that compression happens.","Linear clip","Filmic curve","Light level"],
-["AgX maps scene light for display and lets very bright colors fade toward white.","Compare the sunlit plaster and metal. The AgX image retains gradations near white.","Standard","AgX","Blend"],
-["Color grading changes the palette and contrast of an image to guide its mood.","Cool shadows separate from the amber window light while the layout stays fixed.","Original","Split tones","Grade mix"],
-["A look-up table stores output colors so a renderer can apply the same color transform repeatedly.","The patches at the bottom pass through the same three color tables as the room.","Original","Color table","Table mix"],
-["Automatic exposure gradually compensates when you move between different light levels.","When the lights dim, the fixed camera stays dark. The adapting view slowly recovers.","Fixed","Adapting","Adaptation speed"],
-["EV100 describes an exposure setting normalized to ISO 100. One stop changes exposure by a factor of two.","Raise EV100 to darken the scene. The change in stops is shown against the reference exposure.","Reference","Adjusted EV","EV100"],
-["Local exposure adjusts brightness differently across an image to preserve contrast in both light and shade.","See how the shaded staircase lifts without blowing out the bright sculpture.","Global","Local lift","Shadow lift"],
-["Bloom spreads light from very bright pixels into their neighbors.","Watch the halo around the brightest glints. The edges farther away stay sharp.","No bloom","Bloom","Glow radius"],
-["Bright light reflecting inside a lens can produce colored ghosts across the frame.","Trace the line of disks through the image center as the light moves.","Clean lens","Flare","Flare strength"],
-["Some anamorphic lenses stretch bright flares into long horizontal streaks.","Compare the round halo with the narrow blue streak at the same light position.","Round halo","Streak","Streak length"],
-["Depth of field is the range of distances that look sharp around the focus plane.","The staircase goes soft while the central sphere stays in focus.","Deep focus","Shallow focus","Blur amount"],
-["Bokeh describes the quality and shape of out-of-focus highlights.","These lights have equal blur radii. Changing the aperture shape gives the disks six sides.","Round opening","Six blades","Defocus"],
-["A camera records light over a stretch of time, so movement can leave a streak.","The whole room smears during a fast pan and sharpens when the camera slows.","Short exposure","Long exposure","Shutter time"],
-["A moving object can blur along its own path while the camera stays still.","The brass ball streaks along its path. The fixed background stays sharp.","Frozen","Object blur","Shutter time"],
-["A lens can focus different wavelengths differently, separating colors near edges.","Check the far edges. The color channels increasingly disagree as you move away from center.","Aligned","Color fringe","Separation"],
-["Vignetting darkens the image toward the corners.","The center holds its brightness while the edges recede.","Even","Vignette","Falloff"],
-["Film grain adds fine, fluctuating texture to the image.","Look at the flat wall. Its texture changes with each frame.","Clean","Grain","Grain size"],
-["Lens distortion bends straight lines away from their ideal projection.","Watch the straight grid lines bow near the corners. The center barely moves.","Rectilinear","Barrel","Distortion"],
-["Sharpening increases local contrast along edges.","Inspect the fine grooves on the pedestal. Strong sharpening creates bright and dark outlines.","Soft","Sharpened","Strength"],
-["Aperture controls the opening, shutter time controls duration, and ISO changes the response to captured light.","Here aperture and shutter stay fixed. Each doubling of ISO brightens the image by one stop in this exposure model.","ISO 100","Variable ISO","Sensitivity"],
-["A cinematic camera combines framing, lens and focus controls into a deliberate shot.","The viewfinder marks a wide crop. The focus pull shifts attention from the background to the sculpture.","Wide master","Focus pull","Focus speed"],
-["A longer focal length narrows the angle of view for a fixed sensor.","The camera stays put, so perspective remains the same. Watch the edges disappear as the focal length grows.","28 mm","Longer lens","Focal length"],
-["Small changes to camera position or rotation make the entire frame move.","All objects shift together. Increasing the amplitude makes the camera feel less steady.","Tripod","Handheld","Amplitude"],
-["White balance adjusts the color channels so a neutral object looks neutral under colored light.","Use the pale sculpture as a reference. Cool correction offsets the room’s amber cast.","Warm cast","Corrected","Correction"]
+["HDR keeps track of very bright light. Turn down a photo of a sunny sky and you may find detail in clouds that looked white.","Dim both views. The brightest bars in A all turn the same gray. In B you can still tell which ones were brighter.","Brightness lost","Brightness saved","Dim the image"],
+["Tone mapping fits bright sunlight and deep shade onto one screen. Think of seeing both a room and the view out its window.","Raise the light level. Bright bars in A turn solid white together. B squeezes their brightness into smaller steps.","Cut off at white","Fit to screen","Light level"],
+["ACES helps film crews keep colors consistent across cameras and screens. One step decides how a bright light fades to white.","Look at the orange bars. This simplified curve makes the brightest ones fade toward white gradually in B.","Cut off at white","ACES example","Light level"],
+["A filmic curve softens the jump to white or black, like a photo where you can still see folds in a sunlit white shirt.","Raise the light level. The line under B bends near the top. Bright bars stay distinct for longer before reaching white.","Sharp cutoff","Gentle curve","Light level"],
+["AgX is a way to turn a scene’s brightness into screen colors. Very bright colors turn pale as they approach white.","Move the slider right. Look at the bright loops of the white sculpture in B. More of their rounded shape comes through.","Standard","AgX","Amount of AgX"],
+["Color grading sets a mood by changing colors. The same room can feel cooler if the shadows turn blue.","Watch the wall by the stairs and the dark pedestal in B. Increase the effect to cool the shadows while keeping the sun warm.","Original colors","Cool shadows","Color change"],
+["A LUT is a lookup table for colors. It can give every shot the same look by replacing each color with a chosen one.","Move the slider. The colored strip and the room in B follow the same replacement rules. Look for the shift toward pink.","Original colors","Color replacements","Effect strength"],
+["A camera can adjust to a change in brightness, like your eyes getting used to a dark cinema.","Watch the stairs after the light changes. A stays too dark or bright. B gradually brings the steps back into view.","Fixed exposure","Adjust automatically","Adjustment speed"],
+["EV100 is a camera exposure number based on ISO 100. One step higher means half as much exposure, so the picture gets darker.","Raise B from 15 to 16. The room gets darker even though the sun and shadows stay in the same places.","EV100 of 15","Change EV100","EV100"],
+["Local exposure adjusts parts of a photo separately. It can brighten a dark doorway while keeping a sunny wall bright.","Brighten the shadows. Look at the stairs in B and then at the white sculpture. The stairs change more.","One setting","Lift dark areas","Shadow brightness"],
+["Bloom is the soft glow that spreads beyond a bright spot, like the halo around a streetlight at night.","Widen the glow. In B light spills past the white sculpture and softens the edges around the bright arch.","No glow","Soft glow","Glow width"],
+["A bright light can bounce around inside a lens and leave extra colored spots across the picture.","Follow the moving light. In B a row of faint shapes crosses the room. Turn up the effect to see them more clearly.","Light alone","Extra reflections","Flare strength"],
+["Some wide movie lenses turn a bright light into a long horizontal streak. You might see one across a car’s headlights.","Follow the bright spot. Drag the slider right to stretch the thin blue line across B.","Round glow","Wide streak","Streak length"],
+["Depth of field is how much of a scene looks sharp from near to far. In a portrait the face can be sharp and the park behind it soft.","Turn up the blur. Compare the steps behind the shiny ball with the ball itself. The steps lose their edges first.","More in focus","Less in focus","Background blur"],
+["Bokeh is the look of the blur. Out-of-focus fairy lights may become circles or little shapes with straight sides.","Make the lights bigger. A has round spots. In B the lens opening has six sides and so do the lights.","Circles","Six-sided lights","Blur size"],
+["A camera gathers light for a short time. If it moves during that time, even a still room can look streaky.","Pause at 1 s during a fast pan. Lengthen the shutter time and watch the whole room smear sideways in B.","Quick snapshot","Longer exposure","Shutter time"],
+["One moving object can leave a streak while everything else stays sharp, like a passing bike in front of a building.","At 1 s, increase the shutter time. Only the gold ball leaves a trail in B. Look at the sharp stairs behind it.","Sharp ball","Moving blur","Shutter time"],
+["A lens can bend colors by slightly different amounts. A dark edge against a bright sky may pick up a thin colored rim.","Increase the separation. Check the outlines near the left and right edges of B for blue and orange fringes.","Colors line up","Colored rims","Color separation"],
+["A vignette darkens the corners of a picture. Your eye tends to settle on the brighter subject in the middle.","Darken the edges of B. Compare the top corners with the shiny ball in the middle.","Even brightness","Dark corners","Corner darkness"],
+["Film grain is a pattern of tiny light and dark specks, like the texture of an old photograph.","Watch the plain wall above the stairs. Make the grain larger to see the specks changing from frame to frame in B.","Clean picture","Film grain","Grain size"],
+["A lens can make straight lines appear curved. A wide-angle shot might make a doorway look bowed.","Look near the corners. Increase the bend and follow the grid lines in B as they curve with the room.","Straight lines","Curved lines","Bend"],
+["Sharpening makes an edge stand out by making its light side lighter and its dark side darker.","Look at the grooves below the white sculpture. Raise the strength. Too much adds bright outlines around the edges in B.","Soft edges","Sharper edges","Strength"],
+["Aperture is how wide the lens opens. Shutter time is how long light gets in. ISO changes how bright that light looks in the photo.","Imagine shooting indoors. Keep the opening and time fixed, then raise ISO in B. The whole room brightens.","ISO 100","Raise ISO","ISO"],
+["A movie camera lets you decide what gets attention. Shifting focus from one subject to another can guide your eye without a cut.","Look inside the wide frame in B. Watch focus shift between the white sculpture on the left and the stairs on the right.","Full picture","Changing focus","Focus speed"],
+["A longer lens shows a narrower view. A smaller camera sensor also captures less of the scene, like cropping a photo.","Keep the sensor at 36 mm. Increase the lens length and watch the ball fill B as the sides of the room disappear.","28 mm lens","Longer lens","Focal length"],
+["Small camera movements can make a shot feel handheld, like a phone video taken while walking.","Turn up the shake. The arch, stairs and balls all shift together in B. A stays steady.","Tripod","Handheld","Shake strength"],
+["White balance helps a white object look white under colored light. Think of a white shirt in a yellow room.","Use the white sculpture as your guide. Cool the picture in B until the warm tint fades. Too far and it turns blue.","Warm tint","Cooler balance","Cooling"]
 ];
 const W=960,H=540, pi=Math.PI, mint='#a6f4ca',orange='#ffb283',ink='#121923';
 const fill=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
@@ -52,6 +52,12 @@ function plate(i,u){
   if(cache.size>14)cache.clear();
   const c=surface(); c.drawImage(image('gi'),0,0,W,H);
   if(i===21){c.filter='blur(1px)';c.drawImage(c.canvas,0,0);c.filter='none'}
+  let neighborhood;
+  if(i===9){
+    const soft=surface();
+    soft.filter='blur(24px)';soft.drawImage(c.canvas,0,0);
+    neighborhood=soft.getImageData(0,0,W,H).data;
+  }
   const a=c.getImageData(0,0,W,H),p=a.data,src=p.slice();
   const table=[[],[],[]];
   for(let k=0;k<256;k++){
@@ -65,9 +71,12 @@ function plate(i,u){
       let v=p[k+j];
       if(i===5)v+=(j===0?l*78-54:j===1?14:52-80*l)*u*1.6;
       if(i===6)v+=(table[j][v]-v)*u;
-      if(i===9)v+=u*110*Math.sin(l*pi)*(1-l);
+      if(i===9){
+        const nearby=(neighborhood[k]+2*neighborhood[k+1]+neighborhood[k+2])/1020;
+        v+=u*130*Math.sin(l*pi)*(1-nearby)**1.5;
+      }
       if(i===17)v=sample(1+(j-1)*.027*u,j);
-      if(i===20)v=sample(.82+u*.0000019*(dx*dx+dy*dy),j);
+      if(i===20)v=sample(1+u*(.0000013*(dx*dx+dy*dy)-.37),j);
       if(i===21&&x>2&&x<W-3&&y>2&&y<H-3)v+=u*5*(v-(src[k+j-8]+src[k+j+8]+src[k+j-8*W]+src[k+j+8*W])/4);
       if(i===26)v*=1+u*(j-1)*.34;
       p[k+j]=v;
@@ -76,8 +85,13 @@ function plate(i,u){
   c.putImageData(a,0,0);
   if(i===6)for(let j=0;j<12;j++){let v=j*22;fill(c,150+j*55,436,54,38,'rgb('+[v,255-v,150].map((s,k)=>s+(table[k][s]-s)*u).join(',')+')')}
   if(i===20)for(let j=0;j<=16;j++){
-    const warp=(x,y)=>[480+x/(.85+u*.0000016*(x*x+y*y)),270+y/(.85+u*.0000016*(x*x+y*y))];
-    for(let d=0;d<2;d++)plot(c,Array.from({length:65},(_,k)=>d?warp(j*60-480,k*10-320):warp(k*16-512,j*60-480)),'#ffffff80',1.4)
+    const warp=(x,y)=>{
+      let scale=1;
+      const a=1-.37*u,b=u*.0000013*(x*x+y*y);
+      for(let n=0;n<5;n++)scale-=(scale*(a+b*scale*scale)-1)/(a+3*b*scale*scale);
+      return [480+x*scale,270+y*scale];
+    };
+    for(let d=0;d<2;d++)plot(c,Array.from({length:65},(_,k)=>d?warp(j*60-480,k*10-320):warp(k*18-576,j*60-450)),'#ffffffa0',2.1)
   }
   cache.set(key,c.canvas);return c.canvas;
 }
@@ -112,8 +126,7 @@ function camera(c,i,on,t,u){
   if(!src.naturalWidth)return;
   const draw=(zoom=1,dx=0,dy=0)=>c.drawImage(src,480*(1-zoom)+dx,270*(1-zoom)+dy,W*zoom,H*zoom);
   if([5,6,9,17,20,21,26].includes(i)) {
-    if(!on&&i===20){draw();for(let j=0;j<16;j++){fill(c,j*60,0,1,H,'#ffffff90');fill(c,0,j*60+30,W,1,'#ffffff90')}}
-    else if(!on&&i===21){c.filter='blur(1px)';draw();c.filter='none'}
+    if(!on&&i===21){c.filter='blur(1px)';draw();c.filter='none'}
     else c.drawImage(plate(i,on?u:0),0,0);
     return;
   }
@@ -175,25 +188,25 @@ function camera(c,i,on,t,u){
 }
 Atlas.add(9,post,camera);
 const aa=[
-["Temporal anti-aliasing combines slightly different samples from successive frames to smooth edges.","The thin diagonal flickers when sampled once. Aligned history supplies more coverage samples.","One sample","History blend","History length"],
-["Temporal super resolution combines multiple lower-resolution frames into a higher-resolution result.","Compare the antenna and porthole. Shifting the sample positions can recover thin features.","Low resolution","Reconstructed","Input resolution"],
-["NVIDIA DLSS Super Resolution uses a trained model and frame history to reconstruct detail.","The fine grid shows the goal of reconstruction. This illustration uses extra samples to stand in for a trained network.","Input pixels","Target detail","Input resolution"],
-["AMD FSR is a family of image reconstruction tools. FSR 2 uses motion and previous frames to upscale.","Watch the nose of the craft. Correcting for movement helps reuse detail. This is a model of temporal upscaling.","Scaled input","Aligned history","Input resolution"],
-["Intel XeSS Super Resolution uses a learned model to upscale frames using information across time.","The fine grid illustrates a target result. The arrows indicate motion the upscaler can use to align samples.","Coarse input","Target detail","Input resolution"],
-["Multisample anti-aliasing checks several coverage points per pixel along geometry edges.","Multiple coverage tests produce intermediate colors on the outline. Interior shading can still be evaluated once.","1 sample","Multisample","Sample count"],
-["FXAA finds contrasts in a finished image and smooths probable edges.","The outline softens, but small interior details can lose contrast too.","Unfiltered","Edge filter","Filter mix"],
-["SMAA recognizes patterns in jagged edges to choose where and how to blend pixels.","This directional blend illustrates the goal. Compare the long steps with the small square lights.","Unfiltered","Directional blend","Blend mix"],
-["Reprojection maps samples from an earlier frame to their new screen positions.","On the left, history trails behind the craft. On the right the arrow shows how to align it.","Stale history","Reprojected","Frame interval"],
-["Jitter offsets the sampling grid slightly on successive frames.","The small dots visit different places inside each pixel, sampling both sides of the sloping edge.","Fixed sample","Jittered","Offset range"],
-["A motion vector records how a visible point moves across an image between frames.","The arrows follow the craft, while the fixed background has zero motion.","Color buffer","Motion field","Travel"],
-["Dynamic resolution varies the number of pixels rendered to keep up with a time budget.","The right view gets coarser when the simulated load rises and sharper as it falls.","Fixed scale","Adaptive scale","Load"],
-["Frame generation estimates intermediate pictures to make motion look smoother.","The inserted poses fill gaps between rendered poses. They do not sample new player input.","Rendered poses","With in-betweens","Playback speed"]
+["TAA smooths a jagged edge by remembering earlier pictures. Each frame checks a slightly different spot on the same wing.","Each new frame adds a dot in B. At 2.6 s, look along the dotted line. The squares mix orange and blue where the wing meets the sky.","One frame","Remember past frames","Frames to keep"],
+["A game can draw a small picture, then use detail from earlier pictures to build a larger one. This is temporal upscaling.","Lower the starting resolution. Watch the antenna in A. B shows the goal of filling in extra pixels to keep that thin line visible.","Fewer pixels","More pixels","Starting resolution"],
+["NVIDIA’s DLSS Super Resolution uses trained AI and earlier frames to turn a small picture into a sharper, larger one.","Look at the round window. This shared upscaling example shows the goal of DLSS, FSR and XeSS. It doesn’t run those tools.","Small picture","Upscaling goal","Starting resolution"],
+["AMD’s FSR can enlarge a game image. FSR 2 tracks movement to reuse detail from older frames, like the tip of this moving ship.","Watch the pointed nose as you lower the starting resolution. B shows the shared upscaling goal. This is an illustration of FSR 2.","Small picture","Upscaling goal","Starting resolution"],
+["Intel’s XeSS Super Resolution uses trained AI to combine current and earlier pictures. Think of keeping a moving antenna visible.","Look at the antenna and its tiny light. This is the same upscaling example used for DLSS and FSR. It shows the goal of XeSS.","Small picture","Upscaling goal","Starting resolution"],
+["MSAA checks several spots inside a pixel in one frame. If a wing covers half of them, the pixel can be half wing color and half sky.","Count the dots in a square along the edge. More checks in B give it more shades to smooth out the steps. All checks happen at once.","One spot","Several spots","Checks per pixel"],
+["FXAA looks for sharp color changes in the finished picture. It softens the steps along a slanted edge like the side of a wing.","Raise the smoothing. In B the wing looks less jagged. Check whether the three small dark squares also get softer.","Original edges","Soften edges","Smoothing"],
+["SMAA looks for patterns in jagged edges, like a staircase along a wing. The pattern helps it choose which pixels to blend.","Raise the smoothing. Compare the sloping wing with the little square marks on the ship. B targets the steps along the slope.","Original edges","Follow the steps","Smoothing"],
+["To reuse an old picture, first move its details to where they are now. Otherwise a moving ship can leave a ghost behind.","At 0.2 s, look for two windows in A. B lines up the old and new positions so you see one window. Increase the gap to see why.","Old picture left behind","Positions lined up","Time between pictures"],
+["Jitter moves a tiny checking point inside each pixel. Over several frames it sees parts of a thin line that one fixed point can miss.","Follow a white dot near the orange line. In A it stays put. In B the square changes color when its dot crosses the line.","Fixed dots","Moving dots","Dot travel"],
+["A motion vector is an arrow showing how far and which way a point moved between pictures. A moving ship needs arrows. Still stars don’t.","Watch the arrows on B flip as the ship turns back. Increase its travel to make the arrows longer when it speeds past the center.","Picture alone","Movement arrows","Travel distance"],
+["When a game gets busy it can draw fewer pixels to keep up. It can bring the detail back when the work eases.","Raise the workload. Watch the numbers below B fall as the ship gets blockier, then climb as the picture clears.","Fixed resolution","Changing resolution","Workload"],
+["Frame generation estimates a picture between two others. It can make movement look smoother without checking the controls more often.","Slow the playback down. B shows one extra position between each pair of steps in A. Watch the tip of the ship.","Original frames","Extra frames","Playback speed"]
 ];
-function field(c,x,y){
+function field(c,x,y,scale=1){
   let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#10172a');g.addColorStop(1,'#283b55');fill(c,0,0,W,H,g);
   for(let j=0;j<65;j++){dot(c,960*seed(j*3),540*seed(j+70),1+2*seed(j),'#edf8ff99')}
   glow(c,130,230,240,'#2d7d9044');
-  c.save();c.translate(x,y);
+  c.save();c.translate(x,y);c.scale(scale,scale);
   const poly=(pts,col)=>{c.beginPath();for(let [a,b] of pts)c.lineTo(a,b);c.fillStyle=col;c.fill()};
   for(let r=0;r<3;r++)poly([[-152,-32+r*32],[-260+r*17,-24+r*32],[-152,-17+r*32]],['#fea679','#ffe3a1','#ff7a4a'][r]);
   for(let s of [1,-1])poly([[135,0],[-154,145*s],[-103,40*s],[-154,18*s]],'#dc7856');
@@ -203,8 +216,40 @@ function field(c,x,y){
   for(let i=0;i<3;i++)fill(c,-117+15*i,23,8,8,ink);plot(c,[[-67,-58],[2,-111]],'#e8c797',4);dot(c,2,-111,7,'#fc9268');
   c.restore()
 }
+// Magnify the same straight segment on the orange wing in both lessons.
+// TAA accumulates positions over time. MSAA tests them all in one picture.
+function wing(c,temporal,on,t,u){
+  const scale=.78,cx=253,cy=297,wingX=-88,slope=145/289;
+  const sx=cx+wingX*scale,sy=cy+(wingX-135)*slope*scale;
+  field(c,cx,cy,scale);
+  const n=on?[2,4,8][Math.round(2*u)]:1;
+  const count=temporal&&on?Math.min(n,1+Math.floor((t%4)*n/2.6)):n;
+  const tests= n===1?[[.5,.5]] : n===2?[[.25,.75],[.75,.25]] :
+    [[.375,.125],[.625,.875],[.125,.625],[.875,.375],[.5625,.3125],[.3125,.8125],[.8125,.5625],[.1875,.4375]];
+  const x0=487,y0=101,w=68,cols=6,rows=5;
+  c.strokeStyle=mint;c.lineWidth=3;c.strokeRect(sx-30,sy-25,60,50);
+  for(const d of [-1,1])plot(c,[[sx+30,sy+d*25],[x0,y0+(d+1)*rows*w/2]],'#adf9d099',2);
+  const edge=x=>rows/2+slope*(x-cols/2);
+  for(let j=0;j<rows;j++)for(let k=0;k<cols;k++){
+    const x=x0+k*w,y=y0+j*w;
+    let inside=0;
+    for(let a=0;a<count;a++)if(j+tests[a][1]>=edge(k+tests[a][0]))inside++;
+    const f=inside/count;
+    fill(c,x,y,w-2,w-2,'rgb('+(27+193*f)+','+(43+77*f)+','+(67+19*f)+')');
+    for(let a=0;a<count;a++){
+      const px=x+tests[a][0]*w,py=y+tests[a][1]*w;
+      dot(c,px,py,5,'#142135');dot(c,px,py,3.5,'#fff');
+    }
+  }
+  c.save();c.setLineDash([9,6]);
+  plot(c,[[x0,y0+w*edge(0)],[x0+cols*w,y0+w*edge(cols)]],mint,3);c.restore();
+  text(c,'Wing edge',108,477,'#e7efff',24);
+  const frames=temporal?count:1;
+  text(c,frames+(frames===1?' frame':' frames')+'   ·   '+count+(count===1?' check':' checks')+' per pixel',x0,484,on?mint:orange,23);
+}
 const low=surface(),hi=surface();
 function sample(c,i,on,t,u){
+  if(i===0||i===5)return wing(c,i===0,on,t,u);
   const phase=t*pi/3;
   let b= i===12?Math.floor(t*(2+4*u)*(on?2:1))/(on?2:1)/(2+4*u):t;
   let x=500+(i===10?u*240:134)*Math.sin(b*pi/3),y=270+40*Math.cos(b*pi/3);
@@ -218,11 +263,11 @@ function sample(c,i,on,t,u){
     }
     plot(c,[[72,427],[887,101]],orange,3);return;
   }
-  const base=48+Math.round(u*17)*8;
+  const base=i===8||i===10?160:48+Math.round(u*17)*8;
   let n=i===11?(on?Math.round(240/(1+u*(2+Math.sin(phase)*2))):240):i===12?480:base;
   const reconstruct=on&&[1,2,3,4].includes(i);
   if(reconstruct)n*=2;
-  const factor=on&&[0,1,2,3,4,5].includes(i)?(i===0||i===5?2+Math.floor(3*u):2):1;
+  const factor=reconstruct?2:1;
   let h=Math.round(n*9/16);
   if(hi.canvas.width!==n*factor||hi.canvas.height!==h*factor){hi.canvas.width=n*factor;hi.canvas.height=h*factor}
   hi.setTransform(n*factor/W,0,0,h*factor/H,0,0);field(hi,x,y);
@@ -247,15 +292,20 @@ function sample(c,i,on,t,u){
   }
   c.imageSmoothingEnabled=false;c.drawImage(low.canvas,0,0,W,H);
   if(i===8&&!on){c.globalAlpha=.4;c.drawImage(low.canvas,-95*u*Math.cos(phase),30*u*Math.sin(phase),W,H);c.globalAlpha=1}
-  if(on&&[3,4,8,10].includes(i)){
-    const vx=(i===8?95*u:60)*Math.cos(phase),vy=-25*Math.sin(phase);
+  if(on&&[8,10].includes(i)){
+    const vx=(i===8?95*u:122*u)*Math.cos(phase),vy=-(i===8?30*u:20)*Math.sin(phase);
     for(let j=-2;j<=2;j++)for(let k=-1;k<=1;k++){
       let px=x+j*61,py=y+k*33;c.save();c.translate(px,py);c.rotate(Math.atan2(vy,vx));
-      c.shadowBlur=4;c.shadowColor=ink;let r=Math.hypot(vx,vy);plot(c,[[0,0],[r,0],[r-8,-5],[r,0],[r-8,5]],'#87fff1',3);c.restore()
+      c.shadowBlur=4;c.shadowColor=ink;let r=Math.hypot(vx,vy);
+      if(r>5){
+        const pts=[[0,0],[r,0],[r-10,-7],[r,0],[r-10,7]];
+        plot(c,pts,ink,7);plot(c,pts,'#87fff1',3);
+      }
+      c.restore()
     }
   }
-  let caption=i===12?(on?'2× display cadence':'1× display cadence'):n+' × '+h+(factor>1?'    ·    '+factor**2+' samples':'');
-  fill(c,48,439,315,51,'#0c1221d9');text(c,caption,65,472,on?mint:orange,19)
+  const caption=i===12?(on?'2 pictures per step':'1 picture per step'):n+' × '+h+' pixels';
+  fill(c,48,439,282,51,'#0c1221d9');text(c,caption,65,473,on?mint:orange,24)
 }
 Atlas.add(10,aa,sample);
 })();
