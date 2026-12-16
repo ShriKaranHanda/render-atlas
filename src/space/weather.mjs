@@ -1,29 +1,29 @@
 import {T,TAU,cos,sin,abs,PI,mat,solid,cyl,ball,box,group,environment,mesh,instances,rand,lights,col} from './core.mjs';
-export function waves(){
+export function waves(lesson=2){
   const w=environment({pitch:.236,yaw:.06,target:[0,.37,0],dist:7.9,fov:38,range:[.05,.92]});
   const {root}=w;
-  const uniforms={clock:{value:0},amp:{value:1}};
+  const uniforms={clock:{value:0},amp:{value:1},small:{value:1},foam:{value:0},sideways:{value:1}};
   const water=new T.ShaderMaterial({uniforms,side:T.DoubleSide,
     vertexShader:[
-      'uniform float clock,amp;varying vec3 P,N;varying float h;',
+      'uniform float clock,amp,small,sideways;varying vec3 P,N;varying float h;',
       'void wave(vec2 q, vec2 dir, float l, float s, inout vec3 p, inout vec3 dx, inout vec3 dz){',
       'float k=6.283185/l;float v=sqrt(9.81/k);vec2 d=normalize(dir);float a=amp*s/k;float f=k*(dot(d,q)-v*clock);',
-      'float si=sin(f),co=cos(f);p.xz+=d*a*co;p.y+=a*si;',
+      'float si=sin(f),co=cos(f);p.xz+=d*a*co*sideways;p.y+=a*si;',
       'vec3 g=vec3(-d.x*si,co,-d.y*si)*a*k;dx+=g*d.x;dz+=g*d.y;}',
       'void main(){vec3 p=position;vec2 q=p.xz;vec3 dx=vec3(1.,0.,0.),dz=vec3(0.,0.,1.);',
-      'wave(q,vec2(.7,.6),4.7,.31,p,dx,dz);wave(q,vec2(-.55,.91),2.04,.22,p,dx,dz);wave(q,vec2(-.49,-.95),1.25,.16,p,dx,dz);',
-      'wave(q,vec2(.37,-.91),.48,.085,p,dx,dz);wave(q,vec2(.05,.97),.33,.054,p,dx,dz);',
+      'wave(q,vec2(.7,.6),4.7,.31,p,dx,dz);wave(q,vec2(-.55,.91),2.04,.22*small,p,dx,dz);wave(q,vec2(-.49,-.95),1.25,.16*small,p,dx,dz);',
+      'wave(q,vec2(.37,-.91),.48,.085*small,p,dx,dz);wave(q,vec2(.05,.97),.33,.054*small,p,dx,dz);',
       'P=p;N=cross(dz,dx);h=p.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}'
     ].join('\n'),
     fragmentShader:[
-      'varying vec3 P,N;varying float h;uniform float clock;',
+      'varying vec3 P,N;varying float h;uniform float clock,foam;',
       'void main(){vec3 V=normalize(cameraPosition-P);vec3 n=normalize(N);vec3 r=reflect(-V,n);',
       'vec3 sun=normalize(vec3(.48,.19,-1.));float glint=pow(max(0.,dot(r,sun)),110.);float halo=pow(max(0.,dot(r,sun)),9.);',
       'float fres=pow(1.-abs(dot(n,V)),3.);',
       'vec3 deep=mix(vec3(.014,.11,.26),vec3(.04,.84,.86),smoothstep(-.7,.58,h+n.z*.39));',
       'vec3 sky=mix(vec3(1.,.78,.53),vec3(.26,.73,.88),smoothstep(.05,.88,r.y));',
       'vec3 color=mix(deep,sky,.04+fres*.74)+vec3(1.,.9,.72)*(glint*2.+halo*.21);',
-      'color+=vec3(.48,.85,.77)*smoothstep(.39,.72,h);',
+      'float fleck=.04*sin(P.x*44.+P.z*32.)+.021*cos(39.*P.z+P.y*33.);color=mix(color,vec3(.86,1.,1.),foam*smoothstep(.192,.31,h+fleck));',
       'float mist=smoothstep(8.,33.,length(cameraPosition-P));gl_FragColor=vec4(mix(color,vec3(.97,.73,.54),mist*.77),1.);}'
     ].join('\n')});
   const geo=new T.PlaneGeometry(66,66,210,210);geo.rotateX(-PI/2);
@@ -59,15 +59,20 @@ export function waves(){
   boat.rotation.order='YXZ';
   lights(w,{power:2.45,pos:[3,4,3],fill:1.63});
   w.update=(t,u,on)=>{
-    const amp=on?.15+u*1.53:.015,clock=t*.65;
+    const amp=lesson===1?1.07:lesson===6?1.413:on?.15+u*1.53:.015,clock=t*.65;
+    uniforms.small.value=lesson===1?(on?u*1.36:0):1;
+    uniforms.foam.value=lesson===6&&on?u:0;
+    uniforms.sideways.value=lesson===2&&on?u*1.21:lesson===2?0:1;
+    if(lesson===6)boat.visible=false;
     uniforms.clock.value=clock;uniforms.amp.value=amp;
     let x=-.62+.24*sin(.33*t),z=.84,y=0,sx=0,sz=0;
     for(const [a,b,l,s] of [[.7,.6,4.7,.31],[-.55,.91,2.04,.22],[-.49,-.95,1.25,.16]]){
       const k=TAU/l,d=Math.hypot(a,b),f=k*((a*x+b*z)/d-Math.sqrt(9.81/k)*clock);
-      y+=sin(f)*amp*s/k;sx+=a/d*amp*cos(f)*s;sz+=b/d*amp*cos(f)*s;
+      const strength=l===4.7?amp:amp*uniforms.small.value;
+      y+=sin(f)*strength*s/k;sx+=a/d*strength*cos(f)*s;sz+=b/d*strength*cos(f)*s;
     }
     boat.position.set(x,y+.026,z);boat.rotation.set(-sz*.37,-.26+.16*cos(t*.4),sx*.5);
-    w.pitch=.185;
+    w.pitch=lesson===6?.37:lesson===1?.27:.185;if(lesson===1){w.yaw=-.61;w.dist=9.76}
   };
   return w;
 }

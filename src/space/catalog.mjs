@@ -4,4 +4,7 @@ import {reflections} from './optics.mjs';
 import {rays} from './rays.mjs';
 import {materials} from './materials.mjs';
 import {geometry} from './geometry.mjs';
-export const chapters={6:geometry,5:materials,4:rays,3:reflections,1:lighting,2:shadows};
+import {atmosphere} from './atmosphere.mjs';
+import {water} from './water.mjs';
+import {nature} from './nature.mjs';
+export const chapters={9:nature,8:water,7:atmosphere,6:geometry,5:materials,4:rays,3:reflections,1:lighting,2:shadows};
