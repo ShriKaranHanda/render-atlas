@@ -81,60 +81,60 @@ Atlas.add(5, [
 ], geometry)
 
 Atlas.add(6, [
- ['A physical sky models sunlight traveling through an atmosphere, so sky colors respond to the sun.','Lower the sun and watch the horizon warm while the sky overhead stays cooler.','Flat sky','Atmosphere','Sun height'],
- ['Air molecules scatter shorter wavelengths more strongly, making the daytime sky appear blue.','Compare the empty dark sky with the blue light scattered toward the camera.','No air','Rayleigh','Air density'],
- ['Larger particles such as aerosols scatter light strongly in the forward direction.','Look near the sun for a pale halo that grows with haze.','Clear','Aerosols','Haze'],
- ['Distant objects lose contrast and take on the color of the air between them and you.','The far ridges fade toward sky blue before the closest ridge changes.','Clear view','Aerial depth','Distance haze'],
- ['Height fog varies with altitude and often fills valleys below clear peaks.','Raise the fog line. The bases of the hills disappear first.','Clear','Valley fog','Fog height'],
- ['Exponential height fog changes density by a fixed ratio for each step in elevation.','The mist grows much denser toward the valley floor than at the peaks.','Uniform fog','Exponential','Falloff'],
- ['Volumetric fog scatters light at points in 3D space and responds to shadows.','Light picks out drifting pockets of mist among the hills.','Even mist','Lit volume','Density'],
- ['Froxels divide the camera view into 3D cells. Each cell stores an estimate of local fog and light.','The grid illustrates how coarse cells can make light shafts look blocky.','Fine field','Froxel slice','Cell size'],
- ['Light shafts appear when objects block some of the sunlight passing through mist.','Find the bright columns below gaps in the clouds.','Mist','Light shafts','Scattering'],
- ['Crepuscular rays are bands of sun and shadow in hazy air, often seen near twilight.','The sunbeams appear to fan out from a low sun because of perspective.','Twilight','Rays','Spread'],
- ['Volumetric clouds have depth. Sunlit edges and shadowed interiors reveal their shape.','The same outline gains a bright top and a darker base.','Flat clouds','Lit clouds','Density'],
- ['Clouds block sunlight and cast broad moving shadows on the landscape.','Follow the dark patches crossing the slopes beneath the clouds.','Even ground','Cloud shade','Opacity'],
- ['A sky dome wraps a distant background around the viewer.','The curved guide lines show how the sky wraps overhead. Change the heading to shift the sky.','Sky image','Dome guide','Heading'],
- ['A star field places distant lights on the sky, often with varied color and brightness.','Raise the density to reveal fainter stars between the bright points.','Empty sky','Star field','Density'],
- ['Moonlight is sunlight reflected by the Moon. It acts like a faint distant light.','Blue-toned highlights reveal the contours of the dark hills.','Unlit night','Moonlit','Brightness'],
- ['A weather system coordinates conditions such as cloud cover, precipitation and haze.','Increase storm strength and watch several layers change together.','Fair weather','Storm','Storm strength'],
- ['Precipitation can be drawn as many moving particles with different speeds and shapes.','Compare the fast streaks of rain with flakes drifting slowly sideways.','Rain','Snow','Density'],
- ['A shared wind field moves objects across a scene in a consistent direction.','Clouds, drifting seeds and grass respond to the same gust.','Still','Wind','Speed'],
- ['Suspended particles scatter light, lowering contrast and often giving the air a warm tint.','The far peaks lose detail through the amber dust.','Clean air','Dust','Density'],
- ['Hot air changes how light bends. The varying refraction makes distant edges appear to waver.','Look along the distant ridgeline for moving ripples in the image.','Steady','Shimmer','Heat']
+ ["The sky is a layer of air lit by the sun. At noon it can look blue overhead. Near sunset it glows orange at the horizon.","Lower the sun. A keeps one flat background color. Watch the sky in B change from the mountains all the way up.","Flat backdrop","Sky lit by the sun","Sun height"],
+ ["Tiny molecules in the air scatter blue light more than red light. That’s why you see blue sky even when you look away from the sun.","Look to the left of the sun. Increase the scattering and the dark sky fills with blue in B.","No scattering","Light scattered by air","Scattering strength"],
+ ["Larger particles like mist droplets scatter a lot of light forward. This can make a pale halo around the sun.","Add haze. The sun itself stays the same size. In B the bright patch around it spreads outward.","Clear sky","Hazy sky","Haze"],
+ ["Distant mountains often look paler and bluer than nearby trees because you see them through more air.","Add haze. In B start with the dark trees in front and count how many lighter ridges you can see behind them.","No distance haze","Fainter in the distance","Distance haze"],
+ ["Height fog gathers low down, like mist filling a valley while the peaks stay clear.","Raise the fog in B. Watch the trees at the bottom disappear before the higher ridges.","Clear valley","Low mist","Fog height"],
+ ["Exponential fog thins by the same fraction for each equal climb. Imagine fog half as thick after one flight of stairs and a quarter after two.","Increase how quickly the fog thins. In B the low ground stays misty while the high slopes clear. A uses the same density at every height.","Even density","Thinner higher up","Thinning rate"],
+ ["Fog can fill a space and catch light inside it. Think of a patch of mist glowing between two dark hills.","Thicken the fog. Watch the glowing pockets move between the ridges in B. The closest trees stay in front of them.","Even mist","Pockets of lit fog","Fog density"],
+ ["A froxel is a little box of air in front of the camera. A game can calculate the light in each box to build a foggy scene.","Make the boxes larger. B shows one slice of the grid. Look for square steps where bright beams meet darker fog.","Fine fog detail","Grid of fog cells","Cell size"],
+ ["Dust or mist can make a shaft of light visible in midair, like sunlight through a gap in the curtains.","Increase the brightness. Look for pale beams below the clouds in B and the darker gaps between them.","Mist alone","Visible beams","Beam brightness"],
+ ["Crepuscular rays are sunbeams and shadows that seem to fan out through gaps in clouds, often near sunrise or sunset.","Follow the warm streaks in B back toward the sunset. Change the spread and see the dark gaps shift between them.","Sunset","Sunbeams at dusk","Beam spread"],
+ ["A cloud has depth. Sunlight reaches its top more easily than its thick underside, like light falling on a pile of cotton.","Make the clouds thicker. B keeps its bright tops and gains darker, rounded undersides. A stays flat white.","Flat shapes","Clouds with depth","Cloud thickness"],
+ ["A moving cloud can shade a whole hillside. It makes patches of sunlight travel across a landscape.","Follow the hills below the clouds in B. Increase the shade to see dark bands slide across several ridges.","Even sunlight","Moving shade","Shadow strength"],
+ ["Imagine standing inside a giant bowl with a sky painted on it. A sky dome puts that picture around the camera.","The curved lines in B show the dome. Move the sun across it and watch how the sky surrounds the mountains.","Sky picture","Show dome shape","Sun position"],
+ ["A star field scatters bright points across the night sky. A few large, bright stars stand out among many faint ones.","Add stars to B. Look above the ridge for the brightest points and then for the smaller ones between them.","Empty night","Starry night","Star count"],
+ ["Moonlight is sunlight reflected off the Moon. It can reveal the edges of hills long after sunset.","Brighten the moonlight. In B look for pale lines along the mountain tops. The valleys below stay dark.","No moonlight","Moonlit ridges","Moonlight strength"],
+ ["A weather system changes several things together. As a storm rolls in, clouds darken, rain starts and distant hills get harder to see.","Turn up the storm. Watch the falling rain and then look behind it at the fading ridges in B.","Fair weather","Rainstorm","Storm strength"],
+ ["A game can draw falling rain and snow as many small moving pieces. A fast drop makes a streak. A slow flake drifts sideways.","Reduce the amount until you can follow one piece. Compare the speed of a streak in A with a floating dot in B.","Rain","Snow","Amount falling"],
+ ["One wind direction can move the grass, particles and clouds together, making a hillside feel like one place.","Increase the wind. Watch which way the grass bends in B, then follow the specks and clouds moving the same way.","Still air","Wind blowing","Wind speed"],
+ ["Dust floating in the air can scatter light and soften distant shapes. A dry afternoon may take on a golden haze.","Increase the dust. Look for gold specks in B and compare how clearly the far hills stand out.","Clear air","Dust in the air","Dust amount"],
+ ["Hot and cool air bend light differently. That makes a distant object seem to wobble above a hot road.","Turn up the heat and watch the outline of the mountains in B. The ridge ripples even though the mountains stay still.","Steady air","Shimmering air","Heat"]
 ], atmosphere)
 
 Atlas.add(7, [
- ['An FFT ocean converts a spectrum of waves into a moving height field with a fast Fourier transform.','Compare one regular swell with an ocean built from many overlapping wavelengths and directions.','Single wave','Wave spectrum','Chop'],
- ['Gerstner waves move surface points sideways as well as vertically, sharpening the crests.','Track the small dots. They loop as the crest passes instead of traveling straight up and down.','Sine wave','Gerstner','Steepness'],
- ['Caustics are patterns of concentrated light formed when a moving surface bends rays together.','Bright, shifting lines sweep across the pool floor.','Even light','Caustics','Focus'],
- ['Water absorbs and scatters light along the viewing path, tinting and hiding distant objects.','The far pillars disappear into blue-green haze before the nearest ones do.','Clear','Underwater fog','Density'],
- ['Refraction bends light as it passes between materials.','Follow the posts across the waterline. Their submerged parts shift with the waves.','Straight','Refracted','Distortion'],
- ['Tiny bubbles scatter light, creating bright foam where waves break.','Find the moving white streaks along steep crests.','No bubbles','Foam','Coverage'],
- ['Shallow water changes wave speed and shape. Breaking waves run up the beach and retreat.','Watch the white edge advance and recede along the curved beach.','Still edge','Breaking waves','Run-up'],
- ['A flow map stores the local direction and speed used to move a water texture.','Follow the tracers as the arrows turn a straight current into a swirl.','Uniform','Flow field','Swirl'],
- ['A water shader can use the distance to the bottom to estimate how much color is absorbed.','The shallow edge stays bright over sand while deep water turns dark blue.','Single tint','Depth tint','Depth'],
- ['A water surface reflects its surroundings. Moving surface normals break up the reflected image.','Follow the inverted pillars below the waterline as waves distort them.','No reflection','Reflected','Chop'],
- ['A thin water film makes many porous surfaces look darker and adds sharper reflections.','Look for glossy streaks on the otherwise rough stone slabs.','Dry','Wet','Wetness'],
- ['A local disturbance creates waves that spread outward and lose strength.','Track each bright ring as it expands across the pool.','Still','Ripples','Amplitude']
+ ["Real seas mix waves of many sizes. An FFT is a fast way to combine them into one moving surface.","Follow the sun’s reflection. A repeats one wave. Increase the small waves in B and the reflection breaks into many moving glints.","One repeating wave","Many waves mixed","Small waves"],
+ ["In a Gerstner wave the surface moves sideways as well as up and down. Water bunches up near a crest and spreads out below.","Turn up the steepness. Follow the gold dots along the nearest wave. In B they draw together at the peaks.","Up and down","Also sideways","Steepness"],
+ ["Ripples bend sunlight into a moving web of bright lines. You can see these caustics on the bottom of a swimming pool.","Brighten the lines in B. Watch them move across the tiles while the straight lines between tiles stay still.","Even light","Focused sunlight","Line brightness"],
+ ["Water scatters and absorbs light. A nearby post can look clear underwater while a distant one fades into blue.","Make the water murkier. The smaller posts on the left fade first in B. Look at how much of the nearest post remains.","Clear water","Murky water","Murkiness"],
+ ["Light bends when it crosses between water and air. A straight straw in a glass can look bent at the waterline.","Increase the bending. Follow one post down to the surface in B. Its lower half shifts sideways and wobbles with the water.","Straight posts","Light bends","Bending"],
+ ["Breaking water traps tiny air bubbles. Together they form the bright white foam on top of a wave.","Increase the foam. Look away from the sun’s reflection for white patches moving across the waves in B.","No foam","Foam on waves","Foam amount"],
+ ["Near a beach each wave pushes water up the sand, then the water drains back.","Follow the thin white edge in B. Turn up the wave reach and see how much sand it covers before pulling back.","Fixed shoreline","Waves on sand","Wave reach"],
+ ["A flow map gives water a direction at each spot. A river can run straight along a bank and curl into a whirlpool nearby.","Follow the white arrows. A flows to the right. Increase the swirl and watch the small streaks curve around the middle of B.","One direction","Local directions","Swirl strength"],
+ ["Shallow water lets you see more of the sand underneath. Deeper water can look darker and bluer.","Increase the depth in B. Start at the pale water beside the beach and follow the color out toward the deep water.","One color","Color follows depth","Water depth"],
+ ["Water acts like a moving mirror. A post above the surface can leave a broken, upside-down copy on the water.","Find the orange streak beneath each post in B. Make the water rougher to break each copy into wider zigzags.","No reflection","Reflected posts","Water roughness"],
+ ["A wet surface often looks darker and shinier at once. Think of a brick path just after rain.","Increase the wetness. The bricks in B darken. Look near the right side for little flecks of reflected light.","Dry bricks","Wet bricks","Wetness"],
+ ["A drop hitting still water sends rings outward. The rings spread and fade, even after the drop is gone.","Follow one ring in B as it expands. Make the ripples stronger and look where rings from two drops cross.","Still water","Spreading rings","Ripple strength"]
 ], water)
 
 Atlas.add(8, [
- ['Wind animation adds coordinated swaying and smaller local flutter to plants.','The trunk bends slowly while leaves flicker faster at the tips.','Still','Sway','Strength'],
- ['Vertex wind moves mesh points in a shader, usually with stronger motion farther from the root.','Watch the marked points. The base stays anchored while higher points move farther.','Rest pose','Vertex offsets','Strength'],
- ['Pivot Painter stores pivot locations and orientations so plant parts can rotate around their attachments.','Each marked joint turns with its parent while adding a smaller rotation of its own.','Rigid','Local pivots','Strength'],
- ['Instancing repeats a grass mesh with many placements in a small number of draws.','The bent blade on the left is the template for the entire patch.','Template','Instances','Density'],
- ['Interactive grass bends away from nearby moving objects and can spring back afterward.','Watch the opening form around the passing stone and close behind it.','No response','Bending','Radius'],
- ['A distant tree can be replaced by a textured card to save geometry.','The outlined cards reveal where modeled branches give way to flat images.','Modeled trees','Cards','Distance'],
- ['Thin foliage scatters some incoming light through to its opposite side.','The shaded side of the leaf lights up green as more light passes through it.','Opaque','Translucent','Transmission'],
- ['Backlighting puts the light behind the leaf, revealing differences in thickness.','Compare the dark veins with the glowing tissue between them.','Front light','Backlight','Brightness'],
- ['Alpha-to-coverage converts opacity into a pattern of covered samples at an edge.','At this magnification the staircase softens as partially covered pixels retain some background.','Cutout','Coverage','Pixel size'],
- ['A dithered transition swaps pixels between two detail levels over a short distance.','Sweep distance across the midpoint. The dotted transition avoids an abrupt silhouette change.','Instant swap','Dither','Distance'],
- ['Procedural scattering places objects using repeatable rules for position, scale and density.','Change the seed to generate another layout from the same plants.','Grid','Scattered','Seed'],
- ['Biome rules use factors like elevation or moisture to decide what grows where.','Raise the tree line. Pines replace low shrubs at higher elevations.','Unrestricted','Elevation rule','Tree line'],
- ['Ground cover fills the gaps between larger plants with small grasses and flowers.','Inspect the open ground around the trunks as the understory fills in.','Bare','Understory','Density'],
- ['Scattering varies rock size, position and orientation to break up flat ground.','Look for clusters of small stones around the larger rocks.','Clean','Debris','Density'],
- ['Terrain blending softens the join between surface types with a mask and variation.','The straight border dissolves as grass and soil intermingle.','Hard boundary','Blended','Width'],
- ['Landscape layers store independently weighted surfaces such as soil, grass and stone.','Increase the rock weight to expose stone beneath the grass on the slope.','Base soil','Painted layers','Rock weight']
+ ["A plant looks alive when its stem sways in the wind. The root stays fixed while the top moves farther.","Increase the breeze and watch the very top leaf in B. Compare how far it moves with the bottom of the stem.","Still plant","Swaying plant","Wind strength"],
+ ["A vertex is a point on a model. Wind can bend a plant by moving the points near its tip more than the ones near its root.","Follow the green dots. Increase the wind in B. Points at the bottom barely shift while those near the top travel in a wide arc.","Points at rest","Points move","Wind strength"],
+ ["Pivot Painter stores the hinge points of a plant’s parts. A leaf can turn where it joins a twig while the twig itself bends.","Look for the gold marks in B. Increase the wind. Each leaf swings around its own attachment as the whole stem sways.","Fixed leaves","Leaves turn at joints","Wind strength"],
+ ["A game can grow a meadow by reusing one grass design thousands of times. Each copy gets its own position and size.","A shows one enlarged blade. Increase the density in B and watch copies of that shape fill the field.","One blade","Many copies","Grass density"],
+ ["Grass can respond to what touches it. Imagine a football rolling through long grass and pushing the blades aside.","Follow the orange ball at 3.5 s. A hides it behind the grass. In B the blades bend away. Widen the area that reacts.","Grass stays up","Grass bends away","Reach of the ball"],
+ ["A distant tree can be a flat picture. At the far end of a forest you may barely notice the missing branches.","Move farther away. Green frames in B mark the flat pictures. Compare the tree outlines with A as they get smaller.","Tree shapes","Picture cards","Distance"],
+ ["Leaves let some light pass through their thin surfaces. A canopy can glow green when you look up through it.","Increase the light passing through B. The broad parts of the leaves brighten while the veins stay easy to see.","Light blocked","Light passes through","Light passing through"],
+ ["Put the light behind a leaf and its veins stand out like dark lines on a tiny lampshade.","Turn up the light behind B. Compare the dark veins against the bright yellow-green leaf with the pale veins on A.","Lit from the front","Lit from behind","Backlight"],
+ ["A leaf edge may cover only part of a pixel. Alpha-to-coverage keeps some of the tiny samples in that pixel to soften the edge.","Enlarge the squares. A gives each one all green or no green. In B the squares along the edge can be partly green.","All or nothing","Partial coverage","Pixel size"],
+ ["A tree can switch to a simpler model a few dots at a time. That hides the sudden jump you might notice as you walk away.","Slide slowly past the middle. A drops the small branches all at once. B replaces them in scattered dots.","Sudden swap","Gradual swap","Distance"],
+ ["Rules can plant a forest for you. Vary spacing and size so the trees look less like rows in an orchard.","Change the starting number. B gets a different mix of heights and positions. A stays in rows.","Neat rows","Scattered trees","Starting number"],
+ ["A biome is a place with its own growing conditions. A game might allow tall trees in a valley and only shrubs higher up.","Move the tree line. In B low shrubs replace the trees toward the mountains. A allows tall trees everywhere.","Trees everywhere","Trees below the line","Tree line"],
+ ["Ground cover is the small stuff growing under larger plants, like grass and wildflowers beneath trees.","Add ground cover to B. The trees stay where they are. Look between them for blades of grass and tiny flowers.","Bare ground","Grass and flowers","Ground cover"],
+ ["A few clusters of stones and loose chips can break up a flat stretch of ground. A game can scatter them automatically.","Add rocks to B. Look around a large stone for the smaller pebbles grouped beside it.","Clear ground","Scattered rocks","Rock count"],
+ ["Soil and grass rarely meet in a straight line. Blending lets one surface break into patches of the other.","Increase the overlap in B. The straight border in A becomes an uneven edge with grass poking into the dirt.","Straight border","Uneven mix","Overlap"],
+ ["Landscape layers let an artist paint surfaces onto the same land. A grass layer can cover the soil while leaving a dirt path.","Move the slider. In B patches of green give way to brown soil. The outline of the land stays the same.","Soil only","Grass and soil","Soil coverage"]
 ], foliage)
 
 const {sin,cos,abs,max,min,sqrt,pow,floor,exp,hypot,PI}=Math, tau=PI*2
@@ -727,9 +727,17 @@ function atmosphere(c,i,b,t,u){
       c.globalAlpha=sat(u*.32)
       rect(c,0,170,960,370,grad(c,170,370,dust?'#eeb36a00':'#9bbacf00',dust?'#ffc17e':'#aecfe6',dust?'#f3ae76':'#cee2f1'))
     }
-    if((i===4||i===5)&&b||i===5||i>=6&&i<=8){
-      let high=i===4?448-278*u:i===5&&b?164+183*u:i===5?-120:158
-      c.globalAlpha=i===4?.58:i===5?.33:.19
+    if(i===5){
+      // In the side view, equal rises reduce density by the same fraction.
+      const fog=c.createLinearGradient(0,0,0,540)
+      for(let j=0;j<=32;j++){
+        const density=b?exp(-(1-j/32)*u*8):1
+        fog.addColorStop(j/32,'rgba(213,231,255,'+(.43*density)+')')
+      }
+      rect(c,0,0,960,540,fog)
+    }else if(i===4&&b||i>=6&&i<=8){
+      let high=i===4?448-278*u:158
+      c.globalAlpha=i===4?.58:.19
       rect(c,0,0,960,540,grad(c,high,200,'#d5e7ff00','#d5e7ff24','#d5e7ff88','#d5e7ff'))
     }
     if(i===11&&b){
@@ -892,7 +900,7 @@ function water(c,i,b,t,u){
           let x=121+j*115+shift,r=12+j*4
           if(i===4)rect(c,x-r,y,r*2,2,'#173a41bb')
           else if(b&&y<450-j*13)rect(c,x-r,y,r*2,2,'#9c6e58b0')
-          rect(c,x+dist*17,y,11+39*hash(y+j),1,'#c3f1ed55')
+          if(i!==4||b)rect(c,x+dist*17,y,11+39*hash(y+j),1,'#c3f1ed55')
         }
       }
     }
@@ -1048,11 +1056,11 @@ function drawFoliage(c,i,b,t,u){
   }
   const ground=i===15&&!b
   rect(c,0,220,960,320,ground?'#a17a58':grad(c,220,320,'#91aa6d','#587948','#284636'))
-  if(i===14||i===15&&b){
+  if(i===14||i===15){
     for(let j=0;j<80;j++)for(let h=0;h<240;h++){
       let x=h*4,y=220+4*j,v=rock(x/93,y/51)
       let n=i===14?x-480+(b?(v-.5)*u*860:0):(v-u)*910
-      const w=b?sat(-n/131+.5):+(n<0)
+      const w=b?sat(-n/131+.5):i===15?1:+(n<0)
       rect(c,x,y,4,4,'hsl('+(90-65*w)+' 34% '+(26+36*v)+'%)')
     }
     return
