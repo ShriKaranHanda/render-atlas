@@ -2,7 +2,7 @@
 
 [Explore Render Atlas](https://ratlas.shrikaranhanda.com) · [Compare ambient occlusion](https://ratlas.shrikaranhanda.com/#occlusion) · [Browse the 345 topics](terms.txt)
 
-[![Render Atlas, Graphics in motion. An iridescent sculpture and beveled lettering from The Reveal.](Prism.jpg)](https://ratlas.shrikaranhanda.com)
+[![Render Atlas, Graphics in motion. The atlas headline beside an iridescent sculpture.](Prism.jpg)](https://ratlas.shrikaranhanda.com)
 
 Learn graphics and game development by changing one thing in a scene. Compare light bouncing around a room, the timing of a jump, or a siren passing you. Each example includes a short explanation and one detail to look or listen for.
 

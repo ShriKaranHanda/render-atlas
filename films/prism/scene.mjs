@@ -1,4 +1,4 @@
-import {T,V,PI,TAU,sin,cos,mix,clamp,environment,mesh,group,put,box,ball,mat,solid,lights,softbox,batch,updateInstances,rand,dispose} from '../../src/space/kit.mjs';
+import {T,V,PI,TAU,sin,cos,mix,environment,mesh,box,mat,lights,softbox,batch,updateInstances,rand,dispose} from '../../src/space/kit.mjs';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {pearl} from '../../src/space/sculptures.mjs';
 import {chapters} from '../../src/space/catalog.mjs';
@@ -12,47 +12,40 @@ const reel=[
   ['Camera effects',14],['Anti-aliasing & upscaling',11],['Animation',3],
   ['VFX & physics',8],['Game feel',8],['Audio',1],['World building',14],['Performance',11]
 ];
-function vault(w,offset){
+function vault(w,offset,intensity=1){
   const a=mesh(w.scene,new T.SphereGeometry(120,52,32),new T.ShaderMaterial({
-    side:T.BackSide,depthWrite:false,uniforms:{center:{value:offset}},
+    side:T.BackSide,depthWrite:false,uniforms:{center:{value:offset},glow:{value:intensity}},
     vertexShader:'varying vec3 v;void main(){v=normalMatrix*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position+cameraPosition,1.);}',
     fragmentShader:[
-      'varying vec3 v;uniform float center;',
+      'varying vec3 v;uniform float center,glow;',
       'void main(){vec3 p=normalize(v);float d=length(vec2(p.x-center,p.y*1.35-.005));',
-      'vec3 c=vec3(.035,.027,.072)+vec3(.31,.196,.54)*exp(-19.*d*d);',
+      'vec3 c=vec3(.035,.027,.072)+glow*vec3(.31,.196,.54)*exp(-19.*d*d);',
       'c+=.045*vec3(1.,.37,1.)*exp(-abs(p.y+.38)*10.);',
       'gl_FragColor=vec4(c,1.);}'
     ].join('\n')}));
   a.renderOrder=-1;a.frustumCulled=false;
 }
-function sku(p,x,y,z,s){
-  const o=group(p,x,y,z);o.scale.setScalar(s);o.rotation.set(.52,-PI/4,0);
-  for(let j=0;j<3;j++)box(o,mat([0x8765dc,0xc7adff,0xece2ff][j],{roughness:.22,metalness:.35}),.76,.149,.76,0,(j-1)*.222,0,.042);
-  return o;
-}
 function intro(faces){
   const w=pearl(),labels=titles(faces),obj=w.root.children[0];
-  vault(w,.231);
-  labels.line('Render Atlas',-736,388,64,{tracking:-.047,span:.4});
-  const icon=sku(labels.root,-811,386,0,62);
-  labels.line('Graphics',-850,99,263,{span:.54,tracking:-.067,maxWidth:893,enter:62});
-  labels.line('in motion.',-852,-114,263,{ink:1,span:.62,tracking:-.064,reveal:.3,maxWidth:962,enter:68});
-  labels.line('Explore 345 interactive 3D lessons.',-838,-313,57,{weight:535,reveal:.86,span:.48,enter:39,maxWidth:930});
-  // One continuous material reveal across the actual curved surface.
+  vault(w,0,.34);
+  labels.line('What makes a game',0,150,146,{align:'center',span:.43,stagger:.078,tracking:-.036,enter:68,angle:.016});
+  labels.line('look good?',0,-30,180,{align:'center',span:.47,stagger:.096,tracking:-.038,ink:1,reveal:.36,enter:59,angle:.018});
+  labels.line('Explore 345 lessons in Render Atlas.',0,-225,54,{align:'center',weight:535,tracking:-.018,reveal:1.05,span:.44,enter:35,angle:.018});
+  // Keep the question clear inside the hollow of a slow-turning metal sculpture.
   const sh=obj.material;
   sh.uniforms.edge={value:0};
   sh.fragmentShader='uniform float edge;\n'+sh.fragmentShader.replace('gl_FragColor=vec4(color,1.);}',
     'vec3 chrome=(vec3(.14,.148,.19)+hemi*.87)*(1.-.8*strip(angle,-.15,.32))+spec;'+
-    'float gap=p.x-edge;vec3 c=mix(chrome,color,smoothstep(-.047,.047,gap));'+
-    'gl_FragColor=vec4(c+.45*vec3(1.,.8,.98)*(1.-smoothstep(.011,.052,abs(gap))),1.);}');
+    'float gap=p.x-edge;vec3 c=mix(chrome,color,smoothstep(-.095,.095,gap));'+
+    'vec2 q=gl_FragCoord.xy/vec2(960.,540.)-1.;float rim=smoothstep(.47,1.20,length(q));'+
+    'vec3 sheen=vec3(.039,.03,.086)+vec3(.83,.71,1.)*min(c,vec3(1.48))*(.053+.526*rim*rim);'+
+    'gl_FragColor=vec4(sheen,1.);}');
   return {w,labels,render(r,t){
-    const e=settle(t,0,1.14);
-    w.frame(.43+t*1.71,.43+.055*sin(t*1.15),true,16/9,.29-.27*e,.056*sin(1.61*t));
-    icon.rotation.y=-PI/4-.59*(1-e)+.12*sin(t*2.4);
-    w.root.position.set(2.396+.45*(1-e),.04,.062);
-    w.root.rotation.z=.17+.53*(1-e);
-    w.root.scale.setScalar(.744+.124*(1-e)+.014*t);
-    sh.uniforms.edge.value=4.95-5.31*ramp(t,.06,1.67);
+    const e=settle(t,0,1.3);
+    w.frame(.51+t*.87,.49+.053*sin(t*1.15),true,16/9,.19-.18*e,.061*sin(1.23*t));
+    w.root.rotation.z=.15+.32*(1-e);
+    w.root.scale.set(3.47,2.29,1.85).multiplyScalar(.92+.08*e+.031*t);
+    sh.uniforms.edge.value=5.-10.*ramp(t,.05,1.74);
     r.render(w.scene,w.camera);labels.draw(r,t);
   }};
 }
