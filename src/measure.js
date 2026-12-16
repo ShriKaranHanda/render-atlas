@@ -1,25 +1,28 @@
 // Read only the ambient term. The direct lighting, specular highlight and display
 // transform of a desk photograph would make a brightness comparison misleading.
 ;(()=>{
-const positions={Desk:[1004,551],Radio:[1004,551],Mug:[744,514],Keys:[939,647],Books:[354,451],Plant:[765,165]};
+const positions={Desk:[1004,551],Radio:[1004,551],Mug:[752,508],Keys:[939,647],Books:[354,451],Plant:[765,165]};
 const {width:w,height:h}=Atlas.radio;
 const packed=document.createElement('canvas');
-packed.width=w;packed.height=h*2;
+packed.width=w;packed.height=h*3;
 const ctx=packed.getContext('2d',{willReadFrequently:true});
 let ready,selection;
 const clamp=(x,max)=>Math.min(max-1,Math.max(0,Math.floor(x)));
 function decode(){
- if(!ready)ready=Atlas.photo('desk-loss').decode().then(()=>ctx.drawImage(Atlas.photo('desk-loss'),0,0));
+ if(!ready)ready=Promise.all(['desk-loss','engine-loss'].map(async (id,n)=>{
+   const im=Atlas.photo(id);await im.decode();ctx.drawImage(im,0,n*h*2)
+ }));
  return ready
 }
 function read(px,py){
  const [ssao,hbao,gtao]=ctx.getImageData(px,py,1,1).data;
  const [plus,rtao]=ctx.getImageData(px,py+h,1,1).data;
- return {off:0,ssao,hbao,gtao,plus,rtao}
+ const [blender,threeSSAO,threeGTAO]=ctx.getImageData(px,py+h*2,1,1).data;
+ return {off:0,ssao,hbao,gtao,plus,rtao,blender,'three-ssao':threeSSAO,'three-gtao':threeGTAO}
 }
 function attach(containers,ids,crop,enabled){
  const [cx,cy,z]=Atlas.desk.crops[crop];
- if(!selection||selection.crop!==crop)selection={crop,x:positions[crop][0],y:positions[crop][1]};
+ if(!selection||selection.crop!==crop)selection={crop,x:Math.round(positions[crop][0]*w/1536),y:Math.round(positions[crop][1]*h/864)};
  const point=selection;
  for(const pane of containers){
    pane.classList.toggle('measuring',enabled);

@@ -419,7 +419,7 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
  #aoLesson,#aoPlate button{flex:1}
 }
 #mark[hidden],#aoMethods:empty,.trio #stage,.trio #modes{display:none}
-.aoCaption,#fromFoot{color:var(--muted);font-size:12.5px}
+#fromFoot{color:var(--muted);font-size:12.5px}
 #studio.trio #tabs{flex:1}
 #studio.trio #toolbar{margin-bottom:14px}
 #studio.trio #controls{justify-content:space-between}
@@ -442,13 +442,29 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
  #aoMethods section :is(h2,p){grid-column:1/-1}
  #aoMethods canvas{min-width:0}
  #aoMethods canvas+canvas{border:0;border-left:2px solid var(--bg)}
- #studio.trio #controls{position:sticky;bottom:0;background:var(--bg);padding:10px 0}
+ #studio.trio{display:flex;flex-direction:column}
+ #studio.trio #toolbar{order:-2;margin-bottom:0}
+ #studio.trio #controls{order:-1;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;margin:0 0 4px}
  #studio.trio:is(:fullscreen,.expanded){justify-content:flex-start;padding:12px}
  #studio.trio #adjust{margin-left:0;flex:1 1 100%}
- .aoCaption{display:none}
 }
 @media(max-width:530px){
  #aoMethods section{display:block}
  #aoMethods section canvas+canvas{border:0;border-top:2px solid var(--bg)}
  #aoMethods p{font-size:14px;padding:13px 16px}
+}
+.engineScenes{display:flex;align-items:center;gap:3px;background:#1c1d20;border-radius:8px;padding:3px;border:1px solid var(--border)}
+#studio .engineScenes button{color:#bcc3c7;font-size:12.5px;padding:6px 11px;white-space:nowrap;height:29px}
+#studio .engineScenes button[aria-pressed=true]{background:#30413b;color:var(--mint);box-shadow:none}
+#goDesk{border:1px solid var(--line);font-size:12px;gap:8px}
+#goDesk .icon{width:15px;height:15px;color:var(--mint)}
+#detail #aoCross{color:var(--mint);white-space:nowrap}
+@media(max-width:680px){
+ #studio.aoMode #choices #goDesk{flex-basis:100%;padding:7px}
+ #studio.aoMode #choices .engineScenes{flex-basis:100%}
+ #studio.aoMode #choices .engineScenes button{flex:1 0 auto}
+ #studio.lab #toolbar{flex-wrap:wrap}
+ #studio.lab #tabs:has(.engineScenes){flex-basis:100%}
+ #studio.lab #tabs:has(.engineScenes) .engineScenes,#studio.lab .engineScenes button{flex:1}
+ #studio.lab #modes{margin-left:0}
 }

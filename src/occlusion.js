@@ -1,11 +1,27 @@
 // Matched C++ desk renders and local illustrations of moving and directional occlusion.
 ;(()=>{
 const methods={off:'AO off',ssao:'SSAO',hbao:'HBAO',gtao:'GTAO',plus:'HBAO+ style',rtao:'Ray-traced AO'};
+const backends={
+  off:'AO off',blender:'Blender · Cycles AO','three-ssao':'Three.js · SSAO','three-gtao':'Three.js · GTAO',
+  rtao:'C++ · Ray-traced AO',ssao:'C++ · SSAO',hbao:'C++ · HBAO',gtao:'C++ · GTAO'
+};
+const engineInfo='Blender Cycles used its Ambient Occlusion node. Three.js used SSAOPass with its blur and GTAOPass with its denoiser. The C++ renderer evaluated samples and rays directly. All used the same meshes, camera and nominal 36 cm radius. Each supplied its own AO mask to one shared lighting pass in C++. Filtering, attenuation and sampling differ, so this comparison depends on the settings.';
+const engineCues={
+ Desk:'Compare the shadow under the radio. Blender and the C++ ray tracer see the whole cabinet. Three.js uses the surfaces visible to the camera, which changes how the shadow fades.',
+ Keys:'In these settings the two ray tests darken the seams more strongly. Switch to Side by side to compare the Three.js and C++ versions of the same technique.',
+ Radio:'Look under the radio, especially at the front feet. The ray tests include the underside. Screen-space passes estimate that recess from the visible depth.',
+ Books:'The fine gaps underneath the covers stay distinct in the two ray tests. The screen-space estimates have less information about the undersides.',
+ Plant:'Compare the dark pockets between leaves. The two 3D methods can see hidden leaves and the image-based methods work from the front surfaces.',
+ Mug:'Look at the soft patch below the handle. The assumptions about hidden surfaces and filtering change how wide that patch becomes.'
+};
 const names={13:'gtao',14:'ssao',15:'plus',16:'gtao',17:'rtao',22:'hbao'};
 const crops={
   Desk:[.5,.5,1],Keys:[.58,.81,2.8],Mug:[.464,.572,2.5],Radio:[.803,.539,2.65],Books:[.222,.55,2.67],Plant:[.48,.245,2.8]
 };
 const notes={
+  blender:'Cycles samples the 3D scene. The recess under the radio darkens even where the bottom panel is hidden.',
+  'three-ssao':'Three.js estimates occlusion from depth samples, then blurs the result. Look for the soft band under the radio.',
+  'three-gtao':'Three.js integrates visible arcs and denoises the estimate. Find the fine lines around the keys and radio grille.',
   off:'With AO off, the feet seem to float above the desk. The soft shadow from the main light is still there.',
   ssao:'SSAO adds a broad shadow under the radio and a soft patch behind the mug handle. Look for the slight mottling in that patch.',
   hbao:'HBAO separates the keys and darkens the radio grille. Look at the thin dark line where the keyboard meets the desk.',
@@ -14,7 +30,7 @@ const notes={
   rtao:'Ray-traced AO picks up surfaces hidden from the camera. Look for the richer shading inside the cup and among the leaves.'
 };
 const white='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"><rect width="16" height="9" fill="white"/></svg>');
-Atlas.desk={names,methods,crops,notes,
+Atlas.desk={names,methods,crops,notes,backends,engineInfo,engineCues,
   image(id,mask){return mask&&id==='off'?white:Atlas.src((mask?'ao-':'desk-')+id)},
   about:'These C++ studies use one desk, camera, light and 36 cm sampling radius. SSAO tests 16 hemisphere points. HBAO tracks the horizon and GTAO weights the visible angles by surface orientation. HBAO+ style is an independent 8-direction approximation. Ray-traced AO uses 48 rays per pixel. Settings and filtering affect the differences you see.'
 };

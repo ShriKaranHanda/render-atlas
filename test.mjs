@@ -24,6 +24,15 @@ async function testAO(){
  await page.waitForFunction(()=>document.querySelector('#fromFoot').textContent.includes('25 cm'));
  await page.click('[data-plate=depth]');await shot('ao-three');
  await page.click('#practical');await page.waitForSelector('#aoGrid button');
+ await page.click('#goDesk');await page.waitForSelector('[data-lab="engines/ao"][aria-pressed=true]');
+ assert.deepEqual(await page.locator('#aoGrid label').allTextContents(),['Blender · Cycles AO','Three.js · SSAO','C++ · Ray-traced AO','Three.js · GTAO']);
+ await page.click('[data-crop="Radio"]');await page.click('#meterToggle');await shot('ao-engines');
+ assert.deepEqual(await page.locator('#aoGrid output').allTextContents(),['29% blocked','11% blocked','15% blocked','0% blocked']);
+ await page.click('[data-mode=pair]');await page.selectOption('#aoA','three-ssao');await page.selectOption('#aoB','ssao');
+ await page.click('#maskToggle');
+ assert.equal(await page.locator('#aoGrid .pane').count(),0);
+ assert.equal(await page.locator('#stage .reading').count(),2);
+ await page.click('#crumb');await page.waitForSelector('#goDesk');
  await page.click('#otherAO');await page.waitForSelector('#aoExtra');
  assert.equal(await page.locator('#practical').getAttribute('aria-pressed'),'true');
  assert.deepEqual(await page.locator('#aoGrid label').allTextContents(),['AO off','SSAO','HBAO','GTAO']);
@@ -149,7 +158,7 @@ try{
    return [all.length,Atlas.groups.length,document.documentElement.scrollWidth];
  });
  assert.deepEqual(stats.slice(0,2),[readdirSync('media').filter(n=>n.endsWith('.jpg')||n.endsWith('.png')).length,17]);console.log('Standalone',stats);
- assert.ok(stats[0]>=51);
+ assert.ok(stats[0]>=58);
  await page.click('#openLive');await page.waitForSelector('#viewport canvas',{timeout:6000});
  await page.waitForTimeout(500);assert.ok(await fingerprint()>10000);await page.click('#closeLive');
  await testAO();

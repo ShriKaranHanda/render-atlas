@@ -42,6 +42,7 @@ const fixed={
 };
 function staticScene({c,i}){return c===4||(c===1&&Object.hasOwn(Atlas.desk.names,i))|| (c===5?i!==25:!!fixed[c]?.includes(i))}
 let peer=null,animated=true,previousEngine='';
+let lessonURL='1-1',deskEngines=false;
 let explanation=false,feature=false,desk=false,mask=false,measure=false,zoom=false,crop='Desk',leftAO='ssao',rightAO='gtao',extraAO='hbao';
 let lensX=480,lensY=270,peerStrength=.55;
 const ao=Atlas.desk;
@@ -198,8 +199,8 @@ function topicChoice(){
   $('#backPair').onclick=()=>changePeer(null);
 }
 function updateDesk(){
-  desk=!peer&&!compare&&!explanation&&topic.c===1&&Object.hasOwn(ao.names,topic.i);
-  studio.classList.toggle('aoMode',desk);$('#quickAO').classList.toggle('selected',desk||feature)
+  desk=deskEngines||(!peer&&!compare&&!explanation&&topic.c===1&&Object.hasOwn(ao.names,topic.i));
+  studio.classList.toggle('aoMode',desk);$('#quickAO').classList.toggle('selected',!compare&&(desk||feature))
 }
 function labelViews(labels){
   all('#stage .pane label').forEach((el,j)=>{
@@ -208,9 +209,9 @@ function labelViews(labels){
   })
 }
 function showDesk(){
-  const grid=mode==='grid',names=ao.methods;
+  const grid=mode==='grid',names=deskEngines?ao.backends:ao.methods;
   const choose=(id,value)=>select(id,id==='aoA'?'A':'B',names,value);
-  const third=feature?'<span class="aoCaption">One desk · Same lighting</span>':select('aoExtra','Third view',{hbao:'HBAO',plus:'HBAO+ style',rtao:'Ray-traced AO'},extraAO);
+  const third=deskEngines?engineSelector():feature?'<button id="goDesk">'+ico('layers-3')+'Compare AO engines</button>':select('aoExtra','Third view',{hbao:'HBAO',plus:'HBAO+ style',rtao:'Ray-traced AO'},extraAO);
   const [cx,cy,z]=ao.crops[crop];
   const transform='translate('+((.5-cx*z+(z-1)/2)*100)+'%, '+((.5-cy*z+(z-1)/2)*100)+'%) scale('+z+')';
   $('#tabs').innerHTML='<span class="aoFocus" title="Matched close-ups">'+ico('search')+'</span>'+Object.keys(ao.crops).map(k=>'<button data-crop="'+k+'" aria-pressed="'+(k===crop)+'">'+k+'</button>').join('');
@@ -225,12 +226,13 @@ function showDesk(){
   $('#maskToggle').onclick=()=>{mask=!mask;showDesk();$('#maskToggle').focus({preventScroll:true})};
   const refresh=id=>{showDesk();$('#'+id)?.focus({preventScroll:true})};
   if(grid){
-    if(!feature)$('#aoExtra').onchange=e=>{extraAO=e.target.value;refresh('aoExtra')};
+    if(feature)$('#goDesk').onclick=()=>navTo('engines/ao');
+    if(!feature&&!deskEngines)$('#aoExtra').onchange=e=>{extraAO=e.target.value;refresh('aoExtra')};
   }else{
     $('#aoA').onchange=e=>{if(rightAO===e.target.value)rightAO=leftAO;leftAO=e.target.value;refresh('aoA')};
     $('#aoB').onchange=e=>{if(leftAO===e.target.value)leftAO=rightAO;rightAO=e.target.value;refresh('aoB')};
   }
-  const ids=grid?['off','ssao',extraAO,'gtao']:[leftAO,rightAO];
+  const ids=grid?(deskEngines?['blender','three-ssao','rtao','three-gtao']:['off','ssao',extraAO,'gtao']):[leftAO,rightAO];
   const gallery=$('#aoGrid');
   if(grid&&gallery.children.length!==4)gallery.innerHTML=ids.map(()=>'<button class="pane"><img alt=""><label></label></button>').join('');
   if(!grid){gallery.replaceChildren();labelViews(ids.map(id=>names[id]))}
@@ -241,7 +243,7 @@ function showDesk(){
     img.alt=names[id]+' · '+crop+(mask?' ambient visibility':' desk render');img.style.transform=transform;
     if(grid){
       const vs=id==='off'?ao.names[topic.i]:'off';
-      pane.classList.toggle('chosen',!feature&&topic.i!==13&&id===ao.names[topic.i]);
+      pane.classList.toggle('chosen',!compare&&!feature&&topic.i!==13&&id===ao.names[topic.i]);
       pane.title=measure?'Move over the picture or use the arrow keys':'Wipe between '+names[vs]+' and '+names[id];
       pane.querySelector('label').innerHTML=names[id]+(measure?'':ico('move-horizontal'));
       pane.onclick=()=>{
@@ -261,11 +263,11 @@ function showDesk(){
     Plant:'Compare the pockets between leaves and the narrow grooves in the pot. Each leaf shields part of the next one from ambient light.'
   };
   const text=mask?'Dark areas lose more ambient light. White areas keep it all. ':'';
-  const tip=grid?(crop==='Desk'&&extraAO!=='hbao'?ao.notes[extraAO]:crop==='Desk'&&[16,22].includes(topic.i)?ao.notes[ao.names[topic.i]]:specific[crop]):mode==='a'?ao.notes[leftAO]:mode==='b'?ao.notes[rightAO]:[leftAO,rightAO].map(id=>ao.notes[id]).join(' ');
+  const tip=grid?deskEngines?ao.engineCues[crop]:(crop==='Desk'&&extraAO!=='hbao'?ao.notes[extraAO]:crop==='Desk'&&[16,22].includes(topic.i)?ao.notes[ao.names[topic.i]]:specific[crop]):mode==='a'?ao.notes[leftAO]:mode==='b'?ao.notes[rightAO]:[leftAO,rightAO].map(id=>ao.notes[id]).join(' ');
   $('#def').textContent=text+tip;
   $('#tip').textContent=measure?'Point at a surface or focus a picture and use the arrow keys':grid?'Select an image to compare it with AO off':mode==='wipe'?'Drag across the contact shadows':mode==='pair'?'Same camera, same lighting':'Showing '+mode.toUpperCase()+' only';
-  $('#credit').textContent='C++ · '+(mask?'Ambient visibility':'Lit scene');
-  $('#watch').textContent=measure?'Each percentage is the ambient light removed at the marked pixel. Direct light stays the same. Values come from the C++ renders before tone mapping.':ids.includes('plus')?'HBAO+ style is an independent approximation. The other panels use the named sampling methods.':'One lighting setup, one sampling radius. These are example settings, so the relative darkness can change in other scenes.'
+  $('#credit').textContent=(deskEngines?'Matched camera · ':'C++ · ')+(mask?'Ambient visibility':'Lit scene');
+  $('#watch').textContent=deskEngines?(measure?'The percentages show ambient light removed at the marked pixel. ':'')+'Each engine produced an occlusion mask. The C++ renderer applied the same light, materials and display settings to every mask.':measure?'Each percentage is the ambient light removed at the marked pixel. Direct light stays the same. Values come from the C++ renders before tone mapping.':ids.includes('plus')?'HBAO+ style is an independent approximation. The other panels use the named sampling methods.':'One lighting setup, one sampling radius. These are example settings, so the relative darkness can change in other scenes.'
 }
 const engineTips={
   gi:'Check the shadows under the pedestals, then the tint on the stairs. The path tracers collect bounce light. The WebGL version uses placed fill lights.',
@@ -280,6 +282,12 @@ const engineTips={
 function lensButton(){
   return '<button id="zoomLens" aria-pressed="'+zoom+'" title="Move over either view to inspect both">'+ico('search')+'Inspect 3×</button>'
 }
+function engineSelector(){
+  return '<div class="engineScenes"><button data-lab="engines" aria-pressed="'+!deskEngines+'">Courtyard</button><button data-lab="engines/ao" aria-pressed="'+deskEngines+'">AO desk</button></div>'
+}
+studio.addEventListener('click',e=>{
+  const lab=e.target.closest('[data-lab]');if(lab)navTo(lab.dataset.lab)
+});
 function engineTabs(){
   const available=study?(topic.id==='4-10'?['blender','cpp']:standard.includes(study)?['blender','three','cpp']:['blender']):[];
   if(explanation)return lensButton();
@@ -356,16 +364,16 @@ function show(){
     $('#watch').innerHTML=[topic,peer].map((o,j)=>'<span><strong>'+('AB'[j])+' · '+o.name+'</strong> '+(explanation?o.row[0]:view(o).tip)+'</span>').join('');
     $('#controls').insertAdjacentHTML('beforeend','<label id="bAdjust">B · '+view(peer).control+'<input id="peerStrength" aria-label="Second topic setting" type="range" min="0" max="100" value="'+Math.round(peerStrength*100)+'"></label>');
     $('#peerStrength').oninput=()=>{peerStrength=$('#peerStrength').value/100;dirty=true}
-  }else if(compare){
+  }else if(compare&&!deskEngines){
     comparison();
     paths=[a+'-'+shot,b+'-'+shot];labels=[renderer[a],renderer[b]];
     $('#watch').textContent=engineTips[shot];note=info[a]+' '+info[b];
-    $('#tabs').innerHTML='<strong>Courtyard</strong>';
+    $('#tabs').innerHTML=engineSelector();
     $('#def').textContent='Same courtyard, same camera. Change the scene or either renderer to inspect the differences.'
   }else if(feature&&explanation){
     buildTrio();note='The first pictures replay C++ samples from one desk. Depth shows nearby surfaces in lighter gray. Each side view simplifies the radio to one upright edge. Select a method name to explore it separately.'
   }else if(desk){
-    showDesk();note=ao.about
+    showDesk();note=deskEngines?ao.engineInfo:ao.about
   }else{
     $('#tabs').innerHTML=engineTabs();
     if(still){
@@ -406,6 +414,10 @@ function show(){
     $('#detail').innerHTML+='<button id="topicsCompare">'+ico('columns-2')+'Compare topics</button>';
     $('#topicsCompare').onclick=()=>changePeer(groups[topic.c].lessons[(topic.i+1)%groups[topic.c].lessons.length])
   }
+  if((desk||feature||explanation&&ao.theory[topic.id])&&!peer){
+    $('#detail').insertAdjacentHTML('beforeend','<button id="aoCross">'+ico('layers-3')+(deskEngines?'Compare AO methods':'Compare AO engines')+ico('arrow-right')+'</button>');
+    $('#aoCross').onclick=()=>navTo(deskEngines?'ao':'engines/ao')
+  }
   if(study&&!compare&&!peer)$('#detail').insertAdjacentHTML('beforeend','<button id="cross">'+ico('layers-3')+'Compare engines'+ico('arrow-right')+'</button>');
   if($('#cross'))$('#cross').onclick=()=>{shot=standard.includes(study)?s[1]:'gi';a=engine||'blender';b=a==='three'?'cpp':'three';navTo('engines')};
   dirty=true
@@ -431,7 +443,8 @@ function route(){
   stop();
   const [id,step]=location.hash.slice(1).split('/');
   const prev=topic,wasFeature=feature;
-  compare=id==='engines';feature=id==='ao';
+  compare=id==='engines';feature=id==='ao';deskEngines=compare&&step==='ao';
+  if(!compare)lessonURL=(feature?'ao':id||'1-1')+(step==='explain'?'/explain':'');
   if(!compare)topic=flat.find(item=>item.id===(feature?'2-15':id))||flat[0];
   topic=topic||flat[0];
   const carryPoint=explanation&&step==='explain'&&ao.theory[prev?.id]&&ao.theory[topic.id];
@@ -447,15 +460,16 @@ function route(){
     if(feature)rightAO='gtao';
     extraAO=['plus','rtao'].includes(rightAO)?rightAO:'hbao';
   }
+  if(deskEngines){leftAO='blender';rightAO='three-gtao';measure=false}
   zoom=false;updateDesk();
   const g=groups[topic.c];
   if(typeof lib==='number')lib=topic.c;
   document.body.classList.toggle('comparing',compare);
   $('#mark').hidden=feature;
-  const title=compare?'Compare engines':feature?'SSAO, HBAO & GTAO':topic.id==='2-23'?'Horizon-Based Occlusion (HBAO)':topic.name;
+  const title=deskEngines?'Ambient occlusion across engines':compare?'Compare engines':feature?'SSAO, HBAO & GTAO':topic.id==='2-23'?'Horizon-Based Occlusion (HBAO)':topic.name;
   $('h1').textContent=title;document.title=title+' · Render Atlas';
   $('#crumb').innerHTML=compare?ico('arrow-left')+'Back to lessons':'<strong>'+g.title+'</strong>'+ico('chevron-right')+'<span>'+(feature?'Compare AO':pad(topic.i+1)+' of '+pad(g.lessons.length))+'</span>'+ico('chevron-down');
-  $('#crumb').onclick=()=>compare?navTo(topic.id):showGroup(topic.c);
+  $('#crumb').onclick=()=>compare?navTo(lessonURL):showGroup(topic.c);
   $('#foot').innerHTML=compare?'':'<button>'+ico('arrow-right')+'Next topic <strong>'+flat[(flat.indexOf(topic)+1)%flat.length].name+'</strong></button>';
   if($('#foot button'))$('#foot button').onclick=()=>move(1);
   u=carryPoint?u:startingValue();$('#strength').value=Math.round(100*u);t=0;peerStrength=u;lensX=480;lensY=270;

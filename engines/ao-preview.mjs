@@ -27,4 +27,42 @@ try{
     await Promise.all([...root.querySelectorAll('img')].map(img=>img.decode()))
   });
   await page.locator('#ao-poster').screenshot({path:'Ambient Occlusion.jpg',quality:96});
+  await page.evaluate(async()=>{
+    await Atlas.meter.decode();
+    const sheet=document.createElement('canvas');sheet.width=1560;sheet.height=793;
+    sheet.id='ao-detail';
+    sheet.style.cssText='display:block;position:absolute;z-index:65;left:0;top:0';
+    document.body.append(sheet);
+    const c=sheet.getContext('2d'),mint='#a6f4ca',white='#f8f9f9';
+    function box(x,y,w,h,fill,r=0){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill()}
+    function type(str,x,y,size,col,weight=520){c.font=weight+' '+size+'px Inter';c.fillStyle=col;c.fillText(str,x,y)}
+    box(0,0,1560,793,'#121517');
+    type('Ambient occlusion',28,57,40,white,680);
+    type('Ambient light removed at the marked pixel',911,54,28,'#c7cece');
+    const rows=[[817,591,232,147,939,647],[624,414,222,141,752,508]];
+    for(const [n,method] of ['off','ssao','hbao','gtao'].entries()){
+      const img=Atlas.photo('desk-'+method);await img.decode();
+      const x=28+379*n;
+      type(Atlas.desk.methods[method],x,119,31,n?mint:white,630);
+      rows.forEach(([sx,sy,sw,sh,px,py],row)=>{
+        const y=140+row*246,w=366,h=232;
+        c.save();box(x,y,w,h,'#171d20',10);c.clip();
+        c.drawImage(img,sx,sy,sw,sh,x,y,w,h);
+        const a=x+(px-sx+.5)*w/sw,b=y+(py-sy+.5)*h/sh;
+        const value=Atlas.meter.read(px,py)[method];
+        c.beginPath();c.arc(a,b,13,0,2*Math.PI);c.strokeStyle='#12262d';c.lineWidth=7;c.stroke();
+        c.strokeStyle=mint;c.lineWidth=3.5;c.stroke();
+        box(x+12,y+h-58,100,46,'#11191cee',7);
+        const num=value+'%';c.font='650 29px Inter';
+        type(num,x+62-c.measureText(num).width/2,y+h-24,29,white,650);
+        c.restore()
+      });
+    }
+    type('Key gaps',28,681,30,mint,640);
+    type('HBAO and GTAO add deeper shadows between the keys.',276,681,29,white);
+    type('Mug handle',28,730,30,mint,640);
+    type('Here SSAO adds the darkest patch on the desk inside the handle.',276,730,29,white);
+    type('Matched C++ renders  ·  36 cm radius  ·  Same lighting and camera',28,776,23,'#a6b0b3');
+  });
+  await page.locator('#ao-detail').screenshot({path:'AO in practice.jpg',quality:98});
 }finally{await browser.close()}
