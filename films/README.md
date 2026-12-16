@@ -27,6 +27,13 @@ The master is `Showcase/Render-Atlas-The-Reveal-Prism.mp4`. Frame numbers run fr
 
 The font build merges overlapping contours before turning them into solid letters. The type check compares the filled area of each glyph with the triangles on its 3D face. After changing the font or title renderer, regenerate the outlines, rerun the type check and render with `--force` to replace cached titles. Inspect the encoded film at full size and phone width, including the question, each chapter name, renderer labels and closing address.
 
+On macOS you can also check the wording directly in the exported movie. This optional test uses Apple Vision to read the titles at their expected times. It checks the master by default or accepts the path of another export of the same cut. Inspect any reported frame to distinguish an actual typo from a recognition error.
+
+```sh
+swiftc films/prism/check-titles.swift -o .work/prism/check-titles
+.work/prism/check-titles
+```
+
 For a quick check, use `--sample` in place of `--full` and add `--sample` to each engine command. Then run `node films/prism/render.mjs --test --frames=0,90,179,280,523,922,1210,1631`. Sample stills go to `.work/prism/drafts` and never enter the master.
 
 ## Original cuts
