@@ -27,7 +27,9 @@ async function firstPaint(browser,width,hash=''){
   });
   try{
     await page.goto(url+hash,{waitUntil:'commit'});
-    await page.waitForFunction(()=>document.readyState!=='loading');
+    // A direct lesson link has nothing to paint while both scripts are
+    // held. WebKit can suspend animation frames until we release them.
+    await page.waitForFunction(()=>document.readyState!=='loading',null,{polling:50});
     assert.equal(await page.locator('#sidebar,main').filter({visible:true}).count(),0);
     assert.equal(await page.locator('.headline').isVisible(),!hash);
     if(!hash){
