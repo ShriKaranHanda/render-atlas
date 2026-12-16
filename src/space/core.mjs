@@ -96,16 +96,27 @@ export function display({antialias=true}={}){
   const r=new T.WebGLRenderer({canvas,context,alpha:true,antialias});
   r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;
   r.setPixelRatio(1);
+  // Use one backing store for the hero and its smaller neighbours. A
+  // viewport changes no pixels, while setSize reallocates the MSAA buffers.
+  let viewportWidth=0,viewportHeight=0;
   return {
     r,
-    draw(w,dest,state){
+    draw(w,dest,state,preview=false){
       if(context.isContextLost())return false; // Leave the last good frame visible.
       const {width,height}=dest;
-      if(width!==r.domElement.width||height!==r.domElement.height)r.setSize(width,height,false);
+      const bufferWidth=preview?max(width,canvas.width):width;
+      const bufferHeight=preview?max(height,canvas.height):height;
+      if(canvas.width!==bufferWidth||canvas.height!==bufferHeight)r.setSize(bufferWidth,bufferHeight,false);
+      if(width!==viewportWidth||height!==viewportHeight){
+        r.setViewport(0,0,width,height);
+        viewportWidth=width;viewportHeight=height;
+      }
       w.frame(state.time,state.value,state.on,width/height,state.yaw,state.tilt);
       if(w.render)w.render(r,width,height);else r.render(w.scene,w.camera);
       if(context.isContextLost())return false;
-      const c=dest.getContext('2d');c.globalCompositeOperation='copy';c.drawImage(r.domElement,0,0,width,height);
+      // WebGL's origin is bottom left. Canvas 2D copies from the top left.
+      const c=dest.getContext('2d');c.globalCompositeOperation='copy';
+      c.drawImage(canvas,0,canvas.height-height,width,height,0,0,width,height);
       c.globalCompositeOperation='source-over';w.overlay?.(c,width,height,state);
       return true;
     }

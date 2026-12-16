@@ -88,7 +88,10 @@ function spotlights(root,ico){
       if(v.playing&&v.prev)state.time+=Math.min(.085,(now-v.prev)*.001);
       v.prev=now;v.dirty=false;
       // Keep the matching Opal frame in place through GPU startup.
-      if(gpu.draw(v.world,canvas,state)&&v.hero&&poster){
+      // PointsMaterial sizes stars from the full drawing buffer. The terrain
+      // and all lessons keep their exact native dimensions.
+      const preview=!v.shared&&v.make!==terrain;
+      if(gpu.draw(v.world,canvas,state,preview)&&v.hero&&poster){
         poster.remove();poster=null;
       }
     }
