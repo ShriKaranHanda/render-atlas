@@ -82,13 +82,24 @@ export function dispose(world){
 
 // A single GPU context serves every visible view. An off-screen scene never
 // needs to retain a GL framebuffer. Copy the color result before rendering the next view.
-export function display(){
-  const r=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+export function display({antialias=true}={}){
+  // Safari can return a WebGL object that's already lost. Check it before
+  // Three.js reads shader precision and let the browser choose the GPU.
+  const canvas=document.createElement('canvas');
+  const context=canvas.getContext('webgl2',{alpha:true,antialias});
+  if(!context)throw new Error('WebGL 2 unavailable');
+  if(context.isContextLost()||!context.getContextAttributes()||
+    !context.getShaderPrecisionFormat(context.VERTEX_SHADER,context.HIGH_FLOAT)||
+    !context.getShaderPrecisionFormat(context.FRAGMENT_SHADER,context.HIGH_FLOAT)){
+    throw new Error('WebGL 2 lost during startup');
+  }
+  const r=new T.WebGLRenderer({canvas,context,alpha:true,antialias});
   r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;
   r.setPixelRatio(1);
   return {
     r,
     draw(w,dest,state){
+      if(context.isContextLost())return; // Leave the last good frame visible.
       const {width,height}=dest;
       if(width!==r.domElement.width||height!==r.domElement.height)r.setSize(width,height,false);
       w.frame(state.time,state.value,state.on,width/height,state.yaw,state.tilt);

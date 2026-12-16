@@ -6,7 +6,24 @@ import {island} from './island.mjs';
 
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let gpu;
-try{gpu=display()}catch(error){console.warn('WebGL 2 unavailable. Using the illustrated edition.',error.message)}
+// Only choose a lesson format once. Give a cold GPU a chance to recover
+// before the library builds all 345 cards from their scene descriptions.
+async function start(){
+  let failure;
+  // A fresh canvas for each attempt. Drop MSAA only as a last resort.
+  for(const [delay,antialias] of [[0,true],[90,true],[350,false]]){
+    if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+    try{
+      gpu=display({antialias});
+    }catch(error){failure=error;continue}
+    gpu.r.domElement.addEventListener('webglcontextrestored',()=>{
+      document.dispatchEvent(new Event('atlas3drestored'));
+    });
+    return;
+  }
+  console.warn('Using the illustrated edition.',failure.message);
+}
+const ready=start();
 const spec=(c,i)=>gpu?chapters[c+1]?.[i]:null;
 
 function release(view){
@@ -177,10 +194,11 @@ function spotlights(root,ico){
   function refresh(){for(const v of views.values())v.dirty=true;request()}
   addEventListener('resize',refresh);
   document.addEventListener('visibilitychange',refresh);
+  document.addEventListener('atlas3drestored',refresh);
   document.querySelector('#explore').addEventListener('close',refresh);
   return {refresh,occlusion(){
     if(active!==4)choose(4);
     $('#spotlight').scrollIntoView({block:'start'});
   },hide(){for(const v of views.values()){dispose(v.world);v.world=null;v.dirty=true}}};
 }
-window.Atlas3D={spec,orbit,release,draw,introduction,spotlights,active:!!gpu};
+window.Atlas3D={spec,orbit,release,draw,introduction,spotlights,ready,get active(){return !!gpu}};

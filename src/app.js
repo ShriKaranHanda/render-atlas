@@ -1,4 +1,4 @@
-;(()=>{
+;(async()=>{
 'use strict';
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
 const ico=n=>'<svg class="icon" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
@@ -6,6 +6,7 @@ const pad=n=>String(n).padStart(2,'0');
 $('#sprite').innerHTML='<svg>'+symbols+'</svg>';
 for(const e of all('[data-ico]'))e.innerHTML=ico(e.dataset.ico);
 const space=window.Atlas3D;
+if(space&&!space.active)await space.ready;
 const groups=terms.map(([title,...names],c)=>({title,lessons:names.map((name,i)=>{
   const raw=Atlas.groups[c].rows[i],spec=space?.spec(c,i);
   return {c,i,name,id:(c+1)+'-'+(i+1),row:spec?spec.text(raw):raw,spec};
@@ -534,6 +535,7 @@ document.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='f')full();
 });
 Atlas.invalidate=()=>{dirty=true;gallery.invalidate()};
+document.addEventListener('atlas3drestored',()=>{dirty=true;gallery.invalidate(true)});
 window.addEventListener('hashchange',route);
 route();requestAnimationFrame(frame);
 })();

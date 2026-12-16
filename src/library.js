@@ -377,6 +377,6 @@
     }
     navTo('all');
   }
-  function invalidate(){for(const lesson of near)if(lesson.item.c===9)lesson.dirty=true;schedule()}
+  function invalidate(all=false){for(const lesson of near)if(all||lesson.item.c===9)lesson.dirty=true;schedule()}
   return {get active(){return active},get fromEngines(){return fromEngines},show,hide,reset,back,invalidate};
 };
