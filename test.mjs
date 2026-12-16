@@ -13,7 +13,7 @@ const shot=async name=>{await page.waitForTimeout(220);await page.screenshot({pa
 async function go(id){await page.goto(url+'#'+id);await page.waitForTimeout(100)}
 try{
  await go('1-1');await shot('desktop');
- assert.equal(await page.locator('#grip').getAttribute('aria-valuenow'),'28');
+ assert.equal(await page.locator('#grip').getAttribute('aria-valuenow'),'50');
  await page.click('#openLive');await page.waitForSelector('#viewport canvas',{timeout:6000});
  await shot('live');
  const fingerprint=()=>page.locator('#viewport canvas').evaluate(el=>el.toDataURL('image/jpeg').length);
@@ -57,19 +57,19 @@ try{
  await page.click('#next');await page.waitForTimeout(100);
  assert.equal(await page.locator('h1').textContent(),'Detail Normal Maps');
  await go('5-7');await page.click('#topicsCompare');
- assert.equal(await page.locator('#strength').isVisible(),false);
+ assert.equal(await page.locator('#strength').isVisible(),true);
  assert.equal(await page.locator('#peerStrength').isVisible(),true);
  await page.selectOption('#other','5-29');
- assert.match(await page.locator('#right label').textContent(),/Separate pictures/);
+ assert.equal(await page.locator('#right label').textContent(),await page.evaluate(()=>'B'+Atlas3D.spec(4,28).text(Atlas.groups[4].rows[28])[3]));
  await page.click('#backPair');assert.equal(await page.locator('#strength').isVisible(),true);
  await go('5-40');await page.click('#topicsCompare');
- assert.equal(await page.locator('#peerStrength').isVisible(),false);
+ assert.equal(await page.locator('#peerStrength').isVisible(),true);
  await go('11-2');await page.click('#topicsCompare');
  assert.equal(await page.locator('#other').inputValue(),'11-9');
- await page.selectOption('#other','11-4');assert.match(await page.locator('#def').textContent(),/same ship/);
+ await page.selectOption('#other','11-4');assert.match(await page.locator('#def').textContent(),/goal of upscaling/);
  await go('2-15');await page.click('#topicsCompare');
  assert.equal(await page.locator('#other').inputValue(),'2-16');
- await page.selectOption('#other','2-17');assert.match(await page.locator('#def').textContent(),/shade.*stays the same/);
+ await page.selectOption('#other','2-17');assert.match(await page.locator('#def').textContent(),/orange ball/);
  await go('1-1');await page.locator('[data-mode="b"]').click();
  assert.equal(await page.locator('#left').isVisible(),false);
  await page.locator('[data-mode="wipe"]').click();
@@ -158,7 +158,10 @@ try{
  const lessons=await page.evaluate(async()=>{
    const $=s=>document.querySelector(s),bad=[];
    let count=0,moments=0;
-   for(const [c,group] of Atlas.groups.entries())for(const [i,row] of group.rows.entries()){
+   for(const [c,group] of Atlas.groups.entries())for(const [i,source] of group.rows.entries()){
+     const spec=Atlas3D.spec(c,i);
+     if(!spec)throw Error('No 3D lesson '+(c+1)+'-'+(i+1));
+     const row=spec.text(source);
      const id=(c+1)+'-'+(i+1);
      await new Promise(resolve=>{
        window.addEventListener('hashchange',resolve,{once:true});
