@@ -1,7 +1,14 @@
-import {T,V,PI,TAU,sin,cos,abs,max,min,clamp,mix,col,put,group,mesh,box,ball,cyl,blob,ring,knot,mat,solid,environment,lights,lamp,link,segment,arch,studio,softbox,chapter,wire,rand,instances,batch,updateInstances,glow,chalk,sky,texture,cabin,pine,tube} from './kit.mjs';
+import * as T from 'three';
+import {V,PI,TAU,sin,cos,abs,max,min,clamp,mix,col,put,group,mesh,box,ball,cyl,blob,ring,knot,mat,solid,environment,lights,lamp,link,segment,arch,studio,softbox,chapter,wire,rand,instances,batch,updateInstances,glow,chalk,sky,texture,cabin,pine,tube} from './kit.mjs';
 import {RectAreaLightUniformsLib} from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import {island} from './island.mjs';
 import {filter} from './filter.mjs';
+
+// The four area-light lookup textures belong to the shared renderer.
+// Three.js rebuilds all four on every call to init().
+function ensureAreaLights(){
+  if(!T.UniformsLib.LTC_FLOAT_1)RectAreaLightUniformsLib.init();
+}
 
 // Light transport is illustrated with controllable fill lights. The adjacent
 // engine studies include independently rendered bounce-light references.
@@ -14,7 +21,7 @@ function atrium(i){
   box(root,0xd8bda8,6.26,4.24,.2,0,2.1,-2.43);
   // Put two broad emitters against the side walls to mimic diffuse bounce.
   // Their extent keeps a nearby surface from blowing out at a single point.
-  RectAreaLightUniformsLib.init();
+  ensureAreaLights();
   function panel(hex,x){
     const light=put(root,new T.RectAreaLight(hex,0,4.9,4.14),x,2.11,0);
     light.lookAt(0,2.11,0);return light;
@@ -377,7 +384,7 @@ function luminaire(i){
   }else if(i===24){
     const front=box(root,solid(0xffe2a1),1,.14,.93,0,3.73,1.25);
     ball(root,mat(0x8581af,{metalness:.38,roughness:.22}),1.49,0,1.49,0,64);
-    RectAreaLightUniformsLib.init();
+    ensureAreaLights();
     const area=put(root,new T.RectAreaLight(0xffe592,6.8,4.1,.81),0,3.61,1.25);
     area.lookAt(0,1.22,0);
     const point=lamp(root,0xffdb86,21,0,3.53,1.25);

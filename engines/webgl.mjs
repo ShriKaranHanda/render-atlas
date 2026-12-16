@@ -1,5 +1,6 @@
 // Same scene, materials and camera for live exploration and study captures.
-export function setup(T,s,buf,live=false){
+import * as T from 'three';
+export function setup(s,buf,live=false){
     const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
     r.setSize(1280,720,false);
     r.shadowMap.enabled=true;

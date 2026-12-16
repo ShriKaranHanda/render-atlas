@@ -1,4 +1,5 @@
-import {T,V,PI,TAU,sin,cos,abs,max,min,clamp,col,group,mesh,box,ball,cyl,blob,ring,knot,mat,solid,environment,lights,lamp,link,segment,arch,studio,softbox,chapter,wire,rand,instances,batch,updateInstances,glow,chalk,sky,texture} from './kit.mjs';
+import * as T from 'three';
+import {V,PI,TAU,sin,cos,abs,max,min,clamp,col,group,mesh,box,ball,cyl,blob,ring,knot,mat,solid,environment,lights,lamp,link,segment,arch,studio,softbox,chapter,wire,rand,instances,batch,updateInstances,glow,chalk,sky,texture} from './kit.mjs';
 import {filter} from './filter.mjs';
 import {mirror} from './optics.mjs';
 import {shadows} from './shadows.mjs';

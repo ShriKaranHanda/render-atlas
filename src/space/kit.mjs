@@ -1,4 +1,5 @@
-import {T,V,put,group,mat,solid,mesh,box,ball,cyl,blob,instances,lights,environment,col,rand,PI,TAU,sin,cos,mix,clamp,abs,max,min} from './core.mjs';
+import * as T from 'three';
+import {V,put,group,mat,solid,mesh,box,ball,cyl,blob,instances,lights,environment,col,rand,PI,TAU,sin,cos,mix,clamp,abs,max,min} from './core.mjs';
 export * from './core.mjs';
 
 // A chapter is keyed by the same one-based lesson numbers as the public URLs.

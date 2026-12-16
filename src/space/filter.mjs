@@ -1,4 +1,5 @@
-import {T,V} from './core.mjs';
+import * as T from 'three';
+import {V} from './core.mjs';
 
 // Render the same orbitable scene into color and depth attachments. A single
 // screen pass can inspect the geometry, change the exposure, or resample it.

@@ -1,4 +1,5 @@
-import {T,PI,TAU,sin,cos,max,abs,rand,mat,solid,instances,environment,lights,col,clamp,group} from './core.mjs';
+import * as T from 'three';
+import {PI,TAU,sin,cos,max,abs,rand,mat,solid,instances,environment,lights,col,clamp,group} from './core.mjs';
 
 // Tiny block-by-block landscape. The cliff faces and stepped roof are actual solids.
 export function island(){

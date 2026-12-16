@@ -1,4 +1,5 @@
-import {T,TAU,cos,sin,abs,PI,mat,solid,cyl,ball,box,group,environment,mesh,instances,rand,lights,col} from './core.mjs';
+import * as T from 'three';
+import {TAU,cos,sin,abs,PI,mat,solid,cyl,ball,box,group,environment,mesh,instances,rand,lights,col} from './core.mjs';
 export function waves(lesson=2){
   const w=environment({pitch:.236,yaw:.06,target:[0,.37,0],dist:7.9,fov:38,range:[.05,.92]});
   const {root}=w;

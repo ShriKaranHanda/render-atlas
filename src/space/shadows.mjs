@@ -1,4 +1,5 @@
-import {T,V,PI,TAU,sin,cos,abs,max,min,clamp,col,group,mesh,box,ball,cyl,blob,ring,mat,solid,environment,lights,link,segment,arch,studio,softbox,chapter,wire,rand,instances,batch,updateInstances,glow,chalk} from './kit.mjs';
+import * as T from 'three';
+import {V,PI,TAU,sin,cos,abs,max,min,clamp,col,group,mesh,box,ball,cyl,blob,ring,mat,solid,environment,lights,link,segment,arch,studio,softbox,chapter,wire,rand,instances,batch,updateInstances,glow,chalk} from './kit.mjs';
 import {filter} from './filter.mjs';
 
 // Three small, deliberately different screen-space estimators. The first counts

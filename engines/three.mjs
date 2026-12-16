@@ -7,17 +7,16 @@ try {
  page.on('console',m=>console.log(m.text()));
  await page.route('**/*',route=>{
     const path=new URL(route.request().url()).pathname;
-    if(path==='/')return route.fulfill({body:'<!doctype html><title>Courtyard</title>',contentType:'text/html'});
+    if(path==='/')return route.fulfill({body:'<!doctype html><title>Courtyard</title><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>',contentType:'text/html'});
     if(['/engines/webgl.mjs','/node_modules/three/build/three.module.js','/node_modules/three/build/three.core.js','/.work/room.json','/.work/room.bin'].includes(path))return route.fulfill({path:'.'+path});
     return route.abort();
  });
  await page.goto('http://studio.local/');
  await page.evaluate(async()=>{
-    const T=await import('/node_modules/three/build/three.module.js');
     const s=await (await fetch('/.work/room.json')).json();
     const buf=await (await fetch('/.work/room.bin')).arrayBuffer();
     const {setup}=await import('/engines/webgl.mjs');
-    const {r,scene,camera,materials,sun,ambient,bounce,capture}=setup(T,s,buf);
+    const {r,scene,camera,materials,sun,ambient,bounce,capture}=setup(s,buf);
     window.shot=mode=>{
       const w=mode==='direct'?0:mode==='once'?.65:1;
       ambient.intensity=1.5*w;

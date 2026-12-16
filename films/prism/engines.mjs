@@ -44,7 +44,7 @@ if(mode==='blender'){
   try{
     const page=await browser.newPage();
     page.on('pageerror',e=>console.error(e.message.slice(0,320)));
-    const js=buildSync({stdin:{contents:"import * as T from 'three';import {setup} from './engines/webgl.mjs';import {geometry} from './engines/geometry.mjs';window.init=s=>setup(T,s,geometry().buf);",resolveDir:process.cwd()},bundle:true,write:false}).outputFiles[0].text;
+    const js=buildSync({stdin:{contents:"import {setup} from './engines/webgl.mjs';import {geometry} from './engines/geometry.mjs';window.init=s=>setup(s,geometry().buf);",resolveDir:process.cwd()},bundle:true,write:false}).outputFiles[0].text;
     await page.addScriptTag({content:js});
     await page.evaluate(({scene:spec,width,height})=>{
       const {r,scene,camera,bounce,ambient,capture}=window.init(spec);

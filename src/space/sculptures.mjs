@@ -1,4 +1,5 @@
-import {T,V,TAU,PI,sin,cos,abs,max,min,rand,environment,mesh,solid,mat,put,group,ball,box,cyl,blob,tube,instances,lights} from './core.mjs';
+import * as T from 'three';
+import {V,TAU,PI,sin,cos,abs,max,min,rand,environment,mesh,solid,mat,put,group,ball,box,cyl,blob,tube,instances,lights} from './core.mjs';
 
 // A depth-writing surface hides the points on the far side of every peak.
 export function terrain(){

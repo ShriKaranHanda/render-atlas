@@ -53,7 +53,7 @@ window.openCourtyard=()=>{
   if(!world){
     try{
       const {scene,buf}=geometry();
-      world=setup(THREE,scene,buf,true);
+      world=setup(scene,buf,true);
       frame.replaceChildren(world.r.domElement)
     }catch(e){
       frame.textContent='Live rendering needs WebGL 2. You can still use the saved engine comparisons in the library.';
