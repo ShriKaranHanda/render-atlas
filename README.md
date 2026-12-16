@@ -6,11 +6,12 @@ Open [index.html](index.html) directly in a desktop browser. The generated **Ren
 
 1. **Global Illumination** — Drag the divider over the underside of the white knot. The warmer side receives light reflected off the room. Choose **Illustration** to vary the amount of bounce.
 2. **Live 3D scene** — Drag to orbit. Lower Warm fill, move the sun, then increase Roughness. Watch the reflected window on the middle sphere.
-3. **Normal Maps** — Choose **Compare topics** below the scene and select **Displacement**. Turn both sliders up and compare the outer contours.
-4. **Coyote Time** — Pause and scrub just past 1.5 seconds. Increase the input delay until both characters miss the jump.
-5. **Doppler Effect** — Play the two clips with headphones. Listen for the pitch change as the source moves past you.
+3. **Normal Maps** — Choose **Compare topics**. Displacement opens beside it. Turn both sliders up and see which one changes the edge of the sheet.
+4. **Juice** — Tap **1.4 s** in the tip to freeze the moment just after the gem pickup. Look for the sparks and the floating score.
+5. **Coyote Time** — Tap **1.65 s** to see which ball made the jump. Move **How late you press** all the way right to make both miss.
+6. **Doppler Effect** — Play the two clips with headphones. Listen for the pitch change as the sound passes you.
 
-Press `/` to search all 345 entries from [terms.txt](terms.txt). Use the arrow keys for previous and next, Space for playback, and F for full screen. The category name above the title opens its topic list.
+Press `/` to search all 345 entries from [terms.txt](terms.txt) by name or example. Try `gem` to find **Juice**. Use the arrow keys for previous and next, Space for playback, and F for full screen. The category name above the title opens its topic list. With reduced motion enabled, lessons with a highlighted time open paused at that moment.
 
 ## What the comparisons show
 
@@ -24,6 +25,8 @@ Press `/` to search all 345 entries from [terms.txt](terms.txt). Use the arrow k
 
 **Interactive illustration** explains a visual effect or the work a renderer does. The visual lessons include simplified models of vendor algorithms, simulated workloads and a visual rumble waveform. The upscaling examples use a common moving test pattern and illustrative sampling. For the actual implementations, see [NVIDIA DLSS](https://developer.nvidia.com/rtx/dlss), [AMD FSR 2](https://gpuopen.com/manuals/fidelityfx_sdk/techniques/super-resolution-temporal/) and [Intel XeSS](https://www.intel.com/content/www/us/en/developer/articles/guide/xe-super-sampling-developer-guide.html).
 
+The SSAO, [HBAO+](https://github.com/NVIDIAGameWorks/HBAOPlus/blob/master/README.md) and [GTAO](https://research.activision.com/publications/archives/atvi-tr-16-01practical-realtime-strategies-for-accurate-indirect-occlusion) illustrations keep the shade under the ball the same. Use **Compare topics** to see the different ways of checking for nearby objects. The dots, spokes and fans are simplified diagrams. They cannot tell you which method will look best in a particular game.
+
 ## Build and check
 
 Node.js and local Chrome are used for development. Inter, Lucide and Three.js licenses are in [assets/licenses.txt](assets/licenses.txt).
@@ -34,7 +37,7 @@ npm run build
 npm test
 ```
 
-The browser checks sample every illustration pair, exercise search, audio, the live viewport and comparisons, and decode all 30 photos from the standalone file. Screenshots go to `.work/`.
+The browser checks sample every illustration pair and its slider, exercise search, audio, the live viewport and comparisons, and decode all 30 renders. They open every lesson in the standalone file at phone width and check the linked pause times. Screenshots go to `.work/`.
 
 To regenerate the courtyard captures, run these commands from the project root. They use Blender 5.2, Chrome, clang++ and FFmpeg. Change the Blender executable path as needed.
 
