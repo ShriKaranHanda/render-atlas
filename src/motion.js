@@ -632,7 +632,7 @@
     ["Music can change with the action. As a race heats up, a low beat can join the tune you already hear.","Play A, then B. Listen halfway through B for the bass joining the melody. The gold blocks mark those extra notes.","Melody alone","Bass joins in","Bass volume"],
     ["A game can turn down one sound to make another easier to hear, like lowering music during directions.","Play A, then B. Listen to the low pulse during the two high chimes. It gets quieter in B, then returns.","Steady background","Quieter for chimes","Volume drop"],
     ["Each footstep can use the sound of the ground under that foot. A wooden deck knocks and loose gravel crunches.","Play A, then B. Count four wooden steps. The fifth step in B lands on gravel and starts to crunch.","All wood sounds","Wood to gravel","Gravel crunch"],
-    ["A passing siren sounds higher as it comes toward you and lower as it moves away. That pitch change is the Doppler effect.","Play A, then B. Both sounds get louder as they approach. Only B drops in pitch as the dot passes the listener.","Steady pitch","Changing pitch","Passing speed"],
+    ["A passing siren sounds higher as it comes toward you and lower as it moves away. That pitch change is the Doppler effect.","Play A, then B. Both sounds get louder as they approach. Only B drops in pitch as the dot passes the listener.","Steady pitch","Changing pitch","Pitch change"],
     ["Several quiet sounds can make a place feel real. Add birds to wind and you might picture a park.","Play A, then B. Listen for the short chirps above the steady wind. The gold curves in B mark the birds.","Wind alone","Wind and birds","Bird volume"]
   ]
   function audioDiagram(ctx,i,on,t,u){

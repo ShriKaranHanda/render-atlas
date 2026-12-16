@@ -32,7 +32,7 @@ Atlas.add(4, [
  ["Light can bounce between tiny ridges on rough metal before it escapes. Counting those extra bounces keeps the metal from looking too dark.","Increase the roughness. A loses brightness as more light gets left out. Look at how much light B keeps on the shaded side.","One bounce","Extra bounces","Roughness"],
  ["GGX predicts how millions of tiny mirror-like faces reflect a light. Smooth metal gives a tight spot and rough metal spreads it out.","Move the roughness slider slowly. Compare the size and brightness of the white reflection in B with the plain color in A.","No shiny reflection","GGX reflection","Roughness"],
  ["A detail texture adds a second, finer pattern for close views, like tiny grains over the broad patches of a stone wall.","Find a large gray patch in A, then look at the same place in B. Change the grain size to see a finer pattern over it.","Base pattern","Fine pattern added","Grain size"],
- ["A texture atlas packs several pictures into one sheet, like stickers on a page. Each object uses just its own part.","Pull the four pictures apart in A. In B they share one sheet. The four colored balls below still use the same colors.","Separate pictures","One sheet","Gap in A"],
+ ["A texture atlas packs several pictures into one sheet, like stickers on a page. Each object uses just its own part.","Pull the four pictures apart in A. In B they share one sheet. The four colored balls below still use the same colors.","Separate pictures","One sheet","Gap between pictures"],
  ["A trim sheet is a page of reusable strips, like a roll of decorative edging you can cut to fit many doors.","Find the gold strips on the left. B reuses them along a blue panel. Widen the bands and follow the repeating studs.","Plain panel","Strips applied","Band width"],
  ["A tileable picture repeats without a visible join, like wallpaper whose pattern lines up at the edges.","Follow a thick gold wave across the panel. It jumps at the joins in A. In B it flows straight into the next tile.","Broken joins","Matching edges","Repeats"],
  ["Repeated stamps can make a ground pattern look too neat. Shift and turn each stone so the rows are harder to spot.","Increase the variation. A keeps its tidy rows. In B the stones change position and angle like pebbles on a path.","Regular stamps","Shifted and turned","Variation"],
@@ -363,7 +363,7 @@ function panels(c,i,b,u){
   if(i===28){
     const palette=['#56bead','#db9b55','#709ae6','#db7565']
     for(let j=0;j<4;j++){
-      const x=480+(j%2-.5)*(146+(b?2:14+145*u)),y=253+(floor(j/2)-.5)*(146+(b?2:14+38*u))
+      const x=480+(j%2-.5)*(148+(b?0:157*u)),y=253+(floor(j/2)-.5)*(148+(b?0:50*u))
       rect(c,x-73,y-73,146,146,palette[j])
       for(let h=-2;h<=2;h++)for(let k=-2;k<=2;k++){
         const s=(j+1)*2.4

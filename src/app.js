@@ -18,7 +18,7 @@ const related=[
   ['1-28 1-29','One question is whether you can see the lamp. The other is whether the light looks like it came from that lamp.'],
   ['1-34 1-35','Move the sliders. One method groups lights by screen position. The other also considers depth.'],
   ['2-5 2-6','Compare the base of the block with the far end of its shadow. Does the softness change with distance?'],
-  ['2-15 2-16 2-17','Look at the marks near the gold point. They show different ways of estimating the same contact shade.'],
+  ['2-15 2-16 2-17','The shade under the ball stays the same so you can compare how each method checks for objects that block light. Look at the marks near the gold point.'],
   ['2-18 2-19','Compare the thin rays with the wide cones. How much space does each check cover?'],
   ['3-1 3-7','Shrink both camera frames. Which method can still find the gold lamp outside the picture?'],
   ['3-3 3-4','A probe is a place to take a picture. The capture is the picture it keeps.'],
@@ -38,6 +38,7 @@ const related=[
   ['10-14 10-15','Depth of field describes what stays sharp. Bokeh describes how the blurry parts look.'],
   ['10-16 10-17','Watch the stairs behind the moving ball. Does the background blur too?'],
   ['11-1 11-6','Watch the dots. TAA collects them over several pictures. MSAA checks them together in one picture.'],
+  ['11-2 11-9','Follow the ship. Reprojection lines up details from an earlier picture. Temporal upscaling uses those details to fill in missing pixels.'],
   ['11-3 11-13','Super resolution adds detail within a picture. Frame generation adds pictures between existing ones.'],
   ['11-4 11-11','FSR 2 needs to know which way the ship moved. Look at the arrows that supply that information.'],
   ['11-5 11-12','A game can draw fewer pixels during a busy scene. Upscaling helps fill the screen again.'],
@@ -60,8 +61,18 @@ function suggestedTopic(item){
 }
 const defaults={'1-40':33,'1-42':85,'2-4':26,'5-9':72,'10-9':83};
 const startingValue=item=>defaults[item.id]??55;
-// The height map itself is the first image in its lesson.
-const exampleSide=item=>item.id==='5-7'?0:1;
+// In a topic comparison each lesson gets one panel. Use the map, loose tiles
+// or separate roof parts when those are the most useful part of the lesson.
+const exampleSide=item=>['5-7','5-29','6-17'].includes(item.id)?0:1;
+// For these examples the slider only affects the panel we leave out.
+const fixedExample=item=>['5-7','6-9','6-11','14-7','14-10'].includes(item.id);
+const upscaling=item=>item.c===10&&item.i>=1&&item.i<=4;
+function comparisonClue(item,other){
+  if(upscaling(item)&&upscaling(other))return 'Both use the same ship to show how upscaling works. The sliders change the starting resolution. This example cannot show quality differences between products.';
+  const group=pairFor(item);
+  if(group?.ids.includes(other.id))return group.hint;
+  return 'Compare the two pictures. The descriptions below explain what each one shows.';
+}
 const momentIn=text=>text.match(/\b(\d+(?:\.\d+)?) s\b/);
 const renderer={blender:'Blender',three:'Three.js',cpp:'C++'};
 const info={
@@ -70,7 +81,7 @@ const info={
   cpp:'This small C++ program traces rays on the computer’s main processor. It simplifies the metals and smooths some of the grain.'
 };
 const sets={
-  gi:['direct','gi','Direct light','Light bounces','Look under the white knot. The red wall and floor bounce warm light into the dark curves in B.'],
+  gi:['direct','gi','Direct light','Light bounces','Drag the divider across the white knot. In B the red wall and floor bounce warm light into its dark curves.'],
   bounce:['once','gi','One bounce','Up to five bounces','Find the top of the stairs. Each extra bounce lets more light reach around the corner in B.'],
   sun:['sky','gi','Sky only','Sky and sun','Look on the floor in B. Sunlight through the window adds long shadows that all point the same way.'],
   shadow:['hard','soft','Small light','Wide light','Follow the window’s shadow across the floor. The wider light in B gives the shadow a fuzzy edge.'],
@@ -187,6 +198,10 @@ function setSplit(value){
   split=Math.min(100,Math.max(0,value));
   stage.style.setProperty('--split',split+'%');$('#grip').setAttribute('aria-valuenow',Math.round(split))
 }
+function resetSplit(){
+  // Start over the white knot when that is the object the clue points to.
+  setSplit(engine&&['gi','tone','film'].includes(study)?28:50);
+}
 function drag(e){const box=stage.getBoundingClientRect();setSplit(100*(e.clientX-box.left)/box.width)}
 stage.onpointerdown=e=>{if(mode==='wipe'){stage.setPointerCapture(e.pointerId);drag(e)}};
 stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)};
@@ -220,12 +235,12 @@ function showClue(text){
   clue.replaceChildren(text.slice(0,at.index),button,text.slice(at.index+at[0].length));
 }
 $('#strength').oninput=e=>{u=+e.target.value/100;dirty=true};
+const startingTime=()=>playing||compare?0:Number(momentIn(topic.row[1])?.[1]||0);
 function resetExample(){
   $('#strength').value=startingValue(topic);u=startingValue(topic)/100;
   if(peer)$('#peerStrength').value=startingValue(peer);
-  t=0;
-  if(!playing&&!compare)t=Number(momentIn(topic.row[1])?.[1]||0);
-  dirty=true;setSplit(50);
+  t=startingTime();
+  dirty=true;resetSplit();
 }
 $('#reset').onclick=resetExample;
 function stop(){
@@ -253,7 +268,7 @@ function comparison(){
 function changePeer(item){
   stop();if(!peer)previousEngine=engine;peer=item;
   engine=peer?'':previousEngine;
-  t=0;setMode(peer||!engine?'pair':'wipe');setSplit(50);show();audio();
+  t=startingTime();setMode(peer||!engine?'pair':'wipe');resetSplit();show();audio();
 }
 function topicChoice(){
   const choices=Object.fromEntries(groups[topic.c].lessons.filter(x=>x!==topic).map(o=>[o.id,o.name]));
@@ -263,11 +278,8 @@ function topicChoice(){
 }
 function show(){
   const still=compare||engine!=='', s=sets[study];
-  if(!compare){
-    const relatedGroup=pairFor(topic);
-    $('#def').textContent=!peer?topic.row[0]:relatedGroup?.ids.includes(peer.id)?relatedGroup.hint:
-      'Each side shows a different topic. Try its slider and compare what changes.';
-  }
+  if(!compare)$('#def').textContent=peer?comparisonClue(topic,peer):topic.row[0];
+  $('#adjust').classList.toggle('no-slider',!!peer&&fixedExample(topic));
   studio.classList.toggle('still',still);studio.classList.toggle('lab',compare);
   animated=!still&&(!staticScene(topic)||(peer&&!staticScene(peer)));
   studio.classList.toggle('fixed',!still&&!animated);
@@ -315,7 +327,7 @@ function show(){
     }else{
       $('#adjust span').textContent=topic.row[4];
       if(topic.c===16)note='The timings and amounts of work are examples. They aren’t measurements of your computer.';
-      if(topic.c===10)note=topic.i>=1&&topic.i<=4?
+      if(topic.c===10)note=upscaling(topic)?
         'The upscaling lessons share one illustration. B draws the ship with more pixels to show the goal. These pictures cannot tell you which tool works best.':
         'The ship and the magnified wing use simplified examples of how a game draws individual pixels or whole pictures.';
       if(topic.c===1&&topic.i>=14&&topic.i<=16)note='All three examples use the same contact shade. The marks by the gold point show different ways of checking the scene. The slider changes the checks in the diagram.';
@@ -335,6 +347,7 @@ function show(){
     $('#watch').innerHTML=[topic,peer].map((o,j)=>'<span><strong>'+('AB'[j])+' · '+o.name+'</strong> '+o.row[0]+'</span>').join('');
     $('#controls').insertAdjacentHTML('beforeend','<label id="bAdjust">B · '+(peer.row[4]||'Intensity')+'<input id="peerStrength" aria-label="Second topic setting" type="range" min="0" max="100" value="55"></label>');
     $('#peerStrength').value=startingValue(peer);
+    $('#bAdjust').hidden=fixedExample(peer);
     $('#peerStrength').oninput=()=>dirty=true;
   }
   $('#detail').innerHTML=note?'<details><summary>How this view was made</summary><p>'+note+'</p></details>':'';
@@ -348,7 +361,7 @@ function show(){
 }
 $('#tabs').onclick=e=>{
   const el=e.target.closest('[data-engine]');if(!el)return;
-  engine=el.dataset.engine;setMode(engine?'wipe':'pair');setSplit(50);show()
+  engine=el.dataset.engine;setMode(engine?'wipe':'pair');resetSplit();show()
 };
 function route(){
   stop();

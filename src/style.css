@@ -179,7 +179,7 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
 }
 @media(max-width:860px){
  :root{--sidebar:min(305px,90vw);--head:56px}
- main{margin-left:0}aside{transform:translateX(-100%)}
+ main{margin-left:0;transition:none}aside{transform:translateX(-100%)}
  #close{position:absolute;display:flex;right:10px;top:12px}
  .open aside{transform:none}.open #veil{display:block;position:fixed;inset:0;background:#0009;z-index:9}
  #logo{font-size:19px}#toggle{margin-left:-7px}
@@ -187,6 +187,9 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
  #def{margin-bottom:18px}
  #modes button:has(.icon) span{display:inline}
  #studio:is(:fullscreen,.expanded){padding:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ main,aside,button{transition:none}
 }
 @media(max-width:730px){
  #stage.pair{display:grid;grid-template-columns:1fr;gap:10px}
@@ -236,6 +239,9 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
 .fixed #controls{justify-content:flex-end}
 .fixed #adjust input{width:min(30vw,240px);max-width:240px}
 #bAdjust{display:flex;gap:10px;align-items:center}
+#adjust.no-slider :is(span,input),#bAdjust[hidden]{display:none}
+#adjust.no-slider{flex:0 0 auto;order:1}
+#controls:has(#adjust.no-slider) #bAdjust{flex:1}
 #bAdjust input{max-width:130px}
 #controls:has(#bAdjust){flex-wrap:wrap;gap:8px 25px;justify-content:space-between}
 #controls:has(#bAdjust) #player{flex:1 0 100%;max-width:none}
