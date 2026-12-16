@@ -42,7 +42,7 @@ const fixed={
 };
 function staticScene({c,i}){return c===4|| (c===5?i!==25:!!fixed[c]?.includes(i))}
 let peer=null,animated=true,previousEngine='';
-let explanation=false,desk=false,mask=false,zoom=false,crop='Desk',leftAO='ssao',rightAO='gtao',extraAO='hbao';
+let explanation=false,desk=false,mask=false,measure=false,zoom=false,crop='Desk',leftAO='ssao',rightAO='gtao',extraAO='hbao';
 let lensX=480,lensY=270,peerStrength=.55;
 const ao=Atlas.desk;
 const example=o=>o.demo;
@@ -127,6 +127,7 @@ $('#modes').innerHTML=Object.entries(modeList).map(([id,[icon,label]])=>'<button
 $('#modes').onclick=e=>{let m=e.target.closest('button')?.dataset.mode;if(m){setMode(m);if(desk)showDesk()}};
 function setMode(m){
   if(m==='wipe'&&zoom){zoom=false;$('#zoomLens')?.setAttribute('aria-pressed','false')}
+  if(desk&&!['pair','grid'].includes(m))measure=false;
   mode=m;stage.className=m;stage.classList.toggle('lens',zoom);dirty=true;
   all('[data-mode]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.mode===m));
   $('#tip').textContent=m==='wipe'?'Drag the divider to compare':m==='pair'?'Same camera, two views':'Showing '+m.toUpperCase()+' only';
@@ -212,7 +213,13 @@ function showDesk(){
   const transform='translate('+((.5-cx*z+(z-1)/2)*100)+'%, '+((.5-cy*z+(z-1)/2)*100)+'%) scale('+z+')';
   $('#tabs').innerHTML='<span class="aoFocus" title="Matched close-ups">'+ico('search')+'</span>'+Object.keys(ao.crops).map(k=>'<button data-crop="'+k+'" aria-pressed="'+(k===crop)+'">'+k+'</button>').join('');
   $('#choices').innerHTML=(grid?select('aoExtra','Third view',{hbao:'HBAO',plus:'HBAO+ style',rtao:'Ray-traced AO'},extraAO):choose('aoA',leftAO)+choose('aoB',rightAO))+
+    '<button id="meterToggle" aria-pressed="'+measure+'">'+ico('scan-eye')+'Measure</button>'+
     '<button id="maskToggle" aria-pressed="'+mask+'">'+ico('eclipse')+'AO only</button>';
+  $('#meterToggle').onclick=()=>{
+    measure=!measure;
+    if(measure){Atlas.meter.reset();if(!grid&&mode!=='pair')setMode('pair')}
+    showDesk();$('#meterToggle').focus({preventScroll:true})
+  };
   $('#maskToggle').onclick=()=>{mask=!mask;showDesk();$('#maskToggle').focus({preventScroll:true})};
   const refresh=id=>{showDesk();$('#'+id)?.focus({preventScroll:true})};
   if(grid){
@@ -232,28 +239,31 @@ function showDesk(){
     img.alt=names[id]+' · '+crop+(mask?' ambient visibility':' desk render');img.style.transform=transform;
     if(grid){
       const vs=id==='off'?ao.names[topic.i]:'off';
-      pane.title='Wipe between '+names[vs]+' and '+names[id];
-      pane.querySelector('label').innerHTML=names[id]+ico('move-horizontal');
+      pane.classList.toggle('chosen',topic.i!==13&&id===ao.names[topic.i]);
+      pane.title=measure?'Move over the picture or use the arrow keys':'Wipe between '+names[vs]+' and '+names[id];
+      pane.querySelector('label').innerHTML=names[id]+(measure?'':ico('move-horizontal'));
       pane.onclick=()=>{
+        if(measure)return;
         leftAO='off';rightAO=id==='off'?ao.names[topic.i]:id;
         setMode('wipe');setSplit(50);showDesk()
       }
     }
   });
+  Atlas.meter.attach(grid?[...gallery.children]:imgs.map(img=>img.parentElement),ids,crop,measure);
   const specific={
-    Desk:'Compare the shadow under the radio, then the grooves between the keys. SSAO spreads the shadow more broadly here. HBAO and GTAO bring out narrower gaps.',
-    Keys:'Compare the spaces between keycaps and the lower edge of the keyboard. The gaps have much more contrast than the broad, flat tops.',
+    Desk:'Look under the radio and between the keys. With AO off the desk looks flat. Here SSAO adds soft shading, while HBAO and GTAO bring out the narrow gaps.',
+    Keys:'Look between the keycaps. SSAO leaves pale gaps where HBAO and GTAO produce darker, more distinct seams. The flat tops change very little.',
     Mug:'Compare the patch inside the handle and the contact at the base. The small mottled patch in SSAO becomes more concentrated in GTAO.',
     Radio:'Look through the slats and under both feet. Each method estimates how much light reaches those recesses. Watch how far the shadow spreads.',
     Books:'Look at the thin seams under the covers. The darkest bands sit where two books almost touch.',
-    Plant:'Compare the pockets between overlapping leaves and the narrow grooves in the pot. The 3D reference sees the leaves behind the visible ones.'
+    Plant:'Compare the pockets between leaves and the narrow grooves in the pot. Choose Ray-traced AO in the third view to include surfaces hidden from the camera.'
   };
   const text=mask?'Dark areas lose more ambient light. White areas keep it all. ':'';
-  const tip=grid?(crop==='Desk'&&extraAO!=='hbao'?ao.notes[extraAO]:specific[crop]):mode==='a'?ao.notes[leftAO]:mode==='b'?ao.notes[rightAO]:[leftAO,rightAO].map(id=>ao.notes[id]).join(' ');
+  const tip=grid?(crop==='Desk'&&extraAO!=='hbao'?ao.notes[extraAO]:crop==='Desk'&&[16,22].includes(topic.i)?ao.notes[ao.names[topic.i]]:specific[crop]):mode==='a'?ao.notes[leftAO]:mode==='b'?ao.notes[rightAO]:[leftAO,rightAO].map(id=>ao.notes[id]).join(' ');
   $('#def').textContent=text+tip;
-  $('#tip').textContent=grid?'Select an image to compare it with AO off':mode==='wipe'?'Drag across the contact shadows':mode==='pair'?'Same camera, same lighting':'Showing '+mode.toUpperCase()+' only';
+  $('#tip').textContent=measure?'Point at a surface or focus a picture and use the arrow keys':grid?'Select an image to compare it with AO off':mode==='wipe'?'Drag across the contact shadows':mode==='pair'?'Same camera, same lighting':'Showing '+mode.toUpperCase()+' only';
   $('#credit').textContent='C++ · '+(mask?'Ambient visibility':'Lit scene');
-  $('#watch').textContent=ids.includes('plus')?'HBAO+ style is an independent approximation. The other panels use the named sampling methods.':'One lighting setup, one sampling radius. These are example settings, so the relative darkness can change in other scenes.'
+  $('#watch').textContent=measure?'Each percentage is the ambient light removed at the marked pixel. Direct light stays the same. Values come from the C++ renders before tone mapping.':ids.includes('plus')?'HBAO+ style is an independent approximation. The other panels use the named sampling methods.':'One lighting setup, one sampling radius. These are example settings, so the relative darkness can change in other scenes.'
 }
 const engineTips={
   gi:'Check the shadows under the pedestals, then the tint on the stairs. The path tracers collect bounce light. The WebGL version uses placed fill lights.',
@@ -289,6 +299,7 @@ function show(){
   $('#guide').classList.toggle('action',!explanation&&!compare&&!peer);
   $('#guide h2').textContent=peer?'Compare the two concepts':'What to look for';
   $('#choices').replaceChildren();$('#aoGrid').replaceChildren();$('#bAdjust')?.remove();
+  if(!desk)Atlas.meter.attach(imgs.map(img=>img.parentElement),[],'Desk',false);
   $('#credit').textContent='';$('#watch').textContent='';
   imgs.forEach(e=>{delete e.dataset.picture;e.style.transform=''});
   let labels=[active.left,active.right],paths=[],note='',tip=active.tip;
@@ -350,7 +361,7 @@ $('#tabs').onclick=e=>{
   if(el.id==='zoomLens'){
     zoom=!zoom;if(zoom&&mode==='wipe')setMode('pair');el.setAttribute('aria-pressed',zoom);stage.classList.toggle('lens',zoom);dirty=true;return
   }
-  if(el.dataset.crop){crop=el.dataset.crop;showDesk();return}
+  if(el.dataset.crop){crop=el.dataset.crop;Atlas.meter.reset();showDesk();return}
   if(!el.hasAttribute('data-engine'))return;
   zoom=false;engine=el.dataset.engine;setMode(engine?'wipe':'pair');setSplit(50);show()
 };
@@ -371,7 +382,7 @@ function route(){
   topic=topic||flat[0];
   const same=prev===topic&&!compare&&explanation!==(step==='explain');
   explanation=!compare&&step==='explain';
-  if(!same){peer=null;crop='Desk';mask=false}
+  if(!same){peer=null;crop='Desk';mask=measure=false;Atlas.meter.reset()}
   study=compare?null:studies[topic.id];
   engine=!explanation&&study&&!['1-22','3-7','4-6','4-10','5-27'].includes(topic.id)?'blender':'';
   if(peer){previousEngine=engine;engine=''}

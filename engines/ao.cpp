@@ -36,9 +36,20 @@ void primary(int x,int y,int k){
     }
     frame[k]={p,n,dot(p-eye,front),o.m,direct};
 }
-void estimate(int x,int y,int k){
+// Keep the projected sample positions at a row of points near the radio.
+// This lets the explanation replay the renderer's actual depth lookups.
+struct Example {
+    struct Sample { int x,y; bool blocked; };
+    vector<Sample> taps[4]; // SSAO, shared horizons, plus variant, ray endpoints
+    void mark(int i,int x,int y,bool hit){taps[i].push_back({x,y,hit});}
+};
+pair<int,int> project(V v){
+    float d=dot(v,front)*px;
+    return {int(W*.5f+dot(v,across)/d),int(H*.5f-dot(v,up)/d)};
+}
+void estimate(int x,int y,int k,Example *record=nullptr){
     auto [p,n,z,m,light]=frame[k];if(!z)return;
-    auto& ao=masks[k];
+    Factors ao{};
     V v=unit(eye-p);
     float worldPixel=z*px;
     const int N=16;
@@ -51,7 +62,9 @@ void estimate(int x,int y,int k){
         int sx=int(W*.5f+dot(q,across)/(d*px)),sy=int(H*.5f-dot(q,up)/(d*px));
         if(sx<0||sx>=W||sy<0||sy>=H)continue;
         float dz=frame[sy*W+sx].depth;
-        if(dz<d-.002f)ao[0]+=sat(2-fabsf(dz-z)/radius)/N;
+        float weight=dz<d-.002f?sat(2-fabsf(dz-z)/radius):0;
+        ao[0]+=weight/N;
+        if(record)record->mark(0,sx,sy,weight>0);
     }
     // A half-slice runs from the view vector toward one side of the screen.
     // Uniform solid angle for HBAO, cosine-weighted visibility for GTAO.
@@ -70,9 +83,14 @@ void estimate(int x,int y,int k){
             if(sx<0||sx>=W||sy<0||sy>=H)break;
             V delta=frame[sy*W+sx].p-p-n*bias;
             float d2=dot(delta,delta);
-            if(d2>radius*radius||d2<1e-10f)continue;
+            if(d2>radius*radius||d2<1e-10f){
+                if(record)record->mark(1,sx,sy,false);
+                continue;
+            }
             float w=sat(1-d2/(radius*radius));
-            high=max(high,lowest+w*(dot(v,delta)/sqrtf(d2)-lowest));
+            float elevated=lowest+w*(dot(v,delta)/sqrtf(d2)-lowest);
+            if(record)record->mark(1,sx,sy,elevated>high);
+            high=max(high,elevated);
         }
         ao[1]+=(high-lowest)/dirs;
         float h=acosf(clamp(high,-1.f,1.f));
@@ -92,14 +110,22 @@ void estimate(int x,int y,int k){
             V delta=frame[sy*W+sx].p-p;
             float len=sqrtf(dot(delta,delta));
             if(len<1e-5f)continue;
-            ao[3]+=sat((dot(delta,n)/len-.045f)/.955f)*sat(1-len*len/(radius*radius))/16;
+            float weight=sat((dot(delta,n)/len-.045f)/.955f)*sat(1-len*len/(radius*radius));
+            ao[3]+=weight/16;
+            if(record)record->mark(2,sx,sy,weight>0);
         }
     }
     for(int j=0;j<spp;j++){
         V d=disk(n,.9999f);d=d+n*sqrtf(max(0.f,1-dot(d,d)));
         Hit tmp;tmp.t=radius;
-        if(trace(Ray(p+n*.00038f,d),0,tmp))ao[4]+=(1-tmp.t*tmp.t/(radius*radius))/spp;
+        bool hit=trace(Ray(p+n*.00038f,d),0,tmp);
+        if(hit)ao[4]+=(1-tmp.t*tmp.t/(radius*radius))/spp;
+        if(record){
+            auto [sx,sy]=project(p-eye+d*tmp.t);
+            record->mark(3,sx,sy,hit);
+        }
     }
+    if(!record)masks[k]=ao;
 }
 void filter(){
     auto raw=masks;auto previous=frame;
@@ -143,6 +169,41 @@ void save(int a,string name){
         mask.put((unsigned char)lroundf(255*(1-ao)));
     }
 }
+void saveLesson(){
+    ofstream depth(".work/desk-depth.pgm",ios::binary);
+    depth<<"P5\n"<<W<<" "<<H<<"\n255\n";
+    for(auto &s:frame)depth.put((unsigned char)lroundf(255*sat((5.65f-s.depth)/2.7f)));
+    // Loss in the ambient term alone, before adding the key light or tone mapping.
+    // Each RGB channel stores a percentage, preserved losslessly in the browser.
+    auto loss=[](float m){return lroundf(100*(1-powf(1-sat(m),1.45f)));};
+    ofstream packed(".work/desk-loss.ppm",ios::binary);
+    packed<<"P6\n"<<W<<" "<<H*2<<"\n255\n";
+    for(int j=0;j<2;++j)for(auto &ao:masks)for(int i=0;i<3;++i){
+        int id=3*j+i;
+        packed.put(id<K?loss(ao[id]):0);
+    }
+    ofstream file(".work/radio.js");
+    file<<"// Recorded by engines/ao.cpp. Positions are pixels in the full frame.\n"
+        <<"Atlas.radio={width:"<<W<<",height:"<<H<<",steps:[\n";
+    for(int i=0;i<=100;i++){
+        // Start just in front of the left front foot and move toward the camera.
+        auto [x,y]=project(V{.50,0,-.317f+i*.0047f}-eye);
+        int k=y*W+x;
+        if(frame[k].m!=0)cerr<<"Picked object "<<frame[k].m<<" at step "<<i<<"\n";
+        state=(k+1u)*153196873u;
+        Example eg;estimate(x,y,k,&eg);
+        file<<"{x:"<<x<<",y:"<<y<<",loss:[";
+        for(float m:masks[k])file<<loss(m)<<",";
+        file<<"],taps:[";
+        for(auto &set:eg.taps){
+            file<<"[";
+            for(auto &s:set)file<<s.x<<","<<s.y<<","<<int(s.blocked)<<",";
+            file<<"],";
+        }
+        file<<"]},\n";
+    }
+    file<<"]};\n";
+}
 int main(int argc,char** argv){
     loadScene(".work/desk");
     W=argc>1?atoi(argv[1]):1536; H=W*9/16;spp=argc>2?atoi(argv[2]):48;
@@ -150,7 +211,7 @@ int main(int argc,char** argv){
     px=2*tanf(fov*pi/360)/H;
     frame.resize(W*H);masks.resize(W*H);
     parallel(primary);cerr<<"Depth and lighting ready\n";
-    parallel(estimate);filter();save(-1,"off");
+    parallel([](int x,int y,int k){estimate(x,y,k);});filter();saveLesson();save(-1,"off");
     const char* names[]={"ssao","hbao","gtao","plus","rtao"};
     for(int a=0;a<K;a++)save(a,names[a]);
 }
