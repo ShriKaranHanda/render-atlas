@@ -33,6 +33,13 @@ try{
  await page.keyboard.press('/');await page.fill('#query','doppler');await page.keyboard.press('Enter');
  await page.waitForSelector('#listen button');await page.locator('#listen button').first().click();await shot('audio');
  await page.locator('#listen button').last().click();
+ await go('14-8');await page.click('#watch .moment');
+ await page.waitForFunction(()=>document.querySelector('#time').value==='1.4');
+ assert.equal(await page.locator('#play').getAttribute('aria-label'),'Play');
+ await shot('juice');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await go('14-13');assert.equal(await page.locator('#time').inputValue(),'1.06');
+ await page.emulateMedia({reducedMotion:'no-preference'});
  await go('5-1');await shot('material');
  await go('5-4');await page.click('#topicsCompare');await page.selectOption('#other','5-9');await shot('pair');
  assert.equal(await page.locator('#player').isVisible(),false);

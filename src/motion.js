@@ -123,30 +123,30 @@
     return head
   }
   const anim=[
-    ['A skeleton is a chain of joints that moves the visible model.','The golden skeleton reveals how one shoulder turn carries the elbow and wrist with it.','Surface','Show bones','Stride'],
-    ['A control rig gives animators handles for posing many joints at once.','Watch the ring on the wrist guide the reach. The rig calculates the elbow bend.','Joint rotations','Rig handles','Reach'],
-    ['Inverse kinematics solves joint angles backwards from a target position.','As the target rises, the wrist stays centered on it only with IK.','Fixed pose','Follow target','Target height'],
-    ['Full-body IK distributes a reach across the spine, hips and limbs.','The hand alone falls short. Leaning the torso closes the gap while the feet stay planted.','Arm only','Whole body','Reach'],
-    ['Foot IK places the feet on detected ground and bends the legs to fit.','The raised step swallows a rigidly animated foot. Watch the knee lift to compensate.','Flat pose','Adapt to step','Step height'],
-    ['Motion matching searches recorded poses for a good fit to the current pose and intended path.','The lit pose shows the closest example from a tiny library of strides. Compare the body lean.','Fixed walk','Match stride','Desired speed'],
-    ['Animation blending mixes joint poses from two or more clips.','The hard cut from rest to a long stride becomes a gradual change in arm and leg swing.','Switch clips','Blend clips','Stride'],
-    ['A blend space uses inputs such as speed and direction to mix nearby animations.','The dot moves between samples. Compare the abrupt pose changes with the blended motion.','Nearest clip','Blend space','Speed'],
-    ['A state machine selects a clip and changes state when a condition is met.','Follow the active state as the character starts to move and leaves the ground.','Only idle','Idle → run → jump','Jump height'],
-    ['Root motion uses movement stored in the clip to move the character through the scene.','Look at the marker beneath the hips. Without root travel, the running cycle stays in place.','In place','Apply travel','Stride length'],
-    ['Motion warping adjusts a recorded move to reach a particular spot.','The original dash ends short of the ring. Warping stretches its travel to match the goal.','Original dash','Warp to goal','Goal distance'],
-    ['Procedural animation calculates movement from rules while the scene runs.','The feet and hips respond to a changing floor without needing a separate clip for each height.','Fixed clip','Follow terrain','Terrain relief'],
-    ['Additive animation layers a change in pose over another animation.','The wave changes one arm while the walking legs continue their cycle.','Walk','Walk + wave','Wave height'],
-    ['A ragdoll lets linked body parts fall under gravity and collide.','Compare a rigid fall with a tumble where the knees and elbows fold separately.','Rigid fall','Loose joints','Impulse'],
-    ['Physical animation combines dynamic forces with a pull back toward an animated pose.','After a shove, a spring-like correction brings the character back upright.','Limp','Recover pose','Push strength'],
-    ['Cloth simulation allows fabric points to move while keeping neighboring points connected.','The top corner stays pinned. A wave travels down the loose edge of the fabric.','Rigid sheet','Flexible cloth','Wind'],
-    ['A groom defines the placement, length and direction of hair.','A few gold guide curves organize many fine fibers into locks.','Guide curves','Full groom','Curl'],
-    ['Strand rendering represents hairs as separate fine curves.','Look at the rim. Individual hairs break up the solid outline and catch slivers of light.','Solid locks','Strands','Spread'],
-    ['Facial animation drives coordinated movement in the eyes, brows, cheeks and mouth.','Watch the brows lift and the eyes narrow as the smile forms.','Rest','Expression','Expression strength'],
-    ['A morph target stores another shape of the same mesh. A weight moves vertices toward it.','Follow each small marker along the mouth as the face slides into its smile.','Base mesh','Blend toward smile','Blend weight'],
-    ['Eye shading models a colored iris under a glossy curved surface.','A bright reflection moves over the iris texture while a dark rim gives the eye depth.','Flat iris','Corneal highlight','Light position'],
-    ['Skin shading combines surface reflections with light scattered beneath the skin.','A warm, soft transition replaces the hard boundary on the shadow side of the face.','Opaque surface','Scattered light','Light angle'],
-    ['Secondary motion is a delayed response to a larger movement.','The antenna trails each sway and keeps swinging after the body changes direction.','Fixed antenna','Flexible antenna','Sway'],
-    ['Retargeting transfers motion between skeletons with different proportions.','The smaller rig copies the larger walker’s joint angles while keeping its own limb lengths.','Original rig','Transfer motion','Stride']
+    ["A hidden skeleton moves a character like a puppet. Bend its knee and the lower leg swings with it.","Follow the gold bones in B. Make the stride longer and watch the knee and ankle move together.","Walking robot","Bones revealed","Stride length"],
+    ["A rig gives an animator handles, like the strings on a puppet. Move one handle and several joints can follow.","Look at the gold rings in B. Increase the reach and the wrist moves out while the elbow bends to fit.","Regular walk","Show handles","Reach"],
+    ["Choose where the hand should go, like the handle of a door. IK works out how to bend the arm to get there.","Raise the gold target. In B the hand follows it and the elbow changes angle. A keeps its arm down.","Arm at rest","Hand follows ring","Target height"],
+    ["When a cup is just out of reach, you lean forward. Full-body IK lets the rest of the body help the hand reach it.","Move the ring farther away. Look at the chest in B. It leans forward while the feet stay planted.","Arm alone","Lean and reach","Target distance"],
+    ["Foot IK adjusts each foot to the ground. One foot can stand on a stair while the other stays below.","Raise the step. In A it covers part of the foot. In B the knee bends and the shoe rests on top.","Flat-ground pose","Fit the step","Step height"],
+    ["A game can search recorded moves for the best next step. Speed up and it might pick a running stride.","Move the speed slider from left to right. The gold box in B shows which of three moves the robot copies.","Always walk","Pick one move","Speed"],
+    ["Blend two movements to ease from one to the other, like taking longer and longer steps as you start to run.","Watch the arms at 0.4 s. A switches its swing on all at once. In B the swing grows gradually.","Sudden switch","Gradual change","Stride length"],
+    ["A blend space is a map of moves. A speed halfway between walking and running can mix the two into a jog.","Pause at 1 s and move the speed slider. A jumps between poses. In B the bars show how much each pose contributes.","Pick one move","Mix nearby moves","Speed"],
+    ["A character has a current action and rules for switching. Start moving to run, then leave the ground to jump.","Follow the green box in B. It changes from Idle to Run to Jump as the robot moves. A stays idle.","Stay still","Switch actions","Jump height"],
+    ["A walk animation can carry the character forward. Without that travel, the feet look like they’re on a treadmill.","Follow the green mark under the hips. At 2.5 s, A is still at the start and B has reached the gold ring.","Run in place","Move with steps","Stride length"],
+    ["A game can stretch a recorded dash so it ends at a target, even when the target moves farther away.","At 2.5 s, slide the ring farther away. A stops at the old distance. B changes its dash to finish on the ring.","Fixed dash","Fit the distance","Target distance"],
+    ["Rules can create movement as you play. A robot can balance on a moving floor without a new animation for every bump.","Increase the height of the platforms. Watch B shift its feet as each side rises and falls.","Fixed pose","Follow the floor","Floor movement"],
+    ["A second movement can sit on top of the first. A character can wave while still walking.","Watch the legs first. Both robots keep the same stride. Now raise the waving hand in B.","Walk","Walk and wave","Wave height"],
+    ["A ragdoll falls like a floppy toy. Its arms and legs can swing freely at their joints.","Look at the knees and elbows at 1.15 s. A has tipped over in one stiff pose. B folds as it falls.","Stiff fall","Loose joints","Push strength"],
+    ["A character can react to a shove and still try to stand up, like a toy with springs pulling it upright.","At 2.2 s, A is still down. B has leaned back, then pulled itself upright again.","Go limp","Regain balance","Push strength"],
+    ["Cloth bends because nearby bits of fabric pull on each other. Think of a flag rippling in the wind.","Turn up the wind. The edge beside the pole stays put while ripples travel along the loose end in B.","Stiff sheet","Flexible flag","Wind strength"],
+    ["A hair groom is a hairstyle for a model. A few guide hairs tell many smaller hairs which way to grow.","Follow one gold line in A. In B a whole lock of hair follows that path. Change the bend to restyle it.","Guide hairs","Full hairstyle","Bend"],
+    ["Drawing individual hairs gives a hairstyle fine, uneven edges, like the stray hairs you see against a bright window.","Look at the bottom edge. Spread the hairs apart and find gaps between individual strands in B.","Solid locks","Individual hairs","Spread"],
+    ["Several parts of a face work together to make an expression. A big smile can narrow the eyes and lift the cheeks.","Turn up the smile. At 1 s compare the eyes and brows as well as the mouth.","At rest","Smiling","Smile size"],
+    ["Save two shapes, such as a straight mouth and a smile. Moving the same points between them gives every expression in between.","Pause at 1 s and move the slider. The green dots near the corners of the mouth rise in B.","Starting shape","Blend into smile","Amount of smile"],
+    ["A shiny, clear layer covers the colored part of your eye. A window can reflect in it like a tiny white square.","Move the light. In B the white spot travels over the colored lines while the pupil stays still.","Flat colors","Glossy eye","Light position"],
+    ["Light travels a little way under skin before coming back out. That gives shadows on a cheek a warm, soft edge.","Move the light across the nose. A has a sharp boundary. In B the bright cheek fades through warm red into shadow.","Hard shadow","Light through skin","Light angle"],
+    ["One movement can set off a smaller one. When you turn your head, a loose curl swings a little later.","Watch the glowing tip. In B the antenna bends and lags behind each change of direction.","Stiff antenna","Flexible antenna","Body sway"],
+    ["Retargeting lets different characters share a move. A small robot can copy a tall robot’s walk with its own shorter legs.","Lengthen the stride. In B both robots bend their knees at the same time, even though their legs are different lengths.","Original walk","Both robots walk","Stride length"]
   ]
   function flag(t,u,on){
     rect(206,81,10,386,lin(206,0,216,0,'#536877',ice,'#5a6a7e'),3);sphere(211,79,10,gold)
@@ -230,7 +230,7 @@
     let x=480,y=310,amp=0,lean=0,targets={},mode='',phase=a
     if(i<2){amp=.35+u*.62;mode=on?(i?'controls':'bones'):'';if(i&&on)targets.hand=[550+50*u,235+55*cos(a/2)]}
     if(i===2||i===3){
-      let hand=i===2?[539+20*sin(a/2),268-u*91+26*cos(a/2)]:[594+44*u,234+34*cos(a/2)]
+      let hand=i===2?[565+8*sin(a/2),275-u*77+21*cos(a/2)]:[594+44*u,234+34*cos(a/2)]
       if(i===3)lean=on?hand[0]-572:0
       if(on)targets.hand=hand
       else if(i===3)targets.hand=[585,238]
@@ -253,7 +253,12 @@
         g.save();g.translate(v,244);g.scale(.248,.248)
         robot(0,0,a,n*.5,n*20);g.restore()
         if(i===5&&on&&n===Math.round(speed*2))rect(v-37,185,74,104,null,12,gold,2)
-        note(['Idle','Walk','Run'][n],v,316,ice,16)
+        note(['Idle','Walk','Run'][n],v,316,ice,20)
+        if(i===7){
+          const weight=on?max(0,1-abs(speed*2-n)):+(n===Math.round(speed*2))
+          rect(v-35,362,70,11,'#40526a',4)
+          if(weight)rect(v-35,362,70*weight,11,mint,4)
+        }
       }
       line([[630,343],[806,343]],'#8098a4',3);light(630+176*speed,343,7,gold)
     }
@@ -314,21 +319,21 @@
   Atlas.add(11,anim,characters)
 
   const fx=[
-    ['A particle system emits many small objects and updates their movement, color and lifetime.','One emitter gives rise to a whole fountain. Follow a spark as it shrinks and fades.','Source','Emitted sparks','Spread'],
-    ['GPU particles run many updates in parallel on a graphics processor.','The denser plume illustrates a larger workload. Actual speed depends on the hardware.','80 sparks','1,600 sparks','Spread'],
-    ['A modular effect can chain emitters using events such as collisions.','The primary drops trigger a second spray of sparks on contact with the floor.','Single emitter','Collision events','Spread'],
-    ['A flipbook plays successive squares of an image sheet as an animation on a surface.','One tile at a time lights up in the sheet. Its image becomes the larger puff.','Still frame','Play tiles','Puff size'],
-    ['Soft particles fade near opaque surfaces using the distance between two depths.','Watch the straight seam where mist meets the ledge soften into a gradual fade.','Hard cut','Depth fade','Fade width'],
-    ['A fluid simulation evolves a flow field as neighboring regions push on one another.','Streamlines illustrate how flow bends around the obstruction and curls in its wake.','Straight flow','Flow around rock','Wake'],
-    ['Fire and smoke simulations move heat, fuel and soot through rising air.','A hot core cools to orange and then dark smoke. The plume curls as it rises.','Straight plume','Rising vortices','Turbulence'],
-    ['Destruction changes a solid object into movable pieces after a force or impact.','The first wall remains intact. In the other view the blocks separate and fall.','Intact wall','Break apart','Impulse'],
-    ['Fracture divides a mesh into smaller pieces along break lines.','Look at the angled surfaces along each cut as the pieces separate.','Solid slab','Exploded pieces','Separation'],
-    ['Rigid bodies move and rotate under forces and collisions while keeping their shape.','The box bounces off the floor and settles instead of passing through it.','Gravity only','Collision','Bounce'],
-    ['Vehicle physics models wheels, tire contact and suspension forces.','Compare the axle movement with the chassis over bumps. A suspension softens each jolt.','Rigid chassis','Suspension','Bump height'],
-    ['Soft bodies deform under force and can spring back toward their original shape.','The ball flattens against the floor and wobbles as it rebounds.','Rigid body','Soft body','Elasticity'],
-    ['Debris is the small loose material thrown off by a larger event.','Small chips spread outward from the landing point and settle across the floor.','Landing','Flying chips','Impulse'],
-    ['Impact effects mark a collision with cues like flashes, sparks and expanding rings.','Look for the precise moment the sphere touches down and a ring bursts outward.','Contact','Flash + ring','Burst radius'],
-    ['A screen-space effect works with the image seen by the camera.','The scan tint crosses objects and background together. It stays fixed to the display as the scene pans.','Scene','Screen overlay','Scan width']
+    ["A fountain can be made from lots of tiny moving dots called particles. Each one appears, flies up and fades away.","Watch the glowing disc. In B it sends out dots. Increase the spread to open up the fountain.","Source alone","Flying sparks","Spread"],
+    ["A graphics chip can move many particles at once. That helps a game fill the sky with sparks.","Compare 80 dots in A with 1,600 in B. The denser fountain illustrates how many sparks a game might draw.","80 sparks","1,600 sparks","Spread"],
+    ["An effect can start another effect. Think of a raindrop hitting the ground and kicking up a tiny splash.","Follow a blue dot to the floor. In B it sets off a second spray of gold sparks.","Drops alone","Drops trigger sparks","Spread"],
+    ["A flipbook packs a little movie into one picture. Show its squares in order and a puff of smoke grows.","Follow the green outline across the 16 squares in B. The big puff shows what’s in that square.","One square","Play all squares","Puff size"],
+    ["Mist looks cut out when it stops at a hard edge. Fading it near solid objects helps it blend into the scene.","Look just above the ledge. Widen the fade and the sharp bottom edge of the mist disappears in B.","Sharp cutoff","Soft fade","Fade width"],
+    ["Moving water pushes nearby water along. A rock splits the current and leaves swirls downstream.","Follow the blue lines past the rock. In B they bend around it. Turn up the swirls and look to its right.","Straight lines","Around the rock","Swirl strength"],
+    ["Hot air rises and carries smoke with it. Moving air bends a campfire’s smoke into curls.","Start at the yellow flame and follow the gray smoke. Increase the swirl to see B curl to the sides.","Straight up","Curling smoke","Swirl strength"],
+    ["A game can let a hit turn a solid wall into loose blocks that tumble to the ground.","Check the wall at 1.5 s. In A it stays up. In B the blocks spin apart. Increase the force to send them farther.","Wall stays up","Wall breaks","Impact force"],
+    ["Fracture decides how a solid object splits into pieces, like the cracks that divide a broken tile.","Pull the pieces in B apart. Eight wedge shapes fit together to make the rectangle in A.","Whole tile","Eight pieces","Gap size"],
+    ["A solid box can fall, spin and bounce without changing shape. The floor has to stop it on contact.","At 1 s the box in A is falling through the floor. B has bounced off it. Turn up the bounce to lift B higher.","Ignore floor","Hit the floor","Bounce height"],
+    ["A car’s springs let the wheels move up and down over bumps while the passengers get a smoother ride.","Raise the bumps. Compare the roofs as the wheels follow the road. The roof in B stays much steadier.","Fixed wheels","With suspension","Bump height"],
+    ["A soft object changes shape under pressure. Think of a rubber ball flattening when it hits the ground.","Pause at 0.83 s. B spreads out at the bottom. Increase the squash and press play to see it wobble back into shape.","Hard ball","Soft ball","Squash"],
+    ["Debris is the little stuff that scatters after an impact, like bits of gravel jumping when a heavy stone lands.","At 1.1 s look under the ball. In B small gray chips fly out. Increase the force to spread them farther.","Ball alone","Loose chips","Impact force"],
+    ["A flash, sparks or a ripple can show exactly where and when something hits.","At 1.1 s look at the floor. A and B bounce the same way. B adds sparks and a growing gold ring.","Bounce alone","Flash and ring","Burst size"],
+    ["A screen effect changes the finished picture. Think of a scanner stripe painted across your goggles.","Widen the green band. It stays at the same height in B while the balls move behind it.","Plain view","Screen stripe","Stripe width"]
   ]
   function sparks(x,y,count,q,u,kind=0){
     for(let j=0;j<count;j++){
@@ -435,6 +440,11 @@
       }
       sphere(56+min(1,f)*346,288+min(126,p*p*650),35,gold,'#a54229')
     }else if(i===8){
+      if(!on){
+        rect(255,118,450,300,'#2a5668')
+        rect(243,106,450,300,'#8eb6c9')
+        return
+      }
       const d=on?(10+48*u)*(.75+.25*sin(a)):0
       const corners=[[-225,-150],[0,-150],[225,-150],[225,0],[225,150],[0,150],[-225,150],[-225,0]]
       for(let j=0;j<8;j++){
@@ -497,20 +507,20 @@
   Atlas.add(12,fx,physics)
 
   const feel=[
-    ['Hit stop holds the simulation for a few frames at the moment of contact.','The ball briefly freezes at the crystal. The delay emphasizes the instant they touch.','Keep moving','Pause on contact','Pause duration'],
-    ['Screen shake moves the camera briefly to communicate force.','Watch the whole platform shake on impact, then settle as the oscillation fades.','Steady view','Kick on impact','Shake strength'],
-    ['Camera lag smooths changes in position by following a target over time.','The ball stays centered in the rigid view. The smooth camera trails it during reversals.','Locked camera','Smooth follow','Lag'],
-    ['Camera look-ahead shifts framing toward the direction of travel.','Look at the gap between the ball and the center tick. Moving the ball back reveals more of the route ahead.','Centered','Look ahead','Offset'],
-    ['Coyote time lets a character jump for a short interval after leaving a ledge.','The same late press misses in one view and launches the ball in the other. Increase the delay to miss both.','Strict jump','Grace period','Input delay'],
-    ['An input buffer remembers a recent action until it becomes possible.','The jump button flashes before landing. A buffered jump happens on the first grounded frame.','Discard early press','Remember press','How early'],
-    ['Canceling lets a new action interrupt a move before its recovery animation ends.','A dash cuts short the landing recovery. Compare when the ball starts moving again.','Finish recovery','Cancel into dash','Recovery time'],
-    ['Juice combines small sensory responses to make an action feel satisfying.','The same pickup gets sparks, a pop of light and a floating score.','Plain pickup','Layered feedback','Burst size'],
-    ['Haptics use physical feedback such as controller vibrations to communicate events.','The trace shows the rumble pulse after landing. This example only visualizes the vibration.','Silent motor','Rumble signal','Rumble strength'],
-    ['Responsive controls reduce the delay between a command and its visible result.','Compare the rising ball with the button flash at the bottom. Added delay makes them feel disconnected.','Delayed input','Immediate input','Added delay'],
-    ['Easing curves specify how far something moves at each point in time.','The ball covers equal distances each beat in one view. In the other it slows near the ends.','Linear','Ease in and out','Curve strength'],
-    ['Squash and stretch exaggerate force by changing the shape while preserving apparent volume.','Watch the ball elongate in flight and spread wide against the ground.','Round','Deform','Deformation'],
-    ['Anticipation prepares the viewer for an action by signaling it just before it starts.','The ball leans back and compresses before it springs across the gap.','Instant dash','Wind up','Wind-up depth'],
-    ['Follow-through lets attached parts keep moving after the main object stops.','The ribbon swings forward and settles after the ball brakes.','Rigid ribbon','Overrun','Flexibility']
+    ["A tiny pause makes a hit feel heavier. Imagine a ball freezing for a split second as it hits a diamond.","At 1.35 s, A has moved on. B is still touching the diamond. Increase the pause to hold it there longer.","Keep moving","Pause on impact","Pause length"],
+    ["A quick camera shake makes an impact feel powerful, like a heavy truck rumbling past you.","Watch the buildings when the ball hits the diamond. Turn up the shake and the whole view in B jolts.","Steady camera","Camera shakes","Shake strength"],
+    ["A smooth camera takes a moment to catch up, like a friend filming you as you change direction.","Watch the gold mark in the middle. The ball in A stays under it. In B the ball gets ahead of the camera.","Locked to ball","Slow to catch up","Camera delay"],
+    ["The camera shows more of the path ahead so you can see the next turn in time.","At 0.75 s the ball is moving right. Increase the offset to put more of the road on its right in B.","Always centered","Room ahead","Camera offset"],
+    ["You run off a ledge and press jump a little late. Coyote time still lets you jump for a moment.","At 1.65 s, A falls and B jumps. Move the slider all the way right and the button press comes too late for both.","Too late","Late jump allowed","How late you press"],
+    ["Press jump just before landing. The game remembers your press and jumps as soon as you touch down.","Look for the yellow flash before the ball lands. At 1.45 s, B is in the air again. A ignored the early press.","Forget early press","Remember it","How early you press"],
+    ["You land and want to dash right away. The dash can cut the landing animation short.","At 1.6 s, B has started its dash while A is still waiting. Increase the wait to make the gap bigger.","Finish landing","Dash right away","Wait after landing"],
+    ["Juice is the little celebration a game adds to an action, like a burst of sparks when you collect a gem.","At 1.4 s both balls have collected the gold diamond. Only B celebrates with sparks and a floating +100.","Plain pickup","Sparks and score","Burst size"],
+    ["Haptics let you feel an event, like a controller buzzing when you land after a big jump.","Follow the dot as the ball lands. The wiggles in B show how the controller would buzz. This demo only draws the signal.","No vibration","Landing buzz","Buzz strength"],
+    ["Controls feel responsive when your character moves the instant you press a button.","Watch the yellow Jump signal. At 1.35 s, B has already left the ground. Increase the delay to make A wait longer.","Late jump","Instant jump","Delay in A"],
+    ["Easing changes speed during a move. Think of a train pulling away slowly and slowing again as it arrives.","Watch the ends of the track. A keeps a steady speed. B slows at each end and moves faster in the middle.","Steady speed","Slow start and stop","Speed change"],
+    ["A rubber ball flattens on impact and stretches as it bounces. Changing its shape makes it feel springy.","At 1.2 s the ball in B spreads wide against the floor. Play on to see it stretch upward.","Stays round","Squash and stretch","Shape change"],
+    ["A small move gives away what comes next. You bend your knees before a jump.","Look at 1.06 s, just before takeoff. B pulls back and squashes down. A gives no warning.","No warning","Wind up first","Wind-up size"],
+    ["A loose part keeps moving after the rest stops, like a scarf swinging forward when you brake.","Check the ribbon at 2 s. The ball has stopped in both views. In B the ribbon is still swinging.","Stiff ribbon","Loose ribbon","Swing amount"]
   ]
   function game(ctx,i,on,t,u){
     g=ctx;g.save()
@@ -612,18 +622,18 @@
   Atlas.add(13,feel,game)
 
   const sound=[
-    ['Spatial audio places a sound source in relation to a listener.','Try headphones. The same pulses move between ears as the source travels from side to side.','Mono','Stereo pan','Width'],
-    ['A head-related transfer function models how the head and ears filter sound arriving from each direction.','Use headphones. Listen for changes in tone and direction as the source circles behind you.','Centered','Binaural HRTF','Orbit radius'],
-    ['Obstacles block part of a sound path. High frequencies often become quieter first.','Listen for the crisp buzz becoming quieter and duller behind the barrier.','Open path','Behind wall','Wall thickness'],
-    ['A reverb zone applies reflections and decay associated with a location.','The ringing pulses move from open air into a simulated hall halfway through the clip.','Open air','Enter hall','Decay time'],
-    ['Convolution reverb filters a sound through a recorded or synthesized impulse response.','Each short chime acquires a tail from a synthetic room response. Look for the fading spikes.','Dry chime','Room response','Tail length'],
-    ['Ambisonics represents a sound field with directional channels that can be rotated and decoded for playback.','A first-order example combines a common signal W with horizontal components X and Y. Listen to the stereo image turn.','Fixed field','Rotate field','Rotation'],
-    ['Procedural audio generates sound from rules and parameters.','The second sequence varies the pitch of each synthesized ping.','One note','Generated pattern','Pitch range'],
-    ['Adaptive music changes its arrangement in response to events.','As the scene intensifies halfway through, a bass pulse joins the melody.','Melody','Add rhythm','Bass level'],
-    ['Dynamic mixing adjusts the levels of sounds as their importance changes.','The backing tone ducks around the two high cues, making space for them.','Constant bed','Ducked bed','Ducking'],
-    ['Footstep surface detection selects a sound based on the ground under the foot.','Halfway across the path, low wooden knocks switch to gritty crunches.','Same sound','Wood to gravel','Gravel texture'],
-    ['The Doppler effect changes the pitch you hear when distance to the source changes rapidly.','The passing tone rises above its normal pitch on approach and drops below it as the source recedes.','Fixed pitch','Passing source','Speed'],
-    ['An ambient soundscape layers environmental sounds to establish a sense of place.','Listen for scattered bird calls above a continuous bed of filtered wind.','Wind','Wind + birds','Bird level']
+    ["Sound can tell you where something is. A cyclist passing on your right should sound louder in your right ear.","Play A, then B with headphones. A stays in the middle. In B the pulses travel from one ear to the other.","In the middle","Side to side","Travel distance"],
+    ["Your head and ears change the sound of a bell depending on where it rings. An HRTF copies those changes for headphones.","Play A, then B on headphones. Follow the gold dot in B. Listen for changes in tone as it circles your head.","Straight ahead","Circling you","Circle size"],
+    ["Music through a wall sounds muffled because the wall blocks much of the high, crisp sound.","Play A, then B. Listen for the buzz losing its sharp edge in B. Thicken the wall and play B again.","Clear path","Behind a wall","Wall thickness"],
+    ["A clap dies away quickly outdoors and lingers in a hall. A game can switch to that hall sound when you walk inside.","Play A, then B. In B the first two chimes are outside. Listen to the last two ring out inside the hall.","Stay outside","Enter a hall","Time to fade"],
+    ["A room leaves a sound signature after a short pop. Convolution reverb applies that same pattern of echoes to any sound.","Play A, then B. Each chime in B trails off in the same simulated room. The green spikes show the fading echoes.","Chime alone","Chime in a room","Echo length"],
+    ["Ambisonics stores sound from all around you. Turn your head in a concert recording and the stage can shift to your side.","Play A, then B in headphones. In B the pattern turns around you. The two lines mark front to back and left to right.","Fixed direction","Rotating sound","Amount of turn"],
+    ["A game can make a sound from rules. Give each coin a slightly different pitch and a row of coins becomes a tune.","Play A, then B. A repeats one note. In B, higher blocks mean higher notes. Widen the range and replay B.","One note","Changing notes","Pitch range"],
+    ["Music can change with the action. As a race heats up, a low beat can join the tune you already hear.","Play A, then B. Listen halfway through B for the bass joining the melody. The gold blocks mark those extra notes.","Melody alone","Bass joins in","Bass volume"],
+    ["A game can turn down one sound to make another easier to hear, like lowering music during directions.","Play A, then B. Listen to the low pulse during the two high chimes. It gets quieter in B, then returns.","Steady background","Quieter for chimes","Volume drop"],
+    ["Each footstep can use the sound of the ground under that foot. A wooden deck knocks and loose gravel crunches.","Play A, then B. Count four wooden steps. The fifth step in B lands on gravel and starts to crunch.","All wood sounds","Wood to gravel","Gravel crunch"],
+    ["A passing siren sounds higher as it comes toward you and lower as it moves away. That pitch change is the Doppler effect.","Play A, then B. Both sounds get louder as they approach. Only B drops in pitch as the dot passes the listener.","Steady pitch","Changing pitch","Passing speed"],
+    ["Several quiet sounds can make a place feel real. Add birds to wind and you might picture a park.","Play A, then B. Listen for the short chirps above the steady wind. The gold curves in B mark the birds.","Wind alone","Wind and birds","Bird volume"]
   ]
   function audioDiagram(ctx,i,on,t,u){
     start(ctx,550)
@@ -639,7 +649,7 @@
           const amp=n===0?90:wet?rand(n)*80*Math.exp(-n/(28*length)):0
           line([[x+n*2,271-amp],[x+n*2,271+amp]],n?mint:gold,2)
         }
-        note(wet?'Reflections':'Dry',x+73,434)
+        note(wet?'Room echoes':'Chime alone',x+73,434)
       }
       line([[135+736*f,126],[135+736*f,394]],gold,2)
     }else if(i===6||i===7||i===8||i===11){

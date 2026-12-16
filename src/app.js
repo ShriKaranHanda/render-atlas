@@ -112,7 +112,7 @@ function updateMark(){
   $('#mark').title=saved.has(topic.id)?'Remove from saved':'Save topic';$('#mark').setAttribute('aria-label',$('#mark').title)
 }
 $('#help').onclick=()=>$('#how').showModal();$('#dismiss').onclick=()=>$('#how').close();
-const modeList={wipe:['split','Wipe'],pair:['columns-2','Side by side'],a:['','A'],b:['','B']};
+const modeList={wipe:['split','Slider'],pair:['columns-2','Side by side'],a:['','A'],b:['','B']};
 $('#modes').innerHTML=Object.entries(modeList).map(([id,[icon,label]])=>'<button data-mode="'+id+'" title="'+label+'" aria-label="'+label+'">'+(icon?ico(icon):'')+'<span>'+label+'</span></button>').join('');
 $('#modes').onclick=e=>{let m=e.target.closest('button')?.dataset.mode;if(m)setMode(m)};
 function setMode(m){
@@ -136,7 +136,26 @@ async function full(){
 $('#full').onclick=full;
 document.onfullscreenchange=()=>{$('#full').innerHTML=ico(document.fullscreenElement?'minimize':'maximize')};
 $('#play').onclick=()=>setPlay(!playing);
-$('#time').oninput=e=>{setPlay(false);t=+e.target.value;dirty=true};
+function pauseAt(seconds){
+  setPlay(false);t=seconds;dirty=true;
+}
+$('#time').oninput=e=>pauseAt(+e.target.value);
+// Make brief events easy to catch without hunting for a frame on the timeline.
+function showClue(text){
+  const clue=$('#watch');
+  clue.textContent=text;
+  if(!animated||peer)return;
+  const at=text.match(/\b(\d+(?:\.\d+)?) s\b/);
+  if(!at)return;
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='moment';
+  button.textContent=at[0];
+  button.title='Pause both views at '+at[1]+' seconds';
+  button.setAttribute('aria-label',button.title);
+  button.onclick=()=>pauseAt(+at[1]);
+  clue.replaceChildren(text.slice(0,at.index),button,text.slice(at.index+at[0].length));
+}
 $('#strength').oninput=e=>{u=+e.target.value/100;dirty=true};
 $('#reset').onclick=()=>{u=.55;t=0;dirty=true;$('#strength').value=55;if(peer)$('#peerStrength').value=55;setSplit(50)};
 function stop(){
@@ -212,8 +231,8 @@ function show(){
   all('.pane label').forEach((e,j)=>{e.innerHTML='<b>'+('AB'[j])+'</b>'+labels[j]});
   if(still)imgs.forEach((e,j)=>{e.src=Atlas.src(paths[j]);e.alt=labels[j]+' courtyard render'});
   $('#credit').textContent=compare?'Matched geometry and camera':({blender:'Blender · Cycles',three:'Three.js · WebGL',cpp:'C++ · CPU path tracer'})[engine]||'';
-  $('#watch').textContent=watch;
-  $('#guide h2').textContent=peer?'Compare the two concepts':'What to look for';
+  showClue(watch);
+  $('#guide h2').textContent=peer?'Compare the two concepts':!compare&&topic.c===14?'What to listen for':'What to look for';
   $('#bAdjust')?.remove();
   if(peer){
     $('#watch').innerHTML=[topic,peer].map((o,j)=>'<span><strong>'+('AB'[j])+' · '+o.name+'</strong> '+o.row[0]+'</span>').join('');
@@ -252,6 +271,7 @@ function route(){
   if($('#foot button'))$('#foot button').onclick=()=>move(1);
   $('#strength').value=55;t=0;u=.55;
   setPlay(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if(!playing&&!compare)t=Number(topic.row[1].match(/\b(\d+(?:\.\d+)?) s\b/)?.[1]||0);
   setSplit(50);setMode(engine?'wipe':'pair');updateMark();renderList();show();audio();
   window.scrollTo(0,0);
 }
@@ -261,7 +281,7 @@ function frame(now){
   if($('#explore').open||!dirty&&(!animated||!playing||document.hidden||dt<.032))return;
   if(!engine&&!compare){
     if(animated&&playing&&!dirty)t=(t+Math.min(.1,dt))%12;
-    $('#time').value=t;$('#seconds').textContent=t.toFixed(1)+'s';
+    $('#time').value=t;$('#seconds').textContent=t.toFixed(playing?1:2).replace(/(\.\d)0$/,'$1')+'s';
     for(let j=0;j<2;j++){
       if((mode==='a'&&j)||(mode==='b'&&!j))continue;
       const c=canv[j];c.save();c.clearRect(0,0,960,540);
