@@ -2,9 +2,9 @@
 // Further reading: https://google.github.io/filament/main/filament.html
 // https://dev.epicgames.com/documentation/unreal-engine/runtime-virtual-texturing-in-unreal-engine
 // https://dev.epicgames.com/documentation/unreal-engine/pivot-painter-tool-2.0-in-unreal-engine
-(() => {
+;(() => {
 Atlas.add(4, [
- ['PBR uses physical rules to divide incoming light between reflection and scattering.','Compare the painted highlight with the studio reflections. Roughness spreads the reflected light over a wider area.','Simple shading','PBR model','Roughness'],
+ ['PBR uses physical rules to divide incoming light between reflection and scattering.','Compare the fixed highlight with the studio reflections. Roughness spreads the reflected light over a wider area.','Simple shading','PBR model','Roughness'],
  ['Two controls tell the shader whether a surface is metal and how smooth it is.','Copper colors its own reflections. The plastic keeps white highlights. Raise roughness to blur both.','Plastic','Copper','Roughness'],
  ['Base color describes a surface before lighting. For matte paint it records how much of each color bounces back.','The disk shows the color an artist supplies. Light and shadow make the same paint look three-dimensional.','Base color','Lit','Hue'],
  ['A normal map stores surface directions that change the lighting across an otherwise smooth shape.','Watch the little ridges catch the light. The circular outline stays smooth.','Smooth','Normal mapped','Bump strength'],
@@ -53,7 +53,7 @@ Atlas.add(4, [
 Atlas.add(5, [
  ['Level of detail swaps in simpler models as an object gets smaller on screen.','Increase distance and watch the triangle count fall at each switch.','Full mesh','Distance LOD','Distance'],
  ['Hierarchical LOD can replace a whole group of distant objects with one cheaper proxy.','The separate buildings become a single skyline when seen from far enough away.','Buildings','Group proxy','Distance'],
- ['Virtual geometry streams and selects small mesh regions to match the detail the camera can see.','Inspect the grid. Fine triangles concentrate near the camera while distant patches use larger faces.','Uniform detail','Adaptive','Focus'],
+ ['Virtual geometry streams and selects small mesh regions to match the detail the camera can see.','Move the camera marker. Fine triangles concentrate near the camera while distant patches use larger faces.','Uniform detail','Adaptive','Camera position'],
  ['A meshlet is a small group of triangles. The renderer can skip a whole group outside the view.','The outline marks the view. Only clusters touching it remain active.','All clusters','Visible clusters','View position'],
  ['GPU-driven rendering moves work like deciding what to draw onto the graphics processor.','Follow the highlighted selection stage as it moves from CPU to GPU. The resulting objects stay the same.','CPU selection','GPU selection','Objects'],
  ['An indirect draw lets the GPU read drawing instructions such as an instance count from a buffer.','Change the count. The GPU can use the number in memory without waiting for a new CPU instruction.','Direct draw','Buffer count','Instances'],
@@ -71,11 +71,11 @@ Atlas.add(5, [
  ['Modular assets are interchangeable pieces built to fit a common grid.','Watch one bay repeat to make a longer façade.','One module','Repeated bays','Bays'],
  ['Frustum culling skips objects outside the camera’s field of view.','The cone marks the camera view from above. Trees outside it fade in this diagnostic.','All objects','In view','Direction'],
  ['Occlusion culling skips objects that a nearer opaque surface completely hides.','The wall blocks a wedge behind it. Hidden trees dim even inside the field of view.','Frustum only','Visible only','Wall position'],
- ['Hi-Z uses a pyramid of coarser depth images to test large screen regions for hidden objects.','The blocks mark groups of depth samples. Only fully blocked regions are safe to reject.','Depth samples','Coarse tests','Block size'],
+ ['Hi-Z uses a pyramid of coarser depth images to test large screen regions for hidden objects.','Blue marks nearby walls in a depth image. Dark blocks are fully covered. Orange blocks straddle an edge and need finer tests.','Depth samples','Coarse tests','Block size'],
  ['Distance culling stops drawing a model beyond a chosen range.','The ring marks the cutoff. Trees past it fade from the active set.','Unlimited','Within range','Range'],
  ['Streaming brings data into memory as needed and can release unused regions.','Move the camera marker. Nearby tiles gain detail as older ones leave the loaded set.','Whole map','Loaded cells','Position'],
  ['Virtual texturing splits a large texture into pages and keeps the required pieces available.','Only pages touching the outlined sample area need their fine pattern.','Full texture','Paged texture','Position'],
- ['Runtime virtual texturing creates and caches surface tiles while the scene runs.','See the road and ground layers combine inside the active pages for later reuse.','Separate layers','Cached tiles','Position'],
+ ['Runtime virtual texturing creates and caches surface tiles while the scene runs.','The floating road layer combines with the ground inside active pages for later reuse.','Separate layers','Cached tiles','Position'],
  ['Mipmaps are progressively smaller, prefiltered copies of a texture.','Watch the distant checks as they move. Averaged colors reduce the flickering bands.','Point samples','Filtered levels','Frequency'],
  ['Texture streaming changes which image resolutions are in memory as the camera moves.','Come closer to load sharper detail on the same surface.','Low resolution','Streaming','Distance']
 ], geometry)
@@ -87,7 +87,7 @@ Atlas.add(6, [
  ['Distant objects lose contrast and take on the color of the air between them and you.','The far ridges fade toward sky blue before the closest ridge changes.','Clear view','Aerial depth','Distance haze'],
  ['Height fog varies with altitude and often fills valleys below clear peaks.','Raise the fog line. The bases of the hills disappear first.','Clear','Valley fog','Fog height'],
  ['Exponential height fog changes density by a fixed ratio for each step in elevation.','The mist grows much denser toward the valley floor than at the peaks.','Uniform fog','Exponential','Falloff'],
- ['Volumetric fog scatters light at points in 3D space and responds to shadows.','Patches of light and shadow become visible inside the mist.','Even mist','Lit volume','Density'],
+ ['Volumetric fog scatters light at points in 3D space and responds to shadows.','Light picks out drifting pockets of mist among the hills.','Even mist','Lit volume','Density'],
  ['Froxels divide the camera view into 3D cells. Each cell stores an estimate of local fog and light.','The grid illustrates how coarse cells can make light shafts look blocky.','Fine field','Froxel slice','Cell size'],
  ['Light shafts appear when objects block some of the sunlight passing through mist.','Find the bright columns below gaps in the clouds.','Mist','Light shafts','Scattering'],
  ['Crepuscular rays are bands of sun and shadow in hazy air, often seen near twilight.','The sunbeams appear to fan out from a low sun because of perspective.','Twilight','Rays','Spread'],
@@ -104,7 +104,7 @@ Atlas.add(6, [
 ], atmosphere)
 
 Atlas.add(7, [
- ['An FFT ocean converts a spectrum of waves into a moving height field with a fast Fourier transform.','Compare one regular swell with this illustration of many overlapping wavelengths and directions.','Single wave','Wave spectrum','Chop'],
+ ['An FFT ocean converts a spectrum of waves into a moving height field with a fast Fourier transform.','Compare one regular swell with an ocean built from many overlapping wavelengths and directions.','Single wave','Wave spectrum','Chop'],
  ['Gerstner waves move surface points sideways as well as vertically, sharpening the crests.','Track the small dots. They loop as the crest passes instead of traveling straight up and down.','Sine wave','Gerstner','Steepness'],
  ['Caustics are patterns of concentrated light formed when a moving surface bends rays together.','Bright, shifting lines sweep across the pool floor.','Even light','Caustics','Focus'],
  ['Water absorbs and scatters light along the viewing path, tinting and hiding distant objects.','The far pillars disappear into blue-green haze before the nearest ones do.','Clear','Underwater fog','Density'],
@@ -285,10 +285,11 @@ function sphere(c,i,b,u){
     const front=-nx*.54-ny*.71+nz*.45, lit=max(0,front),rim=pow(1-z,3)
     const rx=nx*2*nz,ry=ny*2*nz,rz=nz*nz*2-1
     const dx=rx+.55,dy=ry+.72,s=.08+rough*.59
-    let key=exp(-(pow(dx/(i===17&&b?1+3*u:1),2)+dy*dy+(rz-.43)**2)/(s*s))
+    let key=exp(-(dx*dx+dy*dy+(rz-.43)**2)/(s*s))
+    if(i===17&&b)key=exp(-((nx+.317)**2/(1+3*u)**2+(ny+.417)**2*(1+2*u)**2)*4/(s*s))
     const strip=exp(-((rx-.88)**2+(rz+.39)**2)/(.012+rough*.165))*sat(1.25-abs(ry)*1.35)
     const panel=sat(.5+min(.22-abs(dx),.36-abs(dy),rz+.1)/(.03+rough*.85))
-    let reflection=key*(1.24-rough)+panel*(1-rough)**2
+    let reflection=key*(1.24-rough)+panel*(1-rough)**2*(i===17&&b?1-u:1)
     if(i===26){
       const nh=sat((front+nz)/1.703), a2=(.16+.75*u)**4
       reflection=.41*a2/(.002+(nh*nh*(a2-1)+1)**2)
@@ -298,8 +299,9 @@ function sphere(c,i,b,u){
       const n=base[j]
       const env=31+38*j
       const diffuse=.19+.92*sqrt(lit)+.12*max(0,y)+.035*j+.22*rim
-      const studioLight=(ry<0?.6:.16)+.4*rough+(.47+.36*j)*strip+.45*sat(-ry)
+      const studioLight=mix(.16,.6,sat(.5-ry/(.022+rough**2*2)))+.4*rough+(.47+.36*j)*strip+.45*sat(-ry)
       let a=n*diffuse*(1-metal)+n*metal*studioLight*.64
+      if(i===20&&b)a+=n*.92*(sqrt(.5*(front+sqrt(front*front+.28*u*u)))-sqrt(lit))
       a+=show*((275*(1-metal)+n*metal*1.55)*reflection+env*strip+rim*env*.58)
       if(i===0&&!b)a+=165*lobe
       if(i===25&&!b)a*=1-.52*rough*rough
@@ -406,10 +408,6 @@ function panels(c,i,b,u){
     for(let x=20;x<=280;x+=260)for(let y=20;y<=276;y+=256){
       oval(c,x,y,7,7,'#17232b');oval(c,x-1,y-1,5,5,'#9ab4c0')
     }
-    if(b&&i===33&&!j){
-      c.translate(300,146);c.scale(.42+.98*u,.42+.98*u)
-      for(let y=-36;y<=36;y+=36)path(c,white,[-67,y,-67,y-20,0,y-44,67,y-20,67,y,0,y-24])
-    }
     if(b&&i>=34){
       let h=38+104*u
       rect(c,0,148-h/2,300,h,'#fac16e')
@@ -417,6 +415,11 @@ function panels(c,i,b,u){
       if(i===35)for(let y of [148-h/2-6,148+h/2+6])rect(c,0,y,300,3,mint)
     }
     if(j&&i!==33)rect(c,0,0,300,296,'#081b2e70')
+    c.restore()
+  }
+  if(b&&i===33){
+    c.save();c.translate(480,258);c.scale(.42+.98*u,.42+.98*u)
+    for(let y=-36;y<=36;y+=36)path(c,white,[-67,y,-67,y-20,0,y-44,67,y-20,67,y,0,y-24])
     c.restore()
   }
 }
@@ -438,6 +441,10 @@ function house(c,x,y,w,h,b){
   for(let X=x+7;X<x+w-8;X+=14)for(let Y=y-h+12;Y<y-13;Y+=22)rect(c,X,Y,8,13,hash(X+Y)>.75?amber:'#22394c')
 }
 function geometry(c,i,b,t,u){
+  if(i===25)drawGeometry(c,i,b,t,u)
+  else cached(c,'geometry'+i+'/'+u,b,ctx=>drawGeometry(ctx,i,b,t,u))
+}
+function drawGeometry(c,i,b,t,u){
   studio(c)
   if([0,11,14,15].includes(i)){
     const N=i===0?b?u<.3?36:u<.7?16:8:36:i===11?b?36-2*floor(u*15):36:i===14?6+floor(u*10):44
@@ -498,10 +505,11 @@ function geometry(c,i,b,t,u){
     return
   }
   if(i===2||i===3){
-    let center=115+730*u
+    let center=150+660*u
     for(let row=0;row<5;row++)for(let col=0;col<8;col++){
       let x=122+90*col,Y=84+row*75,keep=!b||i!==3||abs(x+45-center)<178
-      const N=i===2&&b?row<2?2:row<4?4:8:6
+      const distance=hypot(col*90+167-center,454-Y)
+      const N=i===2&&b?distance<155?9:distance<282?5:2:6
       const p=(a,d)=>[x+a*88/N,Y+d*73/N]
       for(let j=0;j<N;j++)for(let k=0;k<N;k++){
         let L=32+18*sin((col+j/N)*1.7+cos(row+k/N)*3)+11*cos(k)
@@ -511,7 +519,7 @@ function geometry(c,i,b,t,u){
       }
     }
     if(i===3)path(c,amber,[center-133,78,center+133,78,center+133,466,center-133,466,center-133,78],3)
-    else {txt(c,480,490,'▲   Camera',amber);oval(c,110+u*730,462,5,5,amber)}
+    else txt(c,center,484,'▲   Camera',amber)
     return
   }
   if(i>=8&&i<=10){
@@ -535,19 +543,25 @@ function geometry(c,i,b,t,u){
       shadow(c,x,y,61,12);pine(c,x,y,87+hash(j+17)*35)
     }
     let msg=i===4?b?'CPU    →    GPU selects '+N+'    →    Draw':'CPU selects '+N+'    →    GPU    →    Draw':i===5?b?'GPU buffer   [ '+N+' ]    →    Draw':'CPU    →    Draw ( '+N+' )':b?'1 draw    ×    '+N+' placements':N+' draws    ×    1 tree'
-    txt(c,480,94,msg,mint,23);return
+    txt(c,480,96,msg,mint,24);return
   }
   if(i===25){
+    const surface=canvas(960,371), pixels=surface.createImageData(960,371)
     for(let y=105;y<=475;y++){
       let z=(y-76)/400,w=650*z+277,n=(u*45+15)/w
       const row=(1/z)*7+t*3
-      for(let x=-w/2;x<w/2;x++){
+      for(let x=-floor(w/2);x<w/2;x++){
         let f=(floor(x*n)+floor(row))&1
         if(b)f=mix(.5,f,sat((z-.24)*3.1))
-        let val=floor(40+140*f)
-        rect(c,480+x,y,1,1,'rgb('+val+','+(val+25)+','+(val+27)+')')
+        const val=floor(40+140*f), k=4*((y-105)*960+480+x)
+        pixels.data[k]=val
+        pixels.data[k+1]=val+25
+        pixels.data[k+2]=val+27
+        pixels.data[k+3]=255
       }
     }
+    surface.putImageData(pixels,0,0)
+    c.drawImage(surface.canvas,0,105)
     return
   }
   if(i===26){
@@ -558,30 +572,46 @@ function geometry(c,i,b,t,u){
     }
     return
   }
+  if(i===20){
+    // Orthographic depth image. Reject a block only if every point is occluded.
+    const near=(x,y)=>((x>20&&x<75&&y>28)||(x>44&&x<102&&y>9)||(x>106&&y>40))
+    const n=b?2**(1+floor(3.95*u)):1
+    for(let x=0;x<128;x+=n)for(let y=0;y<64;y+=n){
+      let hits=0
+      for(let h=0;h<n;h++)for(let k=0;k<n;k++)if(near(x+h,y+k))hits++
+      let color=!hits?'#495963':!b?sky:hits===n*n?'#112630':amber
+      rect(c,96+x*6,78+y*6,6*n-1,6*n-1,color)
+    }
+    txt(c,480,493,n+' × '+n+'  pixels per test',mint)
+    return
+  }
   // Top-down visibility diagnostics.
   let cx=204+552*u,cam=480
   for(let r=0;r<8;r++)for(let col=0;col<16;col++){
     let x=144+col*45,y=108+r*44,z=466-y
     let cone=abs(x-cam-(i===18?(u-.5)*z*1.8:0))<z*.95
     let blocked=z>150&&abs((x-cam)*150/z+cam-(i===19?cx:cam))<80
-    let live=i===7?abs(floor(col/4)*180+211-cx)<198:i===18?cone:i===19?cone&&(!b||!blocked):i===20?!(b&&blocked):i===21?hypot(x-cam,z)<94+360*u:abs(x-cx)<128&&abs(y-276)<130
+    let live=i===7?abs(floor(col/4)*180+211-cx)<198:i===18?cone:i===19?cone&&(!b||!blocked):i===21?hypot(x-cam,z)<94+360*u:abs(x-cx)<129&&abs(y-276)<122
     if(!b&&i!==19)live=true
     rect(c,x-21,y-21,43,42,live?'#385966':'#1a3041')
     if(i===23||i===24){
       if(live)for(let j=0;j<8;j++)for(let k=0;k<8;k++){
         let X=x+j*5-20,Y=y+k*5-20
         let f=rock(X/100,Y/100)
-        let road=i===24&&abs(Y-265-67*sin(X*.012))<12
+        let road=i===24&&b&&abs(Y-265-67*sin(X*.012))<12
         rect(c,X,Y,5,5,road?'#eed19d':'hsl('+(135+f*39)+' 40% '+(19+53*f)+'%)')
       }
-    } else if(i===20){
-      let n=b?2+floor(u*5):8
-      for(let j=0;j<n;j++)for(let h=0;h<n;h++)rect(c,x-20+j*40/n,y-20+h*40/n,40/n-1,40/n-1,live?mint:'#293849')
     } else pine(c,x,y+14,38, !live)
+  }
+  if(i===24&&!b){
+    const line=[]
+    for(let x=120;x<844;x+=3)line.push(x,186+67*sin(x*.012))
+    path(c,'#102634a6',line.map((z,k)=>k%2?z+27:z),27)
+    path(c,'#eed19d',line,24)
   }
   if(i>=18&&i<=21){
     if(i===21){c.beginPath();c.arc(cam,466,94+u*360,PI,tau);c.strokeStyle=amber;c.lineWidth=2;c.stroke()}
-    if(i===19||i===20)rect(c,(i===19?cx:cam)-80,310,160,13,amber)
+    if(i===19)rect(c,cx-80,310,160,13,amber)
     if(i===18||i===19){
       let offset=i===18?700*(u-.5):0
       path(c,white,[cam-367+offset,80,cam,466,cam+367+offset,80],2)
@@ -648,15 +678,27 @@ function atmosphere(c,i,b,t,u){
     if(night)L=24-k*3
     let color='hsl('+(209-k*2)+' 32% '+L+'%)'
     path(c,grad(c,182+k*38,182,color,'#0b1d29'),[...points,964,545])
+    if(i===6&&b&&k<5){
+      c.save();c.globalCompositeOperation='screen'
+      for(let j=0;j<8;j++){
+        let x=(j*176+44*k+16*t)%1320-180,y=248+k*37+21*cos(j)
+        c.globalAlpha=u*(.27+.27*noise(j,k))
+        c.save();c.translate(x,y);c.scale(1,.48)
+        oval(c,0,0,205,205,glow(c,0,0,205,'#fff5df','#ffcb8f00'))
+        c.restore()
+      }
+      c.restore()
+    }
+    if(night&&i===14&&b){
+      c.save();c.clip();c.globalAlpha=.65*u
+      rect(c,0,0,960,540,glow(c,sx,sy,376,'#b4d9fe','#4083cc00'))
+      path(c,'#b2d8ff',points.slice(2),7);c.restore()
+    }
     if(k>=3){
       for(let j=0;j<250;j++){
         const x=hash(j+11+k*376)*964,y=ridge(x)+8,h=4+(k-2)*hash(j+654)*11
         path(c,'#0e2734aa',[x-h*.28,y,x+h*.28,y,x,y-h])
       }
-    }
-    if(night&&i===14&&b){
-      c.save();c.clip();c.globalAlpha=.55*u
-      path(c,'#88cafa',points.slice(2),5);c.restore()
     }
     c.save()
     if(i===3&&b||dust||storm){
@@ -678,7 +720,7 @@ function atmosphere(c,i,b,t,u){
     }
     c.restore()
   }
-  if((i>=6&&i<=9)&&(b||i===7)){
+  if((i>=7&&i<=9)&&(b||i===7)){
     let n=i===7&&b?10+floor(u*50):5
     c.save();c.globalCompositeOperation='screen'
     for(let y=137;y<540;y+=n)for(let x=0;x<960;x+=n){
@@ -720,28 +762,88 @@ function atmosphere(c,i,b,t,u){
   }
 }
 
+// Periodic 2D ocean. Keep the real projection of a complex inverse transform.
+const N=128, spectrum=[], indices=[], twiddle=[]
+for(let j=0;j<N;j++){
+  let n=0
+  for(let k=1;k<N;k*=2)n=2*n+((j&k)?1:0)
+  indices.push(n)
+  twiddle.push([cos(tau*j/N),sin(tau*j/N)])
+}
+for(let x=-44;x<45;x++)for(let y=1;y<54;y++){
+  const d=hypot(x,y),k=(x+N)%N+y*N
+  if(d<3)continue
+  const amp=(.38+1.6*hash(k))*y*y/(d**4)
+  spectrum.push([k,amp,hash(k+91)*tau,Math.round(sqrt(d)*2)*tau/12,d])
+}
+function transform(re,im,offset,stride){
+  for(let k=0;k<N;k++){
+    const h=indices[k]
+    if(h<=k)continue
+    const a=offset+k*stride,b=offset+h*stride,r=re[a],i=im[a]
+    re[a]=re[b];im[a]=im[b];re[b]=r;im[b]=i
+  }
+  for(let h=1;h<N;h*=2)for(let k=0;k<N;k+=2*h)for(let j=0;j<h;j++){
+    const a=offset+(k+j)*stride,b=a+h*stride,w=twiddle[j*N/(2*h)]
+    const r=re[b]*w[0]-im[b]*w[1],i=im[b]*w[0]+re[b]*w[1]
+    re[b]=re[a]-r;im[b]=im[a]-i
+    re[a]+=r;im[a]+=i
+  }
+}
+const oceanCache={}
+function ocean(c,i,b,t,u){
+  let single=i===0&&!b
+  if(oceanCache.t!==t||oceanCache.u!==u){
+    const re=new Float32Array(N*N),im=new Float32Array(N*N)
+    for(const [k,amp,phase,speed,d] of spectrum){
+      let a=amp*(d>11?.1+1.6*u:1),p=phase-speed*t
+      re[k]=a*cos(p);im[k]=a*sin(p)
+    }
+    for(let j=0;j<N;j++)transform(re,im,j*N,1)
+    for(let j=0;j<N;j++)transform(re,im,j,N)
+    Object.assign(oceanCache,{t,u,re})
+  }
+  const re=oceanCache.re,buf=canvas(480,172),img=buf.createImageData(480,172),data=img.data
+  for(let j=0,k=0;j<172;j++){
+    const z=87/(j+27), depth=1/(1+z*1.7)
+    for(let h=0;h<480;h++,k+=4){
+      const x=floor((h-240)*z*.65+740)&127,y=floor(154*z)&127,a=y*N+x
+      const v=single?.32*sin((x+4*y)*tau/N-PI*t):re[a]
+      const slope=single?.104*cos((x+4*y)*tau/N-PI*t):(v-re[((y+1)&127)*N+x])
+      const normal=single?slope*.24:v-re[y*N+((x+1)&127)]
+      const f=sat(.28+v*.51+slope*2.5)
+      const glint=sat(1-abs((h-324)/120+normal*5))**6*sat(.43+slope*7)**2
+      const foam=i===5&&b?sat((v-.78+u*.88)*4+hash(k)*.95-.35):0
+      const reflected=(1-depth)*.87
+      data[k]=mix(5+144*reflected+f*38+glint*305,234,foam)
+      data[k+1]=mix(37+165*reflected+f*82+glint*246,252,foam)
+      data[k+2]=mix(61+146*reflected+f*78+glint*152,250,foam)
+      data[k+3]=255
+    }
+  }
+  buf.putImageData(img,0,0);c.drawImage(buf.canvas,0,196,960,344)
+}
 function water(c,i,b,t,u){
   const deep='#072837',teal='#238d9e',ice='#baeee7',foam='#faffea'
   if(i===0||i===1||i===5){
     rect(c,0,0,960,540,grad(c,0,246,'#376083','#84bacc','#ffcfa3'))
     oval(c,650,138,113,113,glow(c,650,138,113,foam,'#ffd28666','#fff2cc00'))
     oval(c,650,138,25,25,foam)
+    if(i!==1){ocean(c,i,b,t,u);return}
     for(let j=0;j<38;j++){
-      let z=j/37,y=204+366*z*z,amp=6+35*z,pts=[],crests=[]
+      let z=j/37,y=204+246*z*z,amp=6+35*z,pts=[],crests=[]
       for(let a=-60;a<1022;a+=5){
-        let f=a*(.041-z*.026)+j*.56-3.14*t,q=sin(f)
-        if(i===0&&b)q+=u*(sin(a*.054-j*.55+t*4.71)*.67+sin(2.83*f+t*2+j)*.37+.19*cos(5.6*f-j*.3))
-        const x=a+(i===1&&b?u*amp*.92*cos(f):0),Y=y-amp*q
+        let f=a*(.041-z*.026)+j*.56-PI*t,q=sin(f)
+        const x=a+(b?u*amp*.92*cos(f):0),Y=y-amp*q
         pts.push(x,Y)
-        if(i===1&&j===30&&a%40===0)crests.push(x,Y)
-        if(i===5&&b&&q>1-u*.39)crests.push(x,Y)
+        if(j===37&&a%40===0)crests.push(x,Y)
       }
       path(c,grad(c,y-amp,y*.1+amp*1.5,ice,teal,'#125574',deep),[...pts,1040,560,-70,560])
       path(c,'#ebfeff6a',pts,1.3)
       for(let k=0;k<crests.length;k+=2){
         let x=crests[k],Y=crests[k+1]
-        if(i===1)oval(c,x,Y,4,4,amber)
-        else for(let h=0;h<7;h++)oval(c,x+hash(k+j+h)*16,Y+hash(k+h*84)*u*18-4,1+hash(h+j+32)*3,2,foam)
+        oval(c,x,Y,6.5,6.5,deep)
+        oval(c,x,Y,4,4,amber)
       }
     }
     return
@@ -809,8 +911,9 @@ function water(c,i,b,t,u){
       c.save();c.globalCompositeOperation='screen'
       for(let j=-1;j<10;j++)for(let h=-1;h<14;h++){
         let P=[]
-        for(let k=0;k<=6;k++){
-          let x=h*78+(j%2)*39+45*cos(PI/6+k*PI/3),y=j*68+45*sin(PI/6+k*PI/3)
+        for(let k=0;k<=60;k++){
+          let a=PI/6+floor(k/10)*PI/3,r=k%10/10
+          let x=h*78+(j%2)*39+45*mix(cos(a),cos(a+PI/3),r),y=j*67.5+45*mix(sin(a),sin(a+PI/3),r)
           P.push(x+16*sin(y*.053+t*2)+14*cos(x*.029-t),y+15*cos(x*.043+t)+12*sin(y*.037+t*2))
         }
         c.globalAlpha=.15+u*.37;path(c,ice,P,1+2*u)
@@ -821,16 +924,19 @@ function water(c,i,b,t,u){
     return
   }
   if(i===7){
+    // Differentiating the rotated straight stream gives the tangent at each point.
+    const tangent=(x,y,a)=>Math.atan2(-2*x*x*a/51000,1+2*x*y*a/51000)+a
     for(let j=0;j<780;j++){
       let X=((hash(j)*960+t*80)%1040)-520,Y=hash(j+432)*600-300
       let a=b?u*5*exp(-(X*X+Y*Y)/51000):0
       let x=480+X*cos(a)-Y*sin(a),y=270+X*sin(a)+Y*cos(a)
-      let theta=a-(b?2*X*X*a/51000:0)
+      let theta=tangent(X,Y,a)
       oval(c,x,y,8,1.4,'#96e4d894',theta)
     }
     for(let j=0;j<5;j++)for(let k=0;k<8;k++){
-      let x=k*120+52,y=j*102+60,a=b?u*5*exp(-((x-480)**2+(y-270)**2)/59000):0
-      c.save();c.translate(x,y);c.rotate(a);path(c,white,[-19,0,17,0,8,-7,17,0,8,7],2);c.restore()
+      let x=k*120+52,y=j*102+60,a=b?u*5*exp(-((x-480)**2+(y-270)**2)/51000):0
+      const X=(x-480)*cos(a)+(y-270)*sin(a),Y=(y-270)*cos(a)-(x-480)*sin(a)
+      c.save();c.translate(x,y);c.rotate(tangent(X,Y,a));path(c,white,[-19,0,17,0,8,-7,17,0,8,7],2);c.restore()
     }
   }else{
     for(let j=0;j<480;j++){
@@ -867,12 +973,19 @@ function leaves(c,b,u,i){
   if(i===23){
     leaf(c,384,427,179,349,-.36,false,u)
     if(b)leaf(c,560,427,179,349,.36,true,u)
+  }else if(i===6){
+    for(let j=-1;j<=1;j++)leaf(c,460+j*188,410-abs(j)*59,146,343-abs(j)*76,.19+j*.7,b,u)
+    if(b)rect(c,0,0,960,540,'rgba(14,25,28,'+((1-u)*.4)+')')
   }else{
     leaf(c,376,450,294,419,.51,b,u)
     if(b)rect(c,0,0,960,540,'rgba(14,25,28,'+((1-u)*.4)+')')
   }
 }
 function foliage(c,i,b,t,u){
+  if(i>=5||i===3)cached(c,'foliage'+i+'/'+u,b,ctx=>drawFoliage(ctx,i,b,t,u))
+  else drawFoliage(c,i,b,t,u)
+}
+function drawFoliage(c,i,b,t,u){
   if(i===6||i===7){leaves(c,b,u,i);return}
   if(i<3){
     studio(c)
@@ -976,7 +1089,7 @@ function foliage(c,i,b,t,u){
   for(let j=0;j<4;j++)for(let k=0;k<(i===12||i===13?2:8);k++){
     let seed=i===10?floor(u*150):8
     let rand=!b&&i===10?0:1
-    let x=69+k*(i===12||i===13?575:116)+(hash(k+seed*3+j*35)-.5)*135*rand
+    let x=i===12||i===13?144+k*578+(hash(k+seed*3+j*35)-.5)*226:69+k*116+(hash(k+seed*3+j*35)-.5)*135*rand
     let y=245+j*68+(hash(k+seed+j*58)-.5)*53*rand
     let h=(83+j*32)*(1+(hash(k+seed+j*15)-.5)*rand)*(i===5?1.45-u*.88:1)
     if(i===11&&b&&y<459-224*u){oval(c,x,y,35,22,'#839c4d');continue}
@@ -984,4 +1097,4 @@ function foliage(c,i,b,t,u){
     shadow(c,x,y,72,14);pine(c,x,y,h)
   }
 }
-})()
+})();
