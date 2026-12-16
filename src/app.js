@@ -73,6 +73,7 @@ const fixedExample=item=>!item.spec&&['5-7','6-9','6-11','14-7','14-10'].include
 const upscaling=item=>item.c===10&&item.i>=1&&item.i<=4;
 function comparisonClue(item,other){
   if(item.spec&&other.spec){
+    if(upscaling(item)&&upscaling(other))return 'Both show the goal of upscaling a low-resolution picture. These models do not measure the quality of the actual products.';
     if(['2-15','2-16','2-17'].includes(item.id)&&['2-15','2-16','2-17'].includes(other.id))
       return 'Compare the grain under the orange ball and the dark seams along the steps. Drag either view to rotate both.';
     return 'Drag either scene to rotate both. Each slider changes just the example above it.';

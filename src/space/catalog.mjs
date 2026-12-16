@@ -14,4 +14,9 @@ import {effects} from './effects.mjs';
 import {game} from './game.mjs';
 import {sound} from './sound.mjs';
 import {world} from './world.mjs';
-export const chapters={16:world,15:sound,14:game,13:effects,12:characters,11:sampling,10:camera,9:nature,8:water,7:atmosphere,6:geometry,5:materials,4:rays,3:reflections,1:lighting,2:shadows};
+import {performance} from './performance.mjs';
+export const chapters={
+  1:lighting,2:shadows,3:reflections,4:rays,5:materials,6:geometry,
+  7:atmosphere,8:water,9:nature,10:camera,11:sampling,12:characters,
+  13:effects,14:game,15:sound,16:world,17:performance
+};

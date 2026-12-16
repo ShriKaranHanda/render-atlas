@@ -1,15 +1,16 @@
 import {T,V,PI,TAU,sin,cos,abs,max,min,clamp,mix,col,put,group,mesh,box,ball,cyl,blob,ring,knot,mat,solid,environment,lights,lamp,link,segment,arch,studio,softbox,chapter,wire,rand,instances,batch,updateInstances,glow,chalk,sky,texture,cabin,pine,tube} from './kit.mjs';
 import {mountain,evergreens} from './atmosphere.mjs';
 
-function boards(i){
-  const w=studio(0x3f91d7,{ortho:i===2?7.915:7.62,yaw:i===2?.131:-.426,pitch:.72,dist:12.7,target:[0,.3,0]});
+export function boards(i,memory=false){
+  const w=studio(0x3f91d7,{ortho:memory?8.574:i===2?7.915:7.62,yaw:i===2?.131:-.426,pitch:.72,dist:12.7,target:[0,.3,0]});
   w.floor.position.y=-.929;
   const r=w.root,rnd=rand(1038);
   const marker=ball(r,mat(0xff4708,{emissive:0xb01d00}),.184,0,.479,0);
   const halo=ring(r,solid(0xffd446),.388,.046,0,.17,0);
   const tiles=[];
-  const n=i===1?4:6,rows=i===1?3:2;
+  const n=memory?6:i===1?4:6,rows=i===1?3:2;
   for(let x=-n;x<=n;x++)for(let z=-rows;z<=rows;z++){
+    if(memory&&(x===6||z===3))continue;
     const patch=group(r,x,0,z);
     const base=box(patch,0x97564d,.971,.433,.972,0,-.239,0);
     const color=z===0?0x382f50:[0x39b672,0x8ccb46,0x72b244][Math.floor(rnd()*3)];
@@ -22,10 +23,12 @@ function boards(i){
     const x=3.4*sin(t*1.27-1.56),z=i===2?0:1.644*cos(t*2.17+.17);
     marker.position.set(x,.441,z);halo.position.set(x,.224,z);
     const ahead=cos(t*1.27-1.56)>0?1:-1;
+    w.loaded=0;
     for(const tile of tiles){
       const d=tile.x-Math.round(x);
       const active=i===1?!b||Math.hypot(tile.x-x,tile.z-z)<.923+u*3.137:
         abs(d)<1||b&&(d*ahead>0&&abs(d)<=1+Math.round(u*3.35));
+      if(active)w.loaded++;
       tile.patch.position.y=active?0:-.352;
       if(tile.tree)tile.tree.visible=active&&Math.hypot(tile.x-x,tile.z-z)>.796;
       tile.land.material.color.set(active?tile.color:0x356389);
