@@ -52,22 +52,6 @@ const occlusion=[
   ['GTAO','Look for a smoother patch of shade between the balls.','Each slice checks both sides to estimate how much sky stays open.']
 ];
 const sets=[['island','waves','particles'],['material','fabric','building'],['waves','particles','fabric'],['hills','island','waves']];
-function introduction(ico){
-  if(!gpu)return '';
-  const sections=['Highlights','Surfaces','Motion','Worlds','Occlusion'];
-  return '<div class="prism-lead">'+
-    '<div class="wrap"><div class="showcase-hero"><div class="hero-text">'+
-    '<div class="headline" role="heading" aria-level="1">Graphics<br>in <em>motion.</em></div>'+
-    '<p>Explore light, materials and motion through interactive 3D scenes.</p>'+
-    '<button id="tryScenes">Try the scenes '+ico('arrow-right')+'</button></div>'+
-    '<div class="sculpture"><canvas tabindex="0" aria-label="Iridescent sculpture. Drag or use arrow keys to orbit."></canvas>'+
-    '<span class="orbit-hint">'+ico('orbit')+' Drag to orbit</span><div class="swatches">'+
-    ['Opal','Chrome','Clay'].map((s,j)=>'<button data-finish="'+j+'" aria-pressed="'+!j+'"><i></i>'+s+'</button>').join('')+
-    '<button id="turntable" aria-label="Pause rotation"></button></div></div></div>'+
-    '<div id="spotlight"><div class="highlights"><h2>Explore in 3D</h2><div role="group" aria-label="Featured scenes">'+
-    sections.map((label,i)=>'<button data-feature="'+i+'" aria-pressed="'+!i+'">'+label+'</button>').join('')+
-    '</div></div><div class="ao-controls" hidden></div><div class="samples"></div></div></div></div>';
-}
 function spotlights(root,ico){
   if(!gpu)return;
   const $=s=>root.querySelector(s);
@@ -201,4 +185,4 @@ function spotlights(root,ico){
     $('#spotlight').scrollIntoView({block:'start'});
   },hide(){for(const v of views.values()){dispose(v.world);v.world=null;v.dirty=true}}};
 }
-window.Atlas3D={spec,orbit,release,draw,introduction,spotlights,ready,get active(){return !!gpu}};
+window.Atlas3D={spec,orbit,release,draw,spotlights,ready,get active(){return !!gpu}};

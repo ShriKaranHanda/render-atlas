@@ -37,13 +37,35 @@
           '<div class="tile-tools"></div><div class="clue">'+ico(item.c===14?'volume-2':'eye')+'<p></p></div></div>';
       }).join('')+'</div></section>';
   }
+  function introduction(){
+    const live=space?.active;
+    const text=live?
+      '<p>Explore light, materials and motion through interactive 3D scenes.</p>'+
+      '<button id="tryScenes">Try the scenes '+ico('arrow-right')+'</button>':
+      '<p>Live 3D couldn’t start. You can still explore all '+flat.length+' lessons with illustrations.</p>'+
+      '<button id="retryScenes">'+ico('rotate-ccw')+' Try 3D again</button>';
+    const model=live?
+      '<canvas tabindex="0" aria-label="Iridescent sculpture. Drag or use arrow keys to orbit."></canvas>'+
+      '<span class="orbit-hint">'+ico('orbit')+' Drag to orbit</span><div class="swatches">'+
+      ['Opal','Chrome','Clay'].map((s,j)=>'<button data-finish="'+j+'" aria-pressed="'+!j+'"><i></i>'+s+'</button>').join('')+
+      '<button id="turntable" aria-label="Pause rotation"></button></div>':
+      '<div class="prism-still" role="img" aria-label="Iridescent sculpture"></div>';
+    const features=['Highlights','Surfaces','Motion','Worlds','Occlusion'];
+    const shelf=live?
+      '<div id="spotlight"><div class="highlights"><h2>Explore in 3D</h2><div role="group" aria-label="Featured scenes">'+
+      features.map((label,i)=>'<button data-feature="'+i+'" aria-pressed="'+!i+'">'+label+'</button>').join('')+
+      '</div></div><div class="ao-controls" hidden></div><div class="samples"></div></div>':'';
+    return '<div class="prism-lead"><div class="wrap"><div class="showcase-hero"><div class="hero-text">'+
+      '<div class="headline" role="heading" aria-level="1">Graphics<br>in <em>motion.</em></div>'+text+
+      '</div><div class="sculpture">'+model+'</div></div>'+shelf+'</div></div>';
+  }
   function build(){
     root.classList.toggle('spatial',!!space?.active);
     root.innerHTML='<div class="mast wrap">'+
       '<a class="brand" href="#all">'+document.querySelector('#logo svg').outerHTML+'Render Atlas</a>'+
       '<div class="mast-links"><a class="source-link" href="https://github.com/ShriKaranHanda/render-atlas" target="_blank" rel="noopener noreferrer" aria-label="Source on GitHub">'+ico('code-xml')+'<span>GitHub</span></a>'+
       '<a class="all-link" href="#section-1">All '+flat.length+' lessons '+ico('arrow-right')+'</a></div></div>'+
-      (space?.introduction(ico)||'')+
+      introduction()+
       '<div class="wrap atlas-index"><h2>All lessons</h2><div><button id="browse3d">'+ico('orbit')+'<span>3D courtyard</span></button>'+
       '<a href="#engines">'+ico('layers-3')+'Compare engines</a></div></div>'+
       '<div class="browse-toolbar"><div class="wrap toolbar-row">'+
@@ -56,6 +78,7 @@
       '<p id="noResults" hidden></p>'+groups.map(renderCards).join('')+
       '<a class="return-top" href="#all">Back to top '+ico('arrow-right')+'</a></div>';
     previews=space?.spotlights(root,ico);
+    $('#retryScenes')?.addEventListener('click',()=>location.reload());
     filter=$('#findLesson');rail=$('#chapterNav');bar=$('.browse-toolbar');jump=$('#jump');
     for(const [i,section] of root.querySelectorAll('.chapter').entries()){
       sections.push(section);tabs.push(rail.children[i]);

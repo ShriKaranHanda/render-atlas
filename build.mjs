@@ -1,5 +1,6 @@
 import {readFileSync as read,writeFileSync as save,readdirSync,copyFileSync,mkdirSync} from 'node:fs';
 import {buildSync,transformSync} from 'esbuild';
+import {createHash} from 'node:crypto';
 const terms=read('terms.txt','utf8').trim().split(/\n\s*\n/).map(s=>s.split(/\n- /));
 const categories='sun eclipse diamond lamp-desk box boxes cloud-sun waves trees aperture scan-line person-standing sparkles gamepad-2 audio-lines map gauge'.split(' ');
 const icons=[...categories,...'bookmark bookmarks library search panel-left menu x shuffle chevron-left chevron-right chevrons-left-right chevron-down arrow-left arrow-right grid-2x2 play pause rotate-ccw volume-2 square maximize minimize columns-2 split move-horizontal blend lightbulb eye layers-3 clapperboard image cube scan-eye circle-help sliders-horizontal check git-compare-arrows orbit code-xml book-open list list-filter keyboard'.split(' ')];
@@ -25,7 +26,9 @@ save('src/plates.js','window.photos='+JSON.stringify(Object.fromEntries(['gi','d
 if(process.argv.includes('--assets-only'))process.exit(0);
 save('Render Atlas.html', file
   .replace('<script src="src/plates.js"></script>','')
-  .replace('<link rel="stylesheet" href="src/style.css">',()=>'<style>'+styles.replace('../assets/inter.woff2','data:font/woff2;base64,'+read('assets/inter.woff2').toString('base64'))+'</style>')
+  .replace('<link rel="stylesheet" href="src/style.css">',()=>'<style>'+styles
+    .replace('../assets/inter.woff2','data:font/woff2;base64,'+read('assets/inter.woff2').toString('base64'))
+    .replace('../Prism.jpg','data:image/jpeg;base64,'+read('Prism.jpg').toString('base64'))+'</style>')
   .replace('<body>',()=>'<body><script>window.photos='+JSON.stringify(images)+'</script>')
   .replace(/<script src="(.*?)"><\/script>/g,(_,src)=>'<script>'+read(src,'utf8')+'</script>')
   .replace('</body>',()=>'<!--\n'+read('LICENSE','utf8')+'\n'+notices.replaceAll('--','- -')+'\n--></body>'));
@@ -43,8 +46,9 @@ const scripts=Array.from(file.matchAll(/<script src="(.*?)"><\/script>/g),m=>m[1
   .filter(src=>!['src/plates.js','assets/live.js'].includes(src));
 const js=scripts.map(path=>read(path,'utf8')).join('\n;\n');
 save(out+'app.js',transformSync(js,{minify:true,target:'es2022',charset:'utf8'}).code);
-const css=styles.replace('../assets/inter.woff2','inter.woff2');
+const css=styles.replace('../assets/inter.woff2','inter.woff2').replace('../Prism.jpg','prism.jpg');
 save(out+'style.css',transformSync(css,{minify:true,loader:'css'}).code);
+const asset=name=>root+name+'?v='+createHash('sha256').update(read(out+name)).digest('hex').slice(0,12);
 const home=JSON.parse(read('package.json','utf8')).homepage;
 save('dist/web/index.html',file
   .replace('<link rel="stylesheet" href="src/style.css">',[
@@ -60,8 +64,8 @@ save('dist/web/index.html',file
     '<meta property="og:image:height" content="1080">',
     '<meta property="og:image:alt" content="Render Atlas. Graphics in motion. An iridescent metal knot beside the title of the interactive 3D guide.">',
     '<meta name="twitter:card" content="summary_large_image">',
-    '<link rel="stylesheet" href="'+root+'style.css">',
-    '<script defer src="'+root+'live.js"></script>',
-    '<script defer data-root="'+root+'" src="'+root+'app.js"></script>'
+    '<link rel="stylesheet" href="'+asset('style.css')+'">',
+    '<script defer src="'+asset('live.js')+'"></script>',
+    '<script defer data-root="'+root+'" src="'+asset('app.js')+'"></script>'
   ].join('\n'))
   .replace(/<script src="(.*?)"><\/script>\n/g,''));
