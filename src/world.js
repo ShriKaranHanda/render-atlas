@@ -1,23 +1,23 @@
 // A small illustrated mountain pass. Map overlays expose the otherwise invisible level data.
 ;(()=>{
 const rows=[
-["Partitioning divides the world into cells that can load near the player and unload farther away.","The warm marker travels through the grid. Only the bright tiles need to stay loaded.","All cells","Nearby cells","Load radius"],
-["Streaming brings in the next stretch of a large world while play continues.","Follow the traveler. The bright strip extends ahead to prepare the road before they arrive.","Current region","Prefetch ahead","Look-ahead"],
-["Procedural generation places content using rules and a seed, so a layout can be repeated.","Change the seed. Trees form new clusters while keeping clear of the road.","Fixed pattern","Generated stands","Seed"],
-["Data layers group objects so a level can switch between versions without rebuilding the landscape.","The same road acquires a campsite. The terrain underneath stays in place.","Base layer","Camp layer","Camp size"],
-["A level instance reuses a whole group of objects as one placeable unit.","Each orange outline encloses another copy of the same cabin, tree and supply box.","One prefab","Repeated camp","Copies"],
-["Sculpting raises or lowers points on a terrain surface to form features like ridges and valleys.","The highlighted contour lines wrap around the newly raised hill.","Flat ground","Raised hill","Elevation"],
-["A spline is a smooth path shaped by a small set of control points.","The straight segments turn into a smooth route. Move the middle controls to bend the path.","Polyline","Cubic spline","Bend"],
-["A road tool sweeps a cross section along a path to generate pavement, edges and markings.","The center curve stays fixed. Pavement grows on both sides, following the turns.","Centerline","Road mesh","Road width"],
-["Set dressing adds objects that make a location feel inhabited.","The woodpile, lanterns and trees suggest someone tends this lookout.","Bare lookout","Dressed","Prop density"],
-["Environmental storytelling leaves clues about events so the viewer can infer what happened.","Follow the tracks to the broken fence. The abandoned crate and smoke suggest a recent accident.","Quiet pass","After the slide","Smoke"],
-["Composition arranges subjects and empty space to guide attention.","The tower moves toward a third of the frame, leaving space for the valley on the left.","Centered","Thirds","Framing"],
-["Leading lines guide the viewer’s gaze along edges or paths toward a subject.","Follow the road from the foreground to the lit tower. Compare where it exits the other view.","Road leads away","Road leads in","Curve"],
-["Value hierarchy uses light and dark contrast to make important shapes stand out.","The lit tower is the brightest shape against a dimmer valley. Squint to see where your eye goes.","Similar values","Bright subject","Contrast"],
-["A color script plans how a palette changes across the beats of a story.","Watch the same landscape shift from an amber arrival to a cold, dark night.","Fixed palette","Dusk to night","Pace"],
-["A readable silhouette lets you identify a subject from its outer contour alone.","The tower is hard to recognize against the trees. The open sky separates its outline.","Merged shapes","Clear outline","Separation"],
-["A familiar object gives the eye a way to estimate the size of the surrounding world.","The figure beside the tower suggests its height. A larger figure makes the same tower feel smaller.","No reference","Hiker","Figure height"],
-["Props are individual objects. Small groups of clutter can suggest how people use a space.","Crates and tools gather around the supply area, leaving a clear route to the door.","Clear ground","Supplies","Quantity"]
+["Cut a huge map into small squares. A game can keep the squares near you ready and put the distant ones away.","Follow the orange dot. Bright squares are loaded. Increase the distance and more squares around the dot light up in B.","Entire map","Nearby squares","Load distance"],
+["A game can load the next stretch of road while you drive. It gets there before you do, so you can keep moving.","Look ahead of the orange dot. B lights up extra strips of map in the direction of travel. Try a longer lead.","Current area","Load ahead","Distance ahead"],
+["Give the computer rules for planting a forest, such as “grow in groups and leave the road clear.” A starting number picks the layout.","Change the starting number, called a seed. B grows different clusters of trees. Go back to the same number to repeat a layout.","Regular rows","Tree clusters","Starting number"],
+["A data layer is a group of things you can turn on together, like switching on a campsite for a festival.","Look above the road in B. The cabins can appear together while the road and forest stay where they were.","Camp hidden","Camp shown","Camp size"],
+["Build a little scene once and reuse it as a group. One cabin, tree and crate can become a whole string of camps.","Add copies. Each orange outline in B holds the same three things in the same positions relative to each other.","One camp","Copies of the camp","Number of camps"],
+["Shape the land like clay. Pull up the middle of a flat patch to make a hill.","Increase the height. Think of the rings as stacked slices of land. The upper slices rise in B while the base stays put.","Flat ground","Raised hill","Hill height"],
+["A spline is a smooth path you can bend with a few points. It can guide a road around a hill.","Move the two middle dots. A joins them with sharp corners. They pull on the green curve in B to make a smooth turn.","Straight segments","Smooth curve","Bend"],
+["Draw the route once. A road tool can add pavement, edges and lane markings all the way along its curves.","Widen the road. In B the edges move apart while the dashed line follows the same path as the thin line in A.","Route only","Finished road","Road width"],
+["Set dressing means choosing the objects that make a place feel lived in. A few lamps can turn a bare lookout into a staffed post.","Look beside the road. B adds lamps, crates and trees. Move the slider to see how busy the lookout feels.","Bare lookout","Furnished lookout","Amount of detail"],
+["Objects can tell a story without words. A broken fence and a smoking crate hint that something went wrong here.","Follow the marks up the road in B. Find the tipped fence and the crate. Turn down the smoke and see which clues remain.","Quiet road","Signs of trouble","Smoke"],
+["Composition is where you put things in a picture. Moving the tower to one side gives the valley room to stand out.","Move the tower in B toward the right grid line. Compare the open space between the tower and the sun in A and B.","Centered tower","Off-center tower","Tower position"],
+["Your eye tends to follow a line. A winding road can lead you straight to the most important building.","Start at the bottom and trace the road. In A it turns left. In B it takes you to the tower.","Road turns away","Road leads to tower","Road bend"],
+["The biggest difference between light and dark draws your eye first. A lit window stands out on a dark hill.","Turn up the contrast and squint. The tower windows in B stay bright as the rest of the valley grows darker.","Even brightness","Bright tower","Contrast"],
+["A color script plans how colors change through a story. A warm arrival can turn into a cold, lonely night.","Watch the sky in B turn from peach to dark blue while the windows stay warm. Speed it up to see the whole change.","Fixed sunset","Sunset to night","Speed"],
+["A silhouette is the outside shape of something. A tower is easier to recognize against open sky than against a dark forest.","Move the trees apart in B. Look for the roof and the thin support legs as they separate from the trees.","Trees hide tower","Clear outline","Tree spacing"],
+["A familiar object helps you judge size. A person standing by a tower tells you roughly how high it is.","Find the hiker in orange. Make the hiker taller. The same tower in B now looks smaller by comparison.","Tower alone","Tower and hiker","Hiker height"],
+["A prop is a small object in a scene. A pile of supply crates can suggest how people use a space.","Look to the right of the tower. Add more crates in B and see how the empty patch becomes a storage area.","Open ground","Stack of crates","Number of crates"]
 ];
 const pi=Math.PI;
 const rand=n=>{let a=Math.sin(n*13.19+9)*32500;return a-Math.floor(a)};
@@ -48,7 +48,6 @@ function crate(c,x,y,r){
   path(c,[[x+2,y-2],[x+r-2,y-r+2]],'#613738',2);
 }
 function map(c,i,b,t,u){
-  const mx=480+295*Math.sin(t*pi/6),my=271+60*Math.sin(t*pi/3);
   rect(c,0,0,960,540,'#152329');
   for(let j=0;j<27;j++){
     let pts=[];for(let x=0;x<=960;x+=8)pts.push([x,j*22+Math.sin(x/75+j*.18)*24+12*Math.cos(x/32+j*.2)]);
@@ -56,6 +55,9 @@ function map(c,i,b,t,u){
   }
   const bend=i===6?30+210*u:153;
   const pts=[[60,378],[340,285-bend],[603,264+bend],[900,140]];
+  // Locate the traveler on the same curve used to draw the road.
+  const f=.5+.38*Math.sin(t*pi/6),q=1-f;
+  const [mx,my]=[0,1].map(axis=>q**3*pts[0][axis]+3*q*q*f*pts[1][axis]+3*q*f*f*pts[2][axis]+f**3*pts[3][axis]);
   function curve(col,w,dashed=false){
     c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dashed?[13,12]:[]);
     c.beginPath();c.moveTo(...pts[0]);c.bezierCurveTo(...pts[1],...pts[2],...pts[3]);c.stroke();c.setLineDash([])
@@ -92,7 +94,7 @@ function map(c,i,b,t,u){
   }
   if(i===3&&b)for(let j=0;j<2+u*9;j++)cabin(c,102+j*75,165+43*(j%2),.9);
   if(i===4)for(let j=0;j<(b?2+Math.floor(u*3):1);j++){
-    let x=155+205*j,y=j%2?400:183;
+    let x=127+176*j,y=j%2?400:183;
     cabin(c,x,y,1);tree(c,x-47,y,69,'#8ec59a');crate(c,x+29,y+8,17);
     c.strokeStyle='#ffb483';c.lineWidth=2;c.setLineDash([6,4]);c.strokeRect(x-75,y-82,143,107);c.setLineDash([])
   }
@@ -113,8 +115,9 @@ function landscape(c,i,b,t,u){
   path(c,[[0,410],[tx-162,330],[tx+130,330],[960,398],[960,540],[0,540]],'#273348');
   path(c,[[0,475],[tx-112,353],[tx+78,354],[960,455],[960,540],[0,540]],'#354054');
   const xEnd=i===11&&!b?25:tx;
-  c.beginPath();c.moveTo(48,540);c.bezierCurveTo(181,432,924-240*u,467,xEnd-10,ty);
-  c.bezierCurveTo(952-240*u,452,409,463,367,540);c.fillStyle='#ce8061';c.fill();
+  const turn=i===11?u:.55;
+  c.beginPath();c.moveTo(48,540);c.bezierCurveTo(181,432,924-240*turn,467,xEnd-10,ty);
+  c.bezierCurveTo(952-240*turn,452,409,463,367,540);c.fillStyle='#ce8061';c.fill();
   c.save();c.translate(tx,ty);
   const dark='#202634';
   for(let k of [-1,1])path(c,[[k*32,-146],[k*64,0]],dark,10);

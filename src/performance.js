@@ -4,17 +4,17 @@
   const ice='#e2eff9', pale='#9eb2c6', navy='#0d1622', grid='#2d4052', panel='#162636'
   const series=[blue,mint,gold,violet]
   const rows=[
-    ['The frame budget is the time available to make one image. At 60 frames per second that is about 16.7 milliseconds.','In this example the orange work pushes frames past the deadline. Cheaper shading brings the bars back under it.','Expensive shading','Cheaper shading','Shading cost'],
-    ['GPU profiling measures how much time the graphics processor spends on each stage of a frame.','The same example duration is split into passes. Find the longest bar to see where a speedup could matter most.','Frame total','Pass timings','Lighting cost'],
-    ['Batching combines compatible objects into fewer draw commands to reduce submission work.','The crates stay identical. Count the arrows when three crates can share one draw.','Separate draws','Batch by row','Crate count'],
-    ['Async compute can run independent calculation work alongside graphics work if hardware resources allow.','These example jobs overlap on two queues. The final pass must wait for both lanes to finish.','One queue','Concurrent queues','Compute work'],
-    ['Shader caching stores a compiled program so the renderer can reuse it.','A repeated material causes another compile spike in the example without a cache. Follow the second visit to each color.','Recompile','Reuse program','Compile time'],
-    ['A pipeline state object bundles shader programs with settings for drawing. Precaching creates likely combinations in advance.','In this example, pipeline creation moves to the loading phase. There is more upfront work and fewer stalls during play.','Build on demand','Build at load','Creation time'],
-    ['Variable rate shading lets a group of pixels share a shading calculation.','Outside the bright focus area each outlined tile needs just one example evaluation. The display still has the same number of pixels.','Shade every pixel','Coarser periphery','Focus radius'],
-    ['Overdraw happens when several surfaces shade the same pixel. Drawing opaque surfaces front to back can reject hidden work early.','The finished mountain view stays the same. The lower strip counts how many layers were shaded at each pixel.','Back to front','Early depth test','Overlap'],
-    ['Memory streaming loads nearby resources and releases distant ones as the view moves.','The gold marker is the camera. Only tiles in its neighborhood occupy the illustrated memory pool in the second view.','All tiles loaded','Nearby tiles','View radius'],
-    ['Bindless rendering lets a shader choose a resource by index from a large table without rebinding for every change.','Each crate uses a different texture. Follow the selected index through the table and compare the number of binding changes.','Bind per object','Index a table','Texture count'],
-    ['A render graph records which passes read and write resources so a renderer can schedule work and reuse memory safely.','Follow the arrows. Depth feeds the surface pass while shadows can run independently. Lighting needs the results of both.','Pass list','Dependencies','Lighting time']
+    ["To show 60 pictures a second, a game has about 16.7 milliseconds to draw each one. That time limit is its frame budget.","The white line is the deadline. Shrink the orange part of each bar. A frame finishes on time when its bar ends before the line.","More shading work","Less shading work","Shading time"],
+    ["Profiling is timing each job the graphics chip does. If lighting takes half the time, that’s a good place to look for a speedup.","Both views show the same total time. Turn up the lighting time. B shows exactly which bar grows.","Total time","Time per job","Lighting time"],
+    ["One draw call is one instruction to draw something. Send one instruction for a row of crates and save two calls.","Count the arrows. For nine crates, A sends nine instructions. B sends three, one for each row. Try adding another row.","One per crate","One per row","Crate count"],
+    ["Independent jobs can run together on the graphics chip, like cooking rice while a sauce simmers.","Follow the blue and orange bars. B works on shadows and fog at the same time. Lighting starts once both are ready.","One at a time","Work overlaps","Fog time"],
+    ["A shader is a small drawing program. Save the prepared program for glass and the next window can reuse it.","Red bars mean a wait. Find the second blue block. In B the first blue block already did the work, so the wait is gone.","Prepare every time","Save and reuse","Setup time"],
+    ["A PSO bundles a drawing program with its settings. Preparing likely bundles while the level loads can prevent pauses during play.","Look at the red bars under Play. In B the setup work moves to Load, so each new color is ready when it appears.","Set up during play","Set up at load","Setup time"],
+    ["Nearby pixels can share one color calculation. A game might keep a face sharp and do less work on a distant wall.","Look outside the white circle in B. Bigger squares share one calculation. Shrink the circle and watch the count drop.","Every pixel","Groups at the edges","Circle size"],
+    ["Drawing a mountain behind a nearer hill can waste work. Draw the hill first and skip the parts it hides.","The landscape looks the same. In the strip below it, red means five layers were drawn in one spot. Green means just one.","Draw every layer","Skip hidden layers","Overlap"],
+    ["A game can free memory by keeping only nearby pieces of a map ready. As you move, new pieces replace old ones.","Each bright tile uses 4 MB. A keeps all 72 tiles. Shrink the area around the gold dot and watch B use less memory.","Entire map","Nearby tiles","Load distance"],
+    ["Give the graphics chip a numbered list of images. Each crate can pick its own by number without a separate setup step.","Follow the moving dot. A sets up each image in turn. In B the outlined box holds the whole list, ready to use.","One at a time","One shared list","Image count"],
+    ["A render graph is a plan for drawing a picture. Its arrows show which jobs need results from earlier jobs.","Find Lighting in B. Two arrows point to it because it needs both the surfaces and their shadows before it can start.","Job list","What needs what","Lighting time"]
   ]
   const {sin,cos,PI,round,ceil,max,min,floor,hypot}=Math
   let c
@@ -183,7 +183,7 @@
     text('Play',550,114,ice,22)
     series.forEach((col,n)=>circle(189+15*n,463,6,col))
     text('Draw material',256,470,pale,18,'left')
-    label(500,470,pso?'Pipeline stall':'Compile stall',red)
+    label(500,470,'Waiting for setup',red)
   }
   function terrain(i,on,f,u){
     const shading=i===6,n=48,step=15,x0=120,y0=97
@@ -196,16 +196,17 @@
         let col=b<4?'#1d375d':'#345e82',layers=1
         if(hypot(a-center,b-8)<4)col=gold
         if(b>10+4*sin(a*.205))col='#729bba',layers++
-        if(b>13+u*2.4+2*cos(a*.28))col='#3d7485',layers++
-        if(b>16-u*3+3*sin(a*.23))col='#204759',layers++
-        if(b>20-u*5+1.4*cos(a*.55))col='#132c39',layers++
+        const overlap=shading?.55:u
+        if(b>13+overlap*2.4+2*cos(a*.28))col='#3d7485',layers++
+        if(b>16-overlap*3+3*sin(a*.23))col='#204759',layers++
+        if(b>20-overlap*5+1.4*cos(a*.55))col='#132c39',layers++
         const work=shading||on?1:layers
         cost+=work
         box(x0+(x+j)*step,y0+(y+k)*step,s*step-(shading?1:0),s*step-(shading?1:0),col,0)
         if(!shading&&b>15)box(x0+(x+j)*step,y0+(y+k)*step,step-1,step-1,[mint,blue,violet,gold,red][work-1],0)
       }
     }
-    text(cost.toLocaleString('en-US')+' shading evaluations',shading?480:266,477,ice,21)
+    text(cost.toLocaleString('en-US')+' color calculations',shading?480:266,477,ice,23)
     if(shading){
       c.beginPath();c.arc(x0+step*center,y0+step*8,r*step,0,PI*2);paint(null,ice,2)
     }else{
@@ -236,7 +237,7 @@
   function table(on,f,u){
     const n=3+round(u*4),active=floor(f*n)
     const colors=[...series,red,'#91daac','#f5acdf']
-    text(on?'One table binding':n+' texture bindings',480,102,ice,24)
+    text(on?'Set up the list once':'Set up '+n+' images separately',480,102,ice,24)
     if(on)box(135,135,690,108,panel,15,pale)
     for(let j=0;j<n;j++){
       const x=480+(j-(n-1)/2)*94
@@ -249,7 +250,7 @@
       }
       crate(x,375,37,v,j)
     }
-    text(on?'Read texture index '+active:'Bind texture '+active,480,467,colors[active],22)
+    text(on?'Pick image '+active+' from list':'Set up image '+active,480,467,colors[active],22)
   }
   function graph(on,f,u){
     const lengths=[1,2,2,2+3*u,1.4]
