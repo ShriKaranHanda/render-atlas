@@ -149,7 +149,10 @@ details{color:var(--muted)}summary{cursor:pointer}
 details p{margin:10px 0;max-width:700px}
 #cross{font-size:13px;white-space:nowrap;color:var(--mint);margin-left:auto}
 #cross .icon{width:16px}
-#foot{border-top:1px solid var(--border);margin:22px 0 0;padding:14px 0 0;display:flex;justify-content:flex-end}
+footer{border-top:1px solid var(--border);margin:22px 0 0;padding:14px 0 0;display:flex;align-items:center;justify-content:space-between;gap:16px}
+footer a{font-size:12px;color:var(--muted);flex-shrink:0}
+footer a:hover,footer a:focus-visible,noscript a{color:var(--mint);text-decoration:underline}
+#foot{display:flex;justify-content:flex-end;min-width:0;overflow-wrap:anywhere}
 #foot button{font-size:13px;color:var(--muted);text-align:left}
 #foot strong{color:var(--fg);font-weight:560}
 dialog{width:min(92vw,520px);background:#1e2024;border:1px solid #393c42;border-radius:14px;padding:28px}
@@ -207,6 +210,8 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
  #studio:is(:fullscreen,.expanded):has(.pair){justify-content:flex-start}
 }
 @media(max-width:600px){
+ footer{flex-flow:column-reverse;align-items:flex-start}
+ #foot{align-self:flex-end}
  #random,#help,header .divider{display:none}
  #crumb{font-size:12px;gap:4px}
  #crumb span{font-size:11px}

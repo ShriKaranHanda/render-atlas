@@ -1,5 +1,5 @@
 import {readFileSync as read,writeFileSync as save,readdirSync,copyFileSync,mkdirSync} from 'node:fs';
-import {buildSync} from 'esbuild';
+import {buildSync,transformSync} from 'esbuild';
 const terms=read('terms.txt','utf8').trim().split(/\n\s*\n/).map(s=>s.split(/\n- /));
 const categories='sun eclipse diamond lamp-desk box boxes cloud-sun waves trees aperture scan-line person-standing sparkles gamepad-2 audio-lines map gauge'.split(' ');
 const icons=[...categories,...'bookmark bookmarks library search panel-left menu x shuffle chevron-left chevron-right chevrons-left-right chevron-down arrow-left arrow-right grid-2x2 play pause rotate-ccw volume-2 square maximize minimize columns-2 split move-horizontal blend lightbulb eye layers-3 clapperboard image cube scan-eye circle-help sliders-horizontal check git-compare-arrows orbit code-xml book-open list list-filter keyboard'.split(' ')];
@@ -28,3 +28,34 @@ save('Render Atlas.html', file
   .replace('<body>',()=>'<body><script>window.photos='+JSON.stringify(images)+'</script>')
   .replace(/<script src="(.*?)"><\/script>/g,(_,src)=>'<script>'+read(src,'utf8')+'</script>')
   .replace('</body>',()=>'<!--\n'+read('LICENSE','utf8')+'\n'+notices.replaceAll('--','- -')+'\n--></body>'));
+
+// A separate web export keeps the first visit small. The server maps the clean
+// URL /render-atlas to render-atlas.html and serves its assets alongside it.
+const root='render-atlas/',out='dist/'+root;
+mkdirSync(out+'media',{recursive:true});
+for(const name of Object.keys(images))copyFileSync('media/'+name+'.jpg',out+'media/'+name+'.jpg');
+for(const name of ['inter.woff2','live.js'])copyFileSync('assets/'+name,out+name);
+save(out+'licenses.txt',read('LICENSE','utf8')+'\n'+notices);
+const logo=file.match(/<svg width="33"[^]*?<\/svg>/)[0].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
+save(out+'icon.svg',logo);
+const scripts=Array.from(file.matchAll(/<script src="(.*?)"><\/script>/g),m=>m[1])
+  .filter(src=>!['src/plates.js','assets/live.js'].includes(src));
+const js=scripts.map(path=>read(path,'utf8')).join('\n;\n');
+save(out+'app.js',transformSync(js,{minify:true,target:'es2022',charset:'utf8'}).code);
+const css=read('src/style.css','utf8').replace('../assets/inter.woff2','inter.woff2');
+save(out+'style.css',transformSync(css,{minify:true,loader:'css'}).code);
+const home=JSON.parse(read('package.json','utf8')).homepage;
+save('dist/render-atlas.html',file
+  .replace('<link rel="stylesheet" href="src/style.css">',[
+    '<link rel="canonical" href="'+home+'">',
+    '<link rel="icon" href="'+root+'icon.svg" type="image/svg+xml">',
+    '<link rel="license" href="'+root+'licenses.txt">',
+    '<meta property="og:title" content="Render Atlas">',
+    '<meta property="og:description" content="See how 345 graphics and game development concepts work by changing one thing at a time.">',
+    '<meta property="og:type" content="website">',
+    '<meta property="og:url" content="'+home+'">',
+    '<meta property="og:image" content="'+home+'/media/blender-gi.jpg">',
+    '<link rel="stylesheet" href="'+root+'style.css">',
+    '<script defer data-root="'+root+'" src="'+root+'app.js"></script>'
+  ].join('\n'))
+  .replace(/<script src="(.*?)"><\/script>\n/g,''));

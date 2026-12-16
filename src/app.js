@@ -207,7 +207,30 @@ function updateMark(){
   $('#mark').title=saved.has(topic.id)?'Remove from saved':'Save topic';$('#mark').setAttribute('aria-label',$('#mark').title)
 }
 $('#help').onclick=()=>{stop();$('#how').showModal()};$('#dismiss').onclick=()=>$('#how').close();
-$('#openLive').addEventListener('click',stop);
+// The offline edition already embeds Three.js. On the web, load it only on demand.
+$('#closeLive').onclick=()=>$('#explore').close();
+$('#openLive').onclick=async()=>{
+  stop();
+  const btn=$('#openLive'),label=$('#liveText');
+  if(!Atlas.openLive){
+    if(btn.getAttribute('aria-busy')==='true')return;
+    btn.setAttribute('aria-busy','true');label.textContent='Loading 3D…';
+    try{
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src=Atlas.assetRoot+'live.js';
+        script.onload=resolve;script.onerror=reject;
+        document.head.append(script);
+      });
+      if(!Atlas.openLive)throw Error('Live module unavailable');
+    }catch{
+      label.textContent='Retry live 3D scene';
+      return;
+    }finally{btn.removeAttribute('aria-busy')}
+    label.textContent='Live 3D scene';
+  }
+  Atlas.openLive();
+};
 const modeList={wipe:['split','Slider'],pair:['columns-2','Side by side'],a:['','A'],b:['','B']};
 $('#modes').innerHTML=Object.entries(modeList).map(([id,[icon,label]])=>'<button data-mode="'+id+'" title="'+label+'" aria-label="'+label+'">'+(icon?ico(icon):'')+'<span>'+label+'</span></button>').join('');
 $('#modes').onclick=e=>{let m=e.target.closest('button')?.dataset.mode;if(m)setMode(m)};

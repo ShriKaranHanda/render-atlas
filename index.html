@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Render Atlas</title>
+<meta name="description" content="Explore 345 graphics and game development concepts through interactive scenes, sound examples and comparisons in Blender, Three.js and C++.">
+<meta name="theme-color" content="#101113">
+<title>Render Atlas · Interactive graphics and game development</title>
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
@@ -20,7 +22,7 @@
   <nav id="shortcuts"><button id="library"><span data-ico="library"></span>All categories</button><button id="saved"><span data-ico="bookmark"></span>Saved <small id="savedN"></small></button></nav>
   <div id="listhead"></div>
   <nav id="list" aria-label="Topics"></nav>
-  <div id="asidebottom"><button id="openLive"><span data-ico="orbit"></span>Live 3D scene<span data-ico="arrow-right"></span></button><button id="engines"><span data-ico="layers-3"></span>Compare engines<span data-ico="arrow-right"></span></button></div>
+  <div id="asidebottom"><button id="openLive"><span data-ico="orbit"></span><span id="liveText">Live 3D scene</span><span data-ico="arrow-right"></span></button><button id="engines"><span data-ico="layers-3"></span>Compare engines<span data-ico="arrow-right"></span></button></div>
 </aside>
 <main>
   <header>
@@ -37,6 +39,7 @@
   </header>
   <article>
     <div id="intro"><h1></h1><p id="def"></p></div>
+    <noscript>Enable JavaScript to run the interactive scenes. You can also <a href="https://github.com/ShriKaranHanda/render-atlas">browse the project on GitHub</a>.</noscript>
     <div id="studio">
       <div id="toolbar"><div id="tabs"></div><div id="modes"></div>
         <button data-ico="maximize" id="full" aria-label="Full screen" title="Full screen (F)"></button>
@@ -59,7 +62,7 @@
     </div>
     <div id="guide"><span data-ico="eye"></span><div><h2>What to look for</h2><p id="watch"></p></div></div>
     <div id="detail"></div>
-    <div id="foot"></div>
+    <footer><a href="https://github.com/ShriKaranHanda/render-atlas" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a><div id="foot"></div></footer>
   </article>
 </main>
 <dialog id="how" aria-labelledby="howTitle">

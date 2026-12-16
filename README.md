@@ -4,7 +4,7 @@
 
 Learn graphics and game development by changing one thing in a scene. Compare light bouncing around a room, the timing of a jump, or a siren passing you. Each example includes a short explanation and one detail to look or listen for.
 
-Open [index.html](index.html) directly in a desktop browser. The generated **Render Atlas.html** is a portable copy with everything embedded. Both run offline. The live courtyard needs WebGL 2. The audio examples use Web Audio and only start when you press a playback button.
+To use it offline, clone or download this repository and open `index.html` in a desktop browser. The scene files are included. The live courtyard needs WebGL 2. Audio only starts when you press one of the sound buttons.
 
 ## Try these first
 
@@ -33,15 +33,18 @@ The SSAO, [HBAO+](https://github.com/NVIDIAGameWorks/HBAOPlus/blob/master/README
 
 ## Build and check
 
-Node.js and local Chrome are used for development. Inter, Lucide and Three.js licenses are in [assets/licenses.txt](assets/licenses.txt).
+Use Node.js 22 or newer and local Chrome for development. The tests use Chrome through Playwright.
 
 ```sh
 npm ci
 npm run build
 npm test
+npm run test:web
 ```
 
-The browser checks sample every illustration pair and its slider, exercise search, audio, the live viewport and comparisons, and decode all 30 renders. They open every lesson in the standalone file at phone width and check the linked pause times. Screenshots go to `.work/`.
+The build creates **Render Atlas.html**, a single portable file with everything embedded. It also writes a smaller web entry point and on-demand assets to `dist/`. To serve the web edition, publish the contents of `dist/` at the site root. Map `/render-atlas` to `render-atlas.html` and keep the adjacent `render-atlas/` asset folder intact.
+
+The browser checks sample every illustration pair and its slider, exercise search, audio, the live viewport and comparisons, and decode all 30 renders. They open every lesson in the standalone file at phone width and check the linked pause times. Screenshots go to `.work/`. The web tests use the local export by default. Set `ATLAS_URL` to check a deployment instead.
 
 To regenerate the courtyard captures, run these commands from the project root. They use Blender 5.2, Chrome, clang++ and FFmpeg. Change the Blender executable path as needed.
 
