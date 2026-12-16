@@ -23,7 +23,7 @@ export async function checkExamples(page, phases=['practical','explain']){
        const draw=p?demo.draw:g.draw;
        let hashes=[[],[]],peak=0,changed=0,first=0;
        // Include the soft-body impact, anticipation, jump and follow-through windows.
-       const times=[c===13&&i===12?1.06:c===12&&i===11?.83:1.45,.61,.83,1.06,1.63,2.06,4.5];
+       const times=[p?Atlas.moment(id):1.45,.61,.83,1.06,1.63,2.06,4.5];
        for(const [k,t] of [...times,...times].entries()){
          let ref;
          for(let j=0;j<2;j++){
@@ -56,7 +56,7 @@ export async function checkExamples(page, phases=['practical','explain']){
        const same=hashes[0].join()===hashes[1].join();
        const fixed=hashes.every(a=>a.slice(0,times.length).every(v=>v===a[0]));
        const control=hashes.some(a=>a.slice(0,times.length).some((v,j)=>a[j+times.length]!==v));
-       results.push({phase,id,name,same,fixed,control,expectedStatic:p?!!demo.fixed:null,slider:p?demo.control:row[4],peak,changed,first});
+       results.push({phase,id,name,same,fixed,control,signatures:hashes.map(a=>a.join()),expectedStatic:p?!!demo.fixed:null,slider:p?demo.control:row[4],peak,changed,first});
      }
      return {sheet:show.toDataURL('image/jpeg',.92).split(',')[1],results}
    },{c,phase});
@@ -69,5 +69,14 @@ export async function checkExamples(page, phases=['practical','explain']){
    console.log(phase,data.length,'pairs. Identical:',data.filter(x=>x.same).map(x=>x.id));
    assert.equal(data.length,345);
  }
+ if(phases.length===2){
+   const initial=new Map(diagnostics.filter(x=>x.phase==='practical').map(x=>[x.id,x]));
+   const repeated=diagnostics.filter(x=>x.phase==='explain'&&initial.get(x.id).signatures.join()===x.signatures.join());
+   assert.deepEqual(repeated.map(x=>x.id),[],'Different visuals for the two steps');
+ }
+ const missed=diagnostics.filter(x=>x.phase==='practical'&&!x.first).map(x=>x.id);
+ console.log('No visible difference at key moment',missed);
+ assert.deepEqual(missed,[]);
+ assert.deepEqual(diagnostics.filter(x=>!x.control).map(x=>[x.phase,x.id]),[],'All sliders affect their scenes');
  assert.deepEqual(diagnostics.filter(x=>x.same).map(x=>[x.id,x.name]),[]);
 }

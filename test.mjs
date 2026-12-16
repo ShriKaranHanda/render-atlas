@@ -121,6 +121,12 @@ try{
  await page.keyboard.press('/');await page.fill('#query','doppler');await page.keyboard.press('Enter');
  await page.waitForSelector('#listen button');await page.locator('#listen button').first().click();await shot('audio');
  await page.locator('#listen button').last().click();
+ await go('14-13');await page.click('#moment');await shot('anticipation');
+ assert.equal(await page.locator('#time').inputValue(),'1.06');
+ assert.equal(await page.locator('#play').getAttribute('aria-label'),'Play');
+ await page.emulateMedia({reducedMotion:'reduce'});await go('13-12');
+ assert.equal(await page.locator('#time').inputValue(),'0.83');
+ await page.emulateMedia({reducedMotion:'no-preference'});
  await go('5-1');await shot('material');
  await go('5-4');await page.click('#topicsCompare');await page.selectOption('#other','5-9');await shot('pair');
  assert.equal(await page.locator('#player').isVisible(),false);

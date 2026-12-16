@@ -157,6 +157,9 @@ async function full(){
 $('#full').onclick=full;
 document.onfullscreenchange=()=>{$('#full').innerHTML=ico(document.fullscreenElement?'minimize':'maximize')};
 $('#play').onclick=()=>setPlay(!playing);
+$('#moment').onclick=()=>{
+  t=Atlas.moment(topic.id);setPlay(false);dirty=true
+};
 $('#time').oninput=e=>{setPlay(false);t=+e.target.value;dirty=true};
 $('#strength').oninput=e=>{u=+e.target.value/100;dirty=true};
 function startingValue(){return explanation&&ao.theory[topic.id] ? .20 : .55}
@@ -343,6 +346,7 @@ function show(){
   studio.classList.toggle('trio',feature&&explanation);
   $('#aoMethods').replaceChildren();$('#fromFoot')?.remove();
   animated=!still&&(!active.fixed||!!peer&&!view(peer).fixed);
+  $('#moment').hidden=!animated||explanation||!!peer||topic.c===14;
   studio.classList.toggle('fixed',!still&&!animated);
   $('#practical').setAttribute('aria-pressed',!explanation);
   $('#explain').setAttribute('aria-pressed',explanation);
@@ -474,6 +478,11 @@ function route(){
   if($('#foot button'))$('#foot button').onclick=()=>move(1);
   u=carryPoint?u:startingValue();$('#strength').value=Math.round(100*u);t=0;peerStrength=u;lensX=480;lensY=270;
   setPlay(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if(!explanation&&!peer&&!compare&&!view(topic).fixed){
+    const cue=Atlas.moment(topic.id);
+    if(!playing)t=cue;
+    else if(topic.c!==14)t=Math.max(0,cue-.48)
+  }
   setSplit(50);setMode(desk?'grid':engine?'wipe':'pair');updateMark();renderList();show();audio();
   window.scrollTo(0,0)
 }
