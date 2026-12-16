@@ -18,10 +18,9 @@ save('src/data.js','const terms='+JSON.stringify(terms,null,1)+';\nconst categor
 
 const file=read('index.html','utf8');
 const images=Object.fromEntries(readdirSync('media').filter(f=>f.endsWith('.jpg')).map(f=>[f.slice(0,-4),'data:image/jpeg;base64,'+read('media/'+f).toString('base64')]));
-for(const k of ['desk-loss','engine-loss'])images[k]='data:image/png;base64,'+read('media/'+k+'.png').toString('base64');
-// file:// gives each sibling image an opaque origin. Inline the plates
-// that the camera lessons and AO measurements need to read back from a canvas.
-save('src/plates.js','window.photos='+JSON.stringify(Object.fromEntries(['blender-gi','blender-dof','blender-standard','log-light','desk-loss','engine-loss'].map(k=>[k,images[k]])))+';\n');
+// file:// gives each sibling JPEG an opaque origin. Inline the three plates
+// that the camera lessons need to read back from a canvas.
+save('src/plates.js','window.photos='+JSON.stringify(Object.fromEntries(['gi','dof','standard'].map(k=>['blender-'+k,images['blender-'+k]])))+';\n');
 if(process.argv.includes('--assets-only'))process.exit(0);
 save('Render Atlas.html', file
   .replace('<script src="src/plates.js"></script>','')

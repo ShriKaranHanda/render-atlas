@@ -17,7 +17,7 @@
   </a>
   <button data-ico="x" id="close" aria-label="Close library"></button>
   <label class="search"><span data-ico="search"></span><input id="query" placeholder="Search 345 topics" type="search" aria-label="Search topics" autocomplete="off"><kbd>/</kbd></label>
-  <nav id="shortcuts"><button id="library"><span data-ico="library"></span>All categories</button><button id="quickAO"><span data-ico="grid-2x2"></span>Compare AO</button><button id="saved"><span data-ico="bookmark"></span>Saved <small id="savedN"></small></button></nav>
+  <nav id="shortcuts"><button id="library"><span data-ico="library"></span>All categories</button><button id="saved"><span data-ico="bookmark"></span>Saved <small id="savedN"></small></button></nav>
   <div id="listhead"></div>
   <nav id="list" aria-label="Topics"></nav>
   <div id="asidebottom"><button id="openLive"><span data-ico="orbit"></span>Live 3D scene<span data-ico="arrow-right"></span></button><button id="engines"><span data-ico="layers-3"></span>Compare engines<span data-ico="arrow-right"></span></button></div>
@@ -36,36 +36,26 @@
     <button id="next" title="Next topic (→)">Next <span data-ico="chevron-right"></span></button>
   </header>
   <article>
-    <div id="intro">
-      <div class="headline"><h1></h1>
-        <div id="steps" role="group" aria-label="Lesson view">
-          <button id="practical"><b>1</b>Practical difference</button>
-          <button id="explain"><b>2</b>Visual explanation</button>
-        </div>
-      </div>
-      <p id="def"></p>
-    </div>
+    <div id="intro"><h1></h1><p id="def"></p></div>
     <div id="studio">
       <div id="toolbar"><div id="tabs"></div><div id="modes"></div>
         <button data-ico="maximize" id="full" aria-label="Full screen" title="Full screen (F)"></button>
       </div>
       <div id="choices"></div>
-      <div id="listen"></div>
-      <div id="aoGrid"></div>
-      <div id="aoMethods"></div>
       <div id="stage" class="wipe">
         <div class="pane" id="left"><canvas width="960" height="540"></canvas><img alt=""><label></label></div>
         <div class="pane" id="right"><canvas width="960" height="540"></canvas><img alt=""><label></label></div>
         <div id="grip" role="slider" tabindex="0" aria-label="Comparison split" aria-valuemin="0" aria-valuemax="100"><span data-ico="chevrons-left-right"></span></div>
       </div>
       <div id="controls">
-        <div id="player"><button id="play" title="Play or pause (Space)"></button><input type="range" id="time" aria-label="Time in seconds" min="0" max="12" step=".01" value="0"><output id="seconds"></output><button id="moment" title="Pause on the key moment">Key moment</button></div>
+        <div id="player"><button id="play" title="Play or pause (Space)"></button><input type="range" id="time" aria-label="Time in seconds" min="0" max="12" step=".01" value="0"><output id="seconds"></output></div>
         <label id="adjust"><span></span><input type="range" min="0" max="100" value="55" id="strength"><button id="reset" data-ico="rotate-ccw" title="Reset scene" aria-label="Reset scene" type="button"></button></label>
         <div id="still"><span data-ico="move-horizontal"></span><span id="tip"></span></div>
         <div id="credit"></div>
       </div>
+      <div id="listen"></div>
     </div>
-    <div id="guide"><span data-ico="eye"></span><div><h2>What to look for</h2><p id="watch"></p></div><button id="switchView"></button></div>
+    <div id="guide"><span data-ico="eye"></span><div><h2>What to look for</h2><p id="watch"></p></div></div>
     <div id="detail"></div>
     <div id="foot"></div>
   </article>
@@ -73,10 +63,10 @@
 <dialog id="how">
   <button data-ico="x" aria-label="Close guide" id="dismiss"></button>
   <h2>Using Render Atlas</h2>
-  <p>Every topic opens on its practical effect. Choose <strong>Visual explanation</strong> to see the mechanism, then switch back to check the result. Drag the divider, show both views side by side, or isolate A or B. Use <strong>Compare topics</strong> below the scene to place two different ideas from one category next to each other.</p>
-  <p>Choose <strong>Compare AO</strong> to compare the gaps between keys in four renders of one desk. Move over a picture to measure how much ambient light each method removes. Choose Desk for the whole scene or AO only to remove the colors. Visual explanation lets you move the same test point across all three methods. Choose <strong>Key moment</strong> to freeze a motion example when the difference is visible, or scrub the timeline to inspect both sides at once. Move the second slider to change the demonstration. For sound, try headphones and play A and B separately.</p>
+  <p>Pick a category or search for a term. Every lesson has two views of the same idea. Drag the divider, show both views side by side, or isolate A or B. Use <strong>Compare topics</strong> below the scene to place two different ideas from one category next to each other.</p>
+  <p>Use the timeline to stop an illustration at the same instant on both sides. Move the second slider to change the demonstration. For sound, try headphones and play A and B separately.</p>
   <p>Engine tabs show saved renders of one shared scene. Choose <strong>Compare engines</strong> to hold the scene constant and change renderers. Illustrations explain principles, including approximations of proprietary techniques. Timings are examples.</p>
-  <div class="keys"><kbd>1</kbd> Result <kbd>2</kbd> Explanation <kbd>/</kbd> Search <kbd>←</kbd><kbd>→</kbd> Topics <kbd>Space</kbd> Pause <kbd>F</kbd> Full screen</div>
+  <div class="keys"><kbd>/</kbd> Search <kbd>←</kbd><kbd>→</kbd> Topics <kbd>Space</kbd> Pause <kbd>F</kbd> Full screen</div>
 </dialog>
 <dialog id="explore" aria-labelledby="liveTitle">
   <div class="exploreBar"><h2 id="liveTitle">Courtyard · Live Three.js</h2><button id="restore">Reset</button><button id="closeLive" aria-label="Close live view" data-ico="x"></button></div>
@@ -93,15 +83,6 @@
 <script src="src/motion.js"></script>
 <script src="src/world.js"></script>
 <script src="src/performance.js"></script>
-<script src="src/light-results.js"></script>
-<script src="src/radio.js"></script>
-<script src="src/occlusion.js"></script>
-<script src="src/measure.js"></script>
-<script src="src/ao-explanation.js"></script>
-<script src="src/surface-results.js"></script>
-<script src="src/camera-results.js"></script>
-<script src="src/world-results.js"></script>
-<script src="src/motion-results.js"></script>
 <script src="src/app.js"></script>
 <script src="assets/live.js"></script>
 </body>
