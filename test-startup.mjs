@@ -1,11 +1,72 @@
 import assert from 'node:assert/strict';
-import {readdirSync} from 'node:fs';
+import {mkdirSync,readdirSync} from 'node:fs';
 import {chromium,webkit} from 'playwright';
 
 // Run the web export on a clean origin. A false positive here used to look
 // like a successful page load with all the lessons, but no live models.
 const home='https://atlas.test/';
 const files=new Set(readdirSync('dist/web',{recursive:true}).filter(f=>f.includes('.')));
+function serve(route){
+  const url=new URL(route.request().url());
+  const file=url.pathname.slice(1)||'index.html';
+  return url.origin===new URL(home).origin&&files.has(file)?
+    route.fulfill({path:'dist/web/'+file}):route.abort();
+}
+
+// Hold both deferred scripts until the browser has painted the initial HTML.
+// Observe every frame through the handoff, including a direct lesson link.
+async function firstPaint(browser,width,hash=''){
+  const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce'});
+  const url=process.env.ATLAS_URL||home;
+  const prefix='.work/paint/'+browser.browserType().name()+'-'+width+(hash||'-home');
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('**/*',async route=>{
+    if(/\/assets\/(app|live)\.js$/.test(new URL(route.request().url()).pathname))await gate;
+    return process.env.ATLAS_URL?route.continue():serve(route);
+  });
+  try{
+    await page.goto(url+hash,{waitUntil:'commit'});
+    await page.waitForFunction(()=>document.readyState!=='loading');
+    assert.equal(await page.locator('#sidebar,main').filter({visible:true}).count(),0);
+    assert.equal(await page.locator('.headline').isVisible(),!hash);
+    if(!hash){
+      await page.locator('.prism-still img').evaluate(el=>el.decode());
+      // WebKit can defer fonts.ready until the very scripts held back here
+      // run. The heading uses this one face, so wait specifically for it.
+      await page.waitForFunction(()=>document.fonts.check('630 120px Inter'),null,{timeout:12000});
+      await page.evaluate(()=>{
+        window.paint={count:0,errors:[]};
+        const title=document.querySelector('.headline');
+        const position=title.getBoundingClientRect();
+        function watch(){
+          const current=title.getBoundingClientRect();
+          if(!title.isConnected||current.y!==position.y||current.x!==position.x)paint.errors.push('title moved');
+          if(document.querySelector('#sidebar').getClientRects().length||document.querySelector('main').getClientRects().length)paint.errors.push('lesson viewer visible');
+          if(!document.querySelector('.prism-still')&&!document.querySelector('.sculpture canvas'))paint.errors.push('missing sculpture');
+          paint.count++;
+          paint.id=requestAnimationFrame(watch);
+        }
+        watch();
+      });
+      await page.waitForFunction(()=>paint.count>=4);
+      if(process.env.PAINT_SCREENSHOTS)await page.screenshot({path:prefix+'-initial.png',timeout:5000});
+    }
+    release();
+    if(hash){
+      await page.locator('main h1').waitFor();
+      assert.equal(await page.locator('main h1').textContent(),'Real-time GI');
+      assert.equal(await page.locator('#atlas').isVisible(),false);
+    }else{
+      await page.locator('.prism-still').waitFor({state:'detached',timeout:20000});
+      await page.locator('.sculpture canvas').waitFor();
+      if(process.env.PAINT_SCREENSHOTS)await page.screenshot({path:prefix+'-live.png',timeout:10000});
+      const {count,errors}=await page.evaluate(()=>{cancelAnimationFrame(paint.id);return paint});
+      assert.deepEqual([...new Set(errors)],[]);
+      console.log(browser.browserType().name(),width,count,'frames, stable homepage');
+    }
+  }finally{release();await page.close()}
+}
 async function check(browser,mode){
   const mobile=mode==='reduced';
   const page=await browser.newPage({
@@ -15,12 +76,7 @@ async function check(browser,mode){
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,190))});
-  await page.route('**/*',route=>{
-    const url=new URL(route.request().url());
-    const file=url.pathname.slice(1)||'index.html';
-    return url.origin===new URL(home).origin&&files.has(file)?
-      route.fulfill({path:'dist/web/'+file}):route.abort();
-  });
+  await page.route('**/*',serve);
   await page.addInitScript(mode=>{
     const original=HTMLCanvasElement.prototype.getContext;
     window.attempts=[];
@@ -41,7 +97,7 @@ async function check(browser,mode){
   },mode);
   try{
     await page.goto(home);
-    await page.locator('.headline').waitFor({state:'visible',timeout:6000});
+    await page.locator('#atlas:not([aria-busy]) .headline').waitFor({state:'visible',timeout:6000});
     assert.equal(await page.locator('.tile').count(),345);
     const count=await page.evaluate(()=>new Set(attempts.map(a=>a.canvas)).size);
     assert.equal(count,{normal:1,cold:2,reduced:3,unavailable:3}[mode]);
@@ -67,9 +123,13 @@ async function check(browser,mode){
   }finally{await page.close()}
 }
 
+mkdirSync('.work/paint',{recursive:true});
 for(const type of [webkit,chromium]){
   const browser=await type.launch(type===chromium?{channel:'chrome',args:['--enable-unsafe-swiftshader']}:{});
   try{
-    for(const mode of ['normal','cold','reduced','unavailable'])await check(browser,mode);
+    await firstPaint(browser,1512);
+    await firstPaint(browser,390);
+    await firstPaint(browser,1280,'#1-2');
+    if(!process.env.ATLAS_URL)for(const mode of ['normal','cold','reduced','unavailable'])await check(browser,mode);
   }finally{await browser.close()}
 }
