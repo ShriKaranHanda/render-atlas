@@ -1,105 +1,105 @@
 // Teaching illustrations. The arrows show selected paths, not every ray in a renderer.
 ;(() => {
 const lighting = [
-  ["Light that hits a surface can bounce onward and illuminate other surfaces.", "Look under the orb. Colored walls lend their hue to the floor and the shaded side of the stone.", "Direct only","With GI","Bounce strength"],
-  ["The renderer updates bounced light as the scene changes.", "Follow the lamp. Only the live solution moves its pool of reflected color with it.", "Frozen bounce","Live bounce","Lamp travel"],
-  ["Calculate indirect light ahead of time and store it for playback.", "Move the lamp. The baked glow stays where the lamp was during the bake.", "Updating GI","Baked GI","Lamp position"],
-  ["A lightmap is a texture of precomputed lighting fitted onto a surface.", "The floor stores one value per square. Increase resolution to resolve the soft pool of light.", "Direct only","Lightmap cells","Map resolution"],
-  ["A probe samples lighting at a point in space so nearby objects can borrow it.", "Watch the moving ball take on the color of nearby probes. The dots show sample locations.", "One light value","Local probes","Probe spacing"],
-  ["An irradiance volume stores incoming diffuse light throughout a 3D region.", "Look for layers of samples at different depths. The ball blends nearby values as it moves.", "One layer","3D volume","Grid density"],
-  ["Dynamic Diffuse Global Illumination traces rays from probes to update diffuse light and estimate visibility.", "Rays from the highlighted probe refresh the grid as the lamp moves. Visibility helps avoid leaks through walls.", "Static probes","Updating probes","Lamp travel"],
-  ["Save incoming light by location and direction so many shading points can reuse it.", "Instead of tracing every path back to its source, the short paths end at one shared sample.", "Separate paths","Shared cache","Path count"],
-  ["A surfel is a tiny patch of surface. Surfel GI exchanges light between these patches.", "The colored disks hug the walls and floor. Unlike volume probes, they do not fill empty space.", "Plain surfaces","Surface samples","Patch density"],
-  ["Voxel GI places scene geometry and lighting in 3D grid cells and gathers light across them.", "Watch the broad cone gather from blocks of colored wall. Coarse cells lose fine detail.", "Original scene","Voxel grid","Cell size"],
-  ["Screen-space GI estimates bounced light from the color and depth already visible to the camera.", "The dashed crop marks the available image. When the red wall falls outside, its bounce disappears.", "Scene data","Screen data","Crop width"],
-  ["A hybrid GI system can try the screen first, then trace a 3D scene representation for missing information.", "The mint path can reach beyond the crop to recover the wall color a screen-only trace misses.", "Screen only","3D fallback","Crop width"],
-  ["Indirect light can reflect several times before reaching your eye. Each reflection usually loses energy.", "Follow the moving dots from the lamp to the floor, then deeper into the shaded corner.", "One bounce","More bounces","Bounce strength"],
-  ["Colored surfaces reflect some wavelengths more strongly, tinting nearby objects.", "Watch the pale stone and floor, especially on the side facing the coral wall.", "Neutral bounce","Color bleeding","Wall saturation"],
-  ["Light from the whole sky fills shadows that direct sun cannot reach.", "Look at the blue fill on the underside of the shelter and the shaded ball.", "Sun only","Sun and sky","Sky brightness"],
-  ["Objects that cover part of the sky reduce the diffuse light reaching a surface.", "Extend the roof. The more sky it blocks, the darker the sheltered area becomes.", "Uniform sky fill","Sky visibility","Roof depth"],
-  ["A bent normal points toward the average open direction above a surface.", "The white arrow follows the surface normal. The mint arrow leans toward the visible sky.", "Surface normal","Bent normal","Roof depth"],
-  ["Spherical harmonics use a few smooth directional patterns to approximate lighting from all around.", "Compare the sharp directions above the ball with the broad lobes. Soft shading survives better than crisp highlights.", "Fine directions","Low-order SH","Light direction"],
-  ["Image-based lighting uses a surrounding picture as a source of incoming light.", "Match the bright sky and dark ridge in the panorama to their reflection on the sphere.", "Plain studio","Environment","Sky rotation"],
-  ["A high dynamic range image can store the sun as much brighter than an ordinary white pixel.", "The panoramas look similar. The brighter stored sun creates a stronger highlight and a distinct shadow.", "Clipped sky","HDR sky","Sun strength"],
-  ["A physical sky model links sunlight and sky color to the path light takes through the atmosphere.", "Lower the sun. Longer paths through air warm the horizon and change the light on the towers.", "Fixed sky","Coupled sky","Sun altitude"],
-  ["A directional light models a very distant source. Its rays are parallel across the scene.", "Compare the shadow directions. A nearby lamp fans outward while the sun casts parallel shadows.", "Nearby point","Directional","Light angle"],
-  ["A point shines in all directions. A spot limits the cone. A rectangle emits across a finite area.", "Compare the wide point pool, narrow spotlight and soft shadow under the luminous panel.", "Point sources","Point · spot · area","Source spread"],
-  ["Linearly Transformed Cosines approximate the reflection from an entire area light without sampling many points.", "The broad rectangular highlight preserves the panel shape that a single point approximation loses.", "Center point","LTC approximation","Panel width"],
-  ["An IES file records how strongly a real lamp shines in different directions.", "Look for the brighter side lobes in the modeled beam. Actual patterns vary by fixture.", "Even beam","Shaped profile","Beam spread"],
-  ["A cookie projects a pattern through a light, like a stencil or a cutout called a gobo.", "The rotating bars modulate one lamp and leave stripes on the floor.", "Clear beam","Pattern mask","Stripe spacing"],
-  ["An emissive surface shines by itself. With light transport it also illuminates nearby objects.", "The panel looks bright on both sides. Check whether its color reaches the stone and floor.", "Visible glow","Emitted light","Panel power"],
-  ["A practical is a working light fixture visible in the shot, such as a pendant lamp.", "The same lighting makes more visual sense when you can see the fixture that produces it.", "Hidden source","Visible practical","Lamp height"],
-  ["Motivated lighting places extra light where a viewer would expect it from a visible source.", "The added key light switches sides to agree with the amber pendant.", "Opposite key","Motivated key","Key brightness"],
-  ["A key shapes the subject, a fill softens the shadows and a backlight separates the outline.", "Watch the dark side lift and a thin rim appear against the background.", "Key only","Key · fill · rim","Fill strength"],
-  ["A light behind the subject catches the edge of its silhouette.", "Follow the cool crescent around the shadowed edge of the sculpture.", "No rim","Rim light","Rim power"],
-  ["A bounce card reflects the key back into shadow, acting as a soft fill source.", "The pale panel softens contrast on the dark side without adding another sharp key shadow.", "Key only","Bounce card","Card size"],
-  ["A sampling portal tells a renderer where environment light can enter a room.", "More sample paths find the opening. The portal guides sampling without adding light.", "Unguided","Portal guided","Opening width"],
-  ["Clustered lighting groups lights by screen region and depth. Forward shaders use them while drawing objects, deferred shaders after storing surface data.", "The depth slice drops distant lights that overlap the same screen tile.", "2D tile","Depth cluster","Selected depth"],
-  ["A tiled renderer builds a short list of lights for each block of pixels.", "Only lights whose influence overlaps the highlighted tile need to be checked there.", "All lights","Local list","Tile position"],
-  ["A renderer can estimate the sum of many lights by evaluating a smaller weighted sample.", "The lines count light tests for one pixel. Fewer tests mean more uncertainty.", "All sources","Sampled subset","Sample budget"],
-  ["ReSTIR keeps a weighted candidate in a small reservoir and reuses candidates from neighbors or previous frames.", "Three nearby pixels share promising light choices instead of starting every search from scratch.", "Independent picks","Reused picks","Light count"],
-  ["A MegaLights-style approach traces a limited set of likely light contributions per pixel, then filters the noisy estimates.", "The speckles settle into colored pools after reconstruction. Very small light budgets leave more noise.", "Sparse samples","Reconstructed","Sample budget"],
-  ["Light leaks when an approximation transfers illumination through an opaque barrier.", "Visibility testing stops the warm glow crossing the central wall.", "Leaking light","Visibility test","Light power"],
-  ["Lumens measure total visible output. Candela measures output per solid angle. Lux measures light arriving per square meter.", "Here a uniform point source lights a perpendicular surface. Double the distance and illuminance falls to one quarter.", "At 1 meter","At a distance","Distance"],
-  ["Color temperature describes the tint of near-white light in kelvin.", "Low values resemble amber tungsten. High values look bluer at a fixed camera white balance.", "Daylight reference","Variable kelvin","Temperature"],
-  ["Changing sun direction, color and sky brightness together gives a sense of passing time.", "Scrub through the day. Shadows lengthen near sunrise and sunset and reverse across noon.", "Noon","Time of day","Time of day"]
+  ["Light bounces off one surface and lights another. A sunlit red wall can turn a white shirt beside it pink.","Look under the ball. Increase the bounce in B. The red and green walls spread color across the floor and into the shadows.","Direct light only","Light bounces","Bounce strength"],
+  ["A game can update bounced light as things move. Slide a lamp across a table and the glow underneath moves too.","Follow the warm patch on the floor. It stays on the left in A and follows the moving lamp in B.","Old glow stays put","Glow follows lamp","Lamp travel"],
+  ["Baked lighting is worked out and saved before you play. A room can look softly lit without calculating every bounce again.","Move the lamp to the right. A updates the warm patch on the floor. B keeps the patch where the lamp used to be.","Recalculate light","Use saved light","Lamp position"],
+["A lightmap is a picture of light and shade fitted onto a surface. A game can lay it over a floor like a printed rug.","Look at the squares on the floor in B. Increase the map detail to store the same pool of light in smaller squares.","No saved light","Lightmap on floor","Map detail"],
+  ["A light probe records the light at one spot. A moving ball can borrow light from nearby probes as it crosses a room.","Watch the ball move from the red wall to the green wall. In A it keeps one tint. In B it picks up colors from nearby dots.","One reading","Nearby readings","Probe spacing"],
+  ["Imagine filling a room with light probes on several shelves. A character can use nearby readings even when jumping above the floor.","Look past the ball. A has one sheet of dots. B stacks sheets through the room. Add more dots to fill the gaps.","One layer","3D grid","Grid density"],
+  ["DDGI uses rays to refresh light readings around a room. Turn on a lamp and nearby objects can pick up its bounced light.","Watch the rays around a dot in B. The warm patch follows the lamp as the readings update. A keeps the old readings.","Saved readings","Updated readings","Lamp travel"],
+  ["A radiance cache saves a lighting answer so nearby spots can reuse it. Think of measuring the light by a window once for a whole desk.","Add more paths. In A each one goes to the wall. In B they gather at the green dot and share its stored answer.","Ask separately","Reuse one answer","Number of paths"],
+  ["A surfel is a tiny patch on a surface. Many patches can collect and pass on light, like little colored cards covering the walls.","Look for the flat ovals on the walls and floor in B. Add more to see how smaller patches cover the same room.","Direct light","Surface patches","Patch count"],
+  ["A voxel is a little block of 3D space. A game can turn a room into a block model and use it to estimate how light bounces.","Change the block size. In B the colored walls break into cubes. Smaller cubes can follow the room more closely.","Direct light","Block model","Block size"],
+  ["Screen-space GI estimates bounced light from the camera picture. A red wall can stop tinting the floor when it leaves that picture.","Narrow the dashed frame until the red wall is outside it. Look at the floor on the left. B loses the warm glow.","Whole room","Camera picture only","View width"],
+  ["A hybrid system such as Lumen looks in the camera picture first. It can search the 3D scene for a wall the camera misses.","Narrow the dashed frame. A loses the red bounce when the wall leaves the picture. B finds the wall in 3D and keeps the glow.","Camera picture only","Also check the room","View width"],
+  ["Light can bounce several times. Sunlight might hit a wall, then the floor, then the underside of a chair.","Follow the lines in B from the lamp to the red wall, floor and opposite side. Raise the bounce strength to brighten shaded areas.","One bounce","More bounces","Bounce strength"],
+  ["Bounced light can carry color with it. Hold a white sheet beside a bright red curtain and it may pick up a pink tint.","Turn up the wall color. In B the floor and ball pick up warm red on the left and cool green on the right.","No color transfer","Color spreads","Wall color"],
+  ["The whole sky gives off light. On a clear day it can light up a face under a roof even when the sun can’t reach it.","Brighten the sky. Look under the roof in B. The shadow stays in place, yet you can see more of the ball.","Sun alone","Sun and sky","Sky brightness"],
+  ["A deep porch blocks more of the bright sky than a small awning. That makes the space underneath darker.","Extend the roof. A gives the ball the same sky light everywhere. In B the ball gets darker as the roof hides more sky.","Same sky light","Account for roof","Roof depth"],
+  ["A surface usually points straight out. A bent normal points toward the average open direction, like the bright end of a porch.","The white arrow points straight up. Extend the roof and watch the green arrow in B lean toward the open sky.","Straight up","Toward open sky","Roof depth"],
+  ["Spherical harmonics store a simple picture of where light comes from. A cloudy window can become a broad bright direction.","Move the light. A has a narrow peak in the bars. B keeps the general direction and spreads that peak over a wider area.","Fine directions","Broad directions","Light direction"],
+  ["A photo of everything around an object can help light it. A shiny ball in a sunset photo can pick up the sky and mountains.","Turn the sky around the ball. Look for the sun and mountain outlines reflected on the ball in B.","Plain studio","Sunset surroundings","Sky rotation"],
+  ["An HDR image can store how much brighter the sun is than the sky. That extra brightness can light a 3D object.","Turn up the sun. Look for the bright glint and the shadow under the ball in B. A has lost the extra brightness.","Limited brightness","Full brightness","Sun strength"],
+  ["A sky model links the sun’s position to the color of the sky. When the sun is low, its light travels through more air and looks warmer.","Lower the sun. The shadows get longer in both views. In B the sky and ground turn orange together.","Sky stays blue","Sky follows sun","Sun height"],
+  ["Sunlight reaches a street from almost the same direction everywhere. A nearby lamp sends light outward in many directions.","Move the light. In A the four shadows fan apart. In B they point the same way, like shadows on a sunny street.","Nearby lamp","Parallel sunlight","Light angle"],
+  ["A point light shines all around like a bulb. A spotlight aims a cone. An area light shines from a surface, such as a rectangular panel.","Look across B from left to right. Find the bulb, the narrow cone and the wide panel. Widen the lights and compare their pools.","Three point lights","Point, spot, panel","Light spread"],
+  ["LTC is a shortcut for estimating how a whole light panel appears on a shiny surface. A wide panel can leave a wide reflection.","Widen the ceiling panel. A treats it like one bright point. In B the white reflection stretches across the ball.","One point","Whole panel","Panel width"],
+  ["An IES file records how a real lamp sends light in different directions. A designer can copy the beam of a particular wall lamp.","Watch the floor. B has two bright pools from a shaped beam. Increase the spread to move the pools apart.","Even beam","Shaped beam","Beam spread"],
+  ["A pattern placed in a beam can project stripes or shapes. Think of sunlight coming through window blinds.","Watch the striped beam in B move. Change the spacing to make the shadows look like narrow or wide blinds.","Clear beam","Striped pattern","Stripe spacing"],
+  ["An object can give off light of its own. A glowing shop sign can cast colored light onto the pavement.","Both panels glow. Increase the power and look at the ball and floor in B. The green light reaches them too.","Glowing panel only","Panel lights the room","Panel power"],
+  ["A practical light is a working light you can see in the shot, like a bedside lamp or a string of bulbs.","Look at the top left of B. Raise and lower the hanging lamp. A lights the ball with the source hidden from view.","Hidden source","Visible lamp","Lamp height"],
+  ["Motivated lighting makes the light on a subject seem to come from a believable source, like a lamp in the shot.","The lamp is on the left in both views. Brighten the ball. In B the bright side faces the lamp. In A it faces away.","Light from the right","Light matches lamp","Light strength"],
+  ["Three lights can shape a portrait. One lights the face, a second softens shadows and a third draws a bright outline from behind.","Look at the blue rim on the right of B. Turn up the fill and see the dark side brighten without losing that outline.","Main light","Main, fill and rim","Fill strength"],
+  ["A light from behind can trace a bright rim around a subject. Think of sunlight catching someone’s hair against dark trees.","Increase the rim light. A thin blue edge separates the right side of the ball from the dark background in B.","No rim","Lit edge","Rim strength"],
+  ["A white card can bounce light into a shadow. A photographer might hold one beside a face to soften the darker cheek.","Enlarge the white card in B. Look at the side of the ball facing it. That side picks up some of the main light.","Main light only","White bounce card","Card size"],
+  ["A light portal tells a renderer where to look for incoming light. In a dark room, a small window is a good place to start.","Narrow the window. Many lines in A miss it. In B the checks aim through the opening, so fewer are wasted.","Search everywhere","Aim at window","Window width"],
+  ["Two lamps can line up in a picture while one is far behind the other. Clustered lighting sorts them by distance as well as screen position.","Move through the stacked boxes in B. The number below shows how many lights are close enough to matter at the chosen depth.","Flat grid","Grid with depth","Depth"],
+  ["Tiled lighting divides the picture into squares. Each square gets a list of lights that could reach it, like nearby streetlamps.","Move the selected square. A checks all 46 lights. B connects only to nearby ones. Compare the counts below.","All lights","Lights near the tile","Tile position"],
+  ["In a street full of signs, checking every bulb can be slow. A game can estimate the lighting by checking a smaller selection.","Look at the lines from the white point. A checks every light. Change the number in B to see how much work a small selection saves.","Every light","A few lights","Lights to check"],
+  ["ReSTIR reuses promising light choices. If one spot on a desk finds a nearby lamp, its neighbors can try that lamp too.","Follow the lines from the three white squares. In A they pick separately. In B the squares share a lamp worth checking.","Separate choices","Share a choice","Lamp count"],
+  ["With hundreds of lights, a game can try a few at random for each spot and clean up the grain. That’s the idea behind MegaLights.","Look at the space between the colored lamps. More checks reduce the speckles. B shows the extra cleanup step.","Random checks","After cleanup","Checks per spot"],
+  ["Light can appear to leak through a solid wall when a shortcut misses the wall. Checking the path can keep the far side dark.","Turn up the lamp. In A the ball beyond the wall lights up. In B the line stops at the wall and the ball stays in shadow.","Light leaks through","Wall blocks light","Lamp power"],
+  ["Lumens measure all the light from a lamp. Candela measures it in one direction. Lux measures how much lands on each square metre.","Move the wall in B from 1 to 2 metres. The same lamp gives 100 lux at 1 metre and just 25 lux at 2 metres.","Wall at 1 metre","Move the wall","Wall distance"],
+  ["Kelvin describes the tint of a light. A low number looks warm like a candle. A high number looks cool like a blue sky.","Move the slider from low to high. Watch the white ball in B turn from orange to blue. A stays at 5,600 K.","Daylight","Change the tint","Temperature"],
+  ["Moving the sun and changing the sky together can take a scene from dawn to dusk. Watch how your shadow changes on a long walk.","Drag from morning to evening. In B the shadows shorten toward noon, then grow in the opposite direction. A stays at noon.","Noon","Through the day","Time of day"]
 ]
 const shadows = [
-  ["A shadow map stores the nearest surface depth seen from a light. Farther surfaces at the same coordinates are hidden.", "The blocky shadow edge follows the map grid. A denser map reduces the steps.", "Coarse map","Finer map","Resolution"],
-  ["Cascaded shadow maps divide the camera view into depth ranges with separate maps.", "More of the resolution goes to nearby shadows. Colored bands mark the depth ranges.", "Single map","Cascades","Near resolution"],
-  ["Blending overlaps adjacent shadow cascades so changes in resolution are less abrupt.", "Look where the long shadow crosses the dashed boundary. A wider transition hides the sudden change.", "Hard switch","Blended ranges","Blend width"],
-  ["Virtual shadow maps divide a very large map into small pages and allocate detail where it is needed.", "The outlined pages follow the area of interest instead of covering the whole floor equally.", "Uniform map","Active pages","Focus position"],
-  ["Percentage-closer filtering averages nearby shadow comparisons to soften a shadow map edge.", "Widening the filter blurs the whole edge, including the point where the object touches the ground.", "One test","PCF filter","Filter width"],
-  ["PCSS estimates the distance to blockers to vary the filter width, approximating area-light shadows.", "The shadow stays sharp at the foot of the post and spreads farther away from it.", "Fixed PCF","Contact hardening","Source width"],
-  ["Contact shadows add small, tight shadows where larger shadow maps miss fine details.", "Watch the tiny feet under the arch. A dark line closes the apparent gap.", "Coarse shadows","Contact detail","Contact strength"],
-  ["A screen-space shadow tests the depth image along a path toward the light.", "When the caster leaves the dashed camera crop, its visible shadow can disappear too.", "Scene shadow","Screen test","Camera width"],
-  ["A distance field stores how far a point is from the nearest surface. A shadow ray can advance by safe steps.", "Each circle touches the nearest obstacle. The steps shrink as the ray approaches the pillar.", "Fixed steps","Distance steps","Ray height"],
-  ["A few rounded segments can stand in for limbs when estimating soft character shadows.", "The floor gains a soft shadow under the simplified limbs. The outlines show their capsule proxies.", "No proxy","Capsules","Shadow spread"],
-  ["A shadow ray checks whether a surface can see a light. Sampling a wide source produces a soft transition.", "Trace the fan toward the panel. Some paths hit the post, others reach the light.", "Point test","Area samples","Light size"],
-  ["Cloud density changes the sunlight reaching the ground.", "A broad moving shadow passes over both the open floor and the structures.", "Clear sun","Cloud cover","Cloud density"],
-  ["Shadow bias offsets a depth comparison to avoid false self-shadowing. Slope bias increases it on tilted surfaces.", "Too little offset leaves stripes. Too much detaches the shadow. Look for a clean contact in between.", "No bias","Adjusted bias","Bias amount"],
-  ["Ambient occlusion darkens surfaces where nearby geometry blocks incoming ambient light.", "Look along the wall seam and under the balls. Tight corners receive less fill.", "Flat ambient","With AO","Occlusion strength"],
-  ["Screen-space ambient occlusion estimates nearby blockers from the visible depth image.", "Depth samples around the contact point darken the seam. Hidden surfaces are missing from this estimate.", "Depth samples","SSAO estimate","Sample radius"],
-  ["HBAO+ is an optimized screen-space occlusion technique derived from horizon-based AO.", "The illustration separates samples in several directions. Small gaps gain definition without a direct light.", "No occlusion","HBAO+ concept","Sample radius"],
-  ["Ground-truth ambient occlusion approximates a physically weighted visibility integral over slices of the depth image.", "Each highlighted arc shows how much of one slice is open. The surface normal changes its weight.", "One slice","Multiple slices","Slice count"],
-  ["Ray-traced AO casts short rays above a surface to measure how many directions hit nearby geometry.", "Red paths hit something. Mint paths escape. A longer reach includes more distant blockers.", "Short reach","Adjustable rays","Ray reach"],
-  ["Distance field AO uses a 3D distance representation to estimate how much of the environment is blocked.", "Broad cones test space around the sample, including surfaces hidden from the camera.", "Open ambient","Cone tests","Cone width"],
-  ["Baked AO stores a fixed occlusion pattern in a texture or in vertex data.", "The ball moves but its baked contact patch stays behind. Live AO follows it.", "Live AO","Baked AO","Ball travel"],
-  ["Specular occlusion reduces reflected environment light in directions blocked by nearby objects.", "Inspect the bright sky reflection near the wall. The sheltered part loses the bright strip.", "Unblocked gloss","Occluded gloss","Occlusion strength"],
-  ["Micro-shadowing approximates tiny direct-light shadows from small surface details.", "Grazing light catches the ridges while the grooves fall into shadow.", "Flat response","Micro-shadows","Relief depth"],
-  ["Horizon-based occlusion finds the highest blocker in each direction around a point.", "The blocked wedge grows with the nearby wall. Less of the hemisphere can contribute light.", "Open horizon","Raised horizon","Wall height"]
+  ["Imagine a camera inside a lamp. It saves the distance to the first thing it sees in each direction. Anything behind that is in shadow.","Follow the block’s shadow. A uses a coarse map, so its edge looks like stairs. Add detail to B to make the steps smaller.","Coarse map","Finer map","Map detail"],
+  ["The sun may cast shadows across a whole town. Separate maps for near and far things let nearby shadows get more detail.","Look at the closest pillar in B. Raise the near detail. Its shadow gets smoother while the far shadow stays blocky.","One map","Near and far maps","Near detail"],
+  ["A long shadow can cross from one shadow map into another. Blending the maps hides the seam where the detail changes.","Find the dashed line across the shadow. In A the edge suddenly changes. Widen the blend in B to ease the transition.","Sudden change","Gradual change","Blend width"],
+  ["A huge shadow map can work like an online street map. Load small detailed tiles only where they’re needed.","Move the green patch over a shadow in B. Its tiles get a finer edge while the rest of the map stays coarse.","Same detail everywhere","Detail in selected tiles","Tile position"],
+  ["PCF softens a shadow by asking several nearby spots if they’re in shade. A mix of yes and no gives a partly shaded edge.","Widen the blur. In B the edge softens along the whole shadow, even where it touches the block.","Sharp edge","Even softness","Blur width"],
+  ["A shadow can be sharp next to your shoe and fuzzy farther away. PCSS estimates how wide that fuzzy edge should be.","Make the light wider. Follow B from the base of the block to the far tip. The tip spreads out much more.","Same softness","Softer with distance","Light width"],
+  ["A little shadow right under a chair leg helps it look planted on the ground.","Look under the two feet of the block. Turn up the strength in B. Small dark patches connect the feet to the floor.","Large shadow only","Shade under feet","Contact strength"],
+  ["A screen-space shadow uses only what the camera sees. A tree just outside the picture can still block the sun in real life.","The dashed box is the camera view. Narrow it until the block falls outside. B loses the shadow. A keeps it.","Whole scene","Camera view only","View width"],
+  ["A distance field tells you how far the nearest surface is. A shadow check can safely take big steps through empty space.","Follow the line toward the ball. In B each circle shows a safe step. Raise the line until it clears the ball and light can pass.","Equal steps","Steps fit the gap","Line height"],
+  ["A game can stand in for arms and legs with simple rounded shapes, like short sausages, to draw a soft shadow quickly.","Find the green outlines on the figure in B. Widen the shadow and see how these simple shapes darken the ground below it.","No body shadow","Rounded stand-ins","Shadow width"],
+  ["Trace a line from the ground toward a light. If something blocks it, that part of the light can’t reach the ground.","Look at the green dot on the floor. Red lines hit the block. Green lines reach the lamp. Widen the lamp to see both.","One light point","Wide lamp","Lamp width"],
+  ["A cloud passing in front of the sun casts a moving patch of shade, even on an empty field.","Follow the soft patch across B. The block and its long shadow stay put. Thicken the cloud to make the patch darker.","Clear sun","Passing cloud","Cloud thickness"],
+  ["A tiny offset can stop a surface from casting false shadows on itself. Sloping ground may need a larger offset.","Raise the offset until the stripes disappear in B. Keep going and a gap opens between the block and its shadow.","False stripes","Offset applied","Shadow offset"],
+  ["Look under a cup. The narrow gap gets less light from the room, so it looks darker. Ambient occlusion estimates that missing light.","Turn up the shade. In B the balls look more firmly planted and the line where the floor meets the wall gets darker.","Even light","Darker corners","Shade strength"],
+  ["SSAO estimates that contact shade from the camera’s picture of depth. It checks nearby spots for surfaces that might block light.","Look under the big ball in B. The dots show where it checks. Widen the search to reach more of the box and ball.","No contact shade","Check nearby dots","Search radius"],
+  ["HBAO+ is a kind of screen-space shading. Picture looking outward from a spot on the floor in several directions for nearby blockers.","Follow the spokes in B. Red dots meet the box or ball. Extend the search to see which directions run into something.","No contact shade","Check along spokes","Search radius"],
+  ["GTAO estimates shade by looking at slices of the space above a surface. Imagine checking how much sky you can see between buildings.","The green fans in B show open angles between the box and ball. Add slices to see the check repeated in more directions.","No contact shade","Check open angles","Number of slices"],
+  ["Send rays out from a spot on the floor into the 3D scene. If many hit nearby objects, less light from the room can reach that spot.","Extend the rays in B. Green rays travel freely. Red ones reach the box or ball before they run out of length.","Short rays","Longer rays","Ray length"],
+  ["A distance field tells you how close objects are. A game can use it to check whole cones of space for things that block light.","Widen the cones in B. The red ones run into nearby objects. The green one in the middle has a clear path.","Even light","Check cones","Cone width"],
+  ["A game can save contact shade ahead of time, like painting a dark patch under a vase. Move the vase and the patch can stay behind.","Follow the big ball. In A the dark patch moves with it. In B the patch stays at the old position. Increase the travel to separate them.","Updated shade","Saved shade","Ball travel"],
+  ["A shiny surface can reflect only the light that reaches it. A wall beside a chrome ball can block part of the bright sky.","Look at the side of the shiny ball nearest the block. Turn up the blocking and that part of the reflection dims in B.","Full reflection","Partly blocked","Light blocked"],
+  ["Tiny bumps cast tiny shadows. Under a low sun, even grains of sand can shade one another.","Raise the bumps. In B each peak leaves a dark wedge on the side facing away from the incoming light.","Bare bumps","Tiny shadows","Bump height"],
+  ["A tall wall hides more sky than a low fence. Its upper edge sets the horizon for a point on the ground.","Raise the wall in B. The red wedge grows as the wall blocks more of the sky above the green point.","Low wall","Taller wall","Wall height"]
 ]
 const reflections = [
-  ["Screen-space reflections search the visible image for reflected color using its depth buffer.", "Shrink the dashed camera crop. The floor reflection vanishes when the pillar leaves the source image.", "Full scene","Screen only","Camera width"],
-  ["Hierarchical Z accelerates screen-space tracing using depth images at progressively coarser scales.", "Large steps skip empty regions. Steps tighten near a possible intersection with the column.", "Fixed steps","Hi-Z steps","Step size"],
-  ["A reflection probe records a surrounding view from one location for nearby shiny objects.", "The sphere reflects the bright arch sampled from the marked position. Moving far from it can cause a mismatch.", "Flat environment","Local probe","Object position"],
-  ["A reflection capture stores a snapshot of a scene, often in the six faces of a cube.", "A moving light is out of sync with the stored reflection until the capture updates.", "Live scene","Stored capture","Light travel"],
-  ["Box projection intersects the reflected direction with a room-sized box before looking up the cubemap.", "Move the sphere. With correction the reflected panel shifts relative to the viewer instead of sticking to the sphere.", "Distant cubemap","Box projection","Object position"],
-  ["A planar reflection renders the scene from a camera mirrored across a flat surface.", "Each pillar gets an upside-down image aligned with its base, even as the scene moves.", "Matte floor","Mirrored camera","Reflectivity"],
-  ["A reflected ray can find geometry anywhere in the 3D scene, including outside the camera view.", "The pillar outside the dashed image still appears in the polished floor.", "Screen only","Traced reflection","Camera width"],
-  ["Hybrid reflections use a screen hit when available and trace the scene when that fails.", "The mint fallback keeps the floor reflection intact as its source crosses the crop.", "SSR alone","SSR + fallback","Camera width"],
-  ["Stochastic SSR varies the screen-space reflection direction to approximate rough surfaces.", "Individual samples look grainy. Combining more of them reveals a broad, soft reflection.", "Sparse rays","Accumulated rays","Roughness"],
-  ["A glossy surface spreads reflected light across a range of directions.", "Increase roughness to widen the reflected pillars and soften the bright edges.", "Mirror","Glossy floor","Roughness"],
-  ["Fresnel describes how reflectance changes with viewing angle.", "A dielectric such as glass reflects more at a grazing angle. Look for a brighter outer rim.", "Constant reflection","Fresnel","Reflection contrast"],
-  ["A specular highlight is the reflection of a bright light source in a surface.", "The bright mark follows the light. Increasing roughness broadens it and lowers its peak.", "Diffuse only","Specular lobe","Roughness"],
-  ["Specular anti-aliasing filters sharp changes in surface orientation that cause flickering glints.", "Compare the glitter on the moving light band with the smoother, wider highlights.", "Unfiltered","Filtered","Surface detail"]
+  ["A screen-space reflection borrows colors from the camera’s picture. A lamp outside that picture can go missing in a shiny floor.","The dashed frame is the camera view. Make it taller until it includes the gold lamp. Its reflection returns to the floor in B.","Whole scene","Camera view only","View height"],
+  ["Searching for a reflection can be slow. Hi-Z uses a rough map of distances to skip empty space, then checks small details up close.","Follow the line from the floor to the gold pillar. A takes equal steps. In B the boxes get smaller near the pillar.","Equal steps","Big steps, then small","Step size"],
+  ["A reflection probe takes a picture in every direction from one spot. Nearby objects can borrow that view, like a shiny ball reflecting a room.","Move the ball. In B the green dot marks where the room was captured. Find the orange arch repeated inside the ball.","Plain ball","Borrow room view","Ball position"],
+  ["A reflection capture is a saved picture of the surroundings. A moving light can leave that picture out of date.","Follow the green light. Its reflection moves with it in A. In B the floor still shows the light at its old position.","Updated reflection","Saved reflection","Light travel"],
+  ["A picture of a room can look stuck to a moving ball. Using the walls of a box helps shift the reflection as the ball moves.","Move the ball from side to side. In A the arch stays centered on the ball. In B it slides across the ball as it nears a wall.","Fixed reflection","Fit to the room","Ball position"],
+  ["A flat mirror can use a second camera on the other side of the reflecting surface. A polished floor can show an upside-down room this way.","Raise the shine. Follow each bright pillar down to the floor in B and find its upside-down copy.","Dull floor","Mirror floor","Reflection strength"],
+  ["A ray can bounce off a shiny floor and find objects anywhere in the 3D scene. A lamp above the camera’s view can still show up below.","Shrink the dashed frame until the lamp is above it. In B the floor still reflects the gold light. In A it disappears.","Camera view only","Trace into the room","View height"],
+  ["A game can look in the camera picture first. If the reflected lamp is missing, it can trace a ray into the room to find it.","Shrink the dashed frame. B switches to a 3D check when the lamp leaves the picture. Expand it and both use the camera view.","Camera view only","Try both methods","View height"],
+  ["A rough floor reflects light in many directions. Randomly checking a few of them per picture gives a speckled reflection at first.","Look at the floor under the arch. B shows how combining more checks can smooth the speckles while keeping the reflection blurry.","Few checks","More checks combined","Floor roughness"],
+  ["A polished table can show a sharp window. Tiny bumps on a rougher table scatter that reflection into a soft patch.","Increase the roughness. Look below the green light in B. Its reflection spreads out while the light above it stays sharp.","Mirror finish","Rougher finish","Roughness"],
+  ["Look straight down into a pond and you can see the bottom. Look across it at a shallow angle and you see more reflected sky.","The sides of the ball turn away from you. Increase the effect and look for a bright rim in B around a much darker center.","Same at every angle","Brighter at the rim","Reflection strength"],
+  ["The bright dot on a polished apple is a reflection of a light. This little patch is called a specular highlight.","Watch the bright spot travel across B. Make the surface rougher and the spot spreads out and gets dimmer.","Soft shading","Moving highlight","Roughness"],
+  ["A tiny reflection can flash on and off as a surface moves. Smoothing those highlights reduces the sparkle on rough metal.","Watch the white specks in A. Increase the detail. In B nearby glints blend into a steadier patch of light.","Flashing specks","Smoother glints","Surface detail"]
 ]
 const rays = [
-  ["Specialized GPU hardware can accelerate the search for intersections between rays and scene geometry.", "Both searches find the same hit. The pulses illustrate work progressing at different speeds, not benchmark results.", "Software search","Accelerated search","Ray count"],
-  ["An inline ray query lets a shader ask what a ray hits during its own work.", "A point on the ground checks the lamp. The line ends at the first blocker instead of lighting through it.", "Assume visible","Visibility query","Lamp position"],
-  ["A bounding volume hierarchy groups objects inside nested bounds so a ray can skip entire groups.", "Only the boxes crossed by the ray need a closer look. Gray groups are skipped.", "Test all","Nested bounds","Ray height"],
-  ["A top-level acceleration structure holds object instances. Bottom-level structures hold each mesh’s geometry.", "The outer boxes locate copies. The repeated inner triangles can all reference one shared mesh.", "Separate meshes","Shared geometry","Instance spacing"],
-  ["Ray-traced GI samples the scene to estimate light arriving after a bounce.", "Watch paths pick up warm and cool light from opposite walls before reaching the floor.", "Direct rays","Bounce rays","Bounce strength"],
-  ["Ray-traced reflections follow outgoing mirror directions into the scene.", "The bright pillar remains visible in the floor even when a screen search loses its source.", "Screen trace","Scene trace","Camera width"],
-  ["A traced shadow tests the line between a shading point and a sample on a light.", "The post blocks only part of the wide lamp, creating a partial shadow.", "Single ray","Multiple rays","Light size"],
-  ["Tracing through a translucent or transparent surface can model bending, absorption and the view behind it.", "The stripes bend through this transparent ball. Thicker paths through the center absorb more color.", "Opaque","Light through glass","Tint strength"],
-  ["Curved mirrors or glass can concentrate light into bright patterns called caustics.", "Follow the refracted paths. Where they converge the floor becomes much brighter.", "Transmission only","Focused light","Focus strength"],
-  ["Path tracing samples chains of scattering events, often starting at the camera, to estimate light reaching each pixel.", "Watch the path change at each hit. More paths per pixel reduce random grain.", "One sample","More paths","Sample count"],
-  ["Denoising estimates a clean signal from noisy samples while attempting to preserve edges.", "The shadow becomes smoother. Look for the fine ridges that excessive filtering can erase.", "Noisy estimate","Filtered","Filter strength"],
-  ["Spatiotemporal variance-guided filtering combines reprojected history with spatial smoothing guided by estimated noise.", "The moving shape leaves a trail if old pixels are averaged in place. Aligned history tracks its edge.", "Naive history","Motion aligned","Object speed"],
-  ["An NRD-style denoiser can treat diffuse and specular signals separately, using surface and ray-hit information.", "The broad diffuse noise fades while the narrow highlight stays sharper than with a single blur.", "Uniform blur","Separate signals","Filter radius"],
-  ["Importance sampling aims more trials at paths likely to contribute, correcting their weights to preserve the estimate.", "The guided fan finds the small light much more often with the same number of rays.", "Uniform picks","Weighted picks","Light width"],
-  ["Blue noise spreads sample locations apart and suppresses broad random clumps.", "Compare holes and clusters at the same point count. The right pattern favors a minimum spacing.", "White noise","Blue noise","Point density"]
+  ["A ray is a line used to check what it hits. Special hardware on a graphics chip can speed up that search, like finding which ball blocks a light.","Watch the dots travel along the lines. B illustrates faster checks. The speeds here are examples. Add rays to see more checks at once.","General calculation","Special hardware","Ray count"],
+  ["While drawing one spot, a program can ask a quick question about the scene. Can this patch of floor see the lamp?","Move the lamp. B checks the path from the floor. When the block gets in the way, the line turns red and the spot goes dark.","Assume light reaches it","Check the path","Lamp position"],
+  ["A BVH puts objects in boxes inside bigger boxes. If a ray misses the big box, it can skip everything inside, like skipping a whole shelf.","Move the line up and down. In B the groups it misses turn gray. Watch how many balls can be skipped at once.","Check every ball","Skip whole groups","Line height"],
+  ["A BLAS describes the triangles in one model. A TLAS lists where copies of that model sit, like one chair design and six seats around a table.","Change the spacing. Each box in B points to the same shape. You can move all six copies without rebuilding the shape six times.","Six separate models","One model reused","Copy spacing"],
+  ["Trace a light path after it bounces. A white ball beside a painted wall can pick up that wall’s color even on its shady side.","Follow the dotted lines in B. Increase the bounce and watch the red and green walls tint the ball and floor.","Direct light","Trace a bounce","Bounce strength"],
+  ["Picture a mirror on the floor. A reflected ray tells you what the floor would show, even if that object sits above the camera’s view.","Make the dashed frame shorter. Follow the line in B from the reflected gold light back to the lamp above the frame.","Stop at the picture","Trace into the room","View height"],
+  ["Test whether a spot can see a light. If it can see only part of a wide lamp, the spot sits in partial shadow.","Widen the light in B. Red lines stop at the block. Green lines reach the lamp. Look for the soft edge on the floor.","One ray","Several rays","Lamp width"],
+  ["A ray can travel through tinted glass. Its path can bend and it can lose some light, like a straw seen through a glass of juice.","Look for the stripes behind the ball. B shows them bending through glass. Increase the tint and the stripes grow dimmer.","Solid ball","Tinted glass","Tint strength"],
+  ["Glass can focus light into bright spots called caustics. A glass of water can put a bright curve of sunlight on a table.","Follow the gold lines through the ball in B. They meet in one bright spot on the floor. Increase the brightness to find it.","Glass alone","Light focuses below","Spot brightness"],
+  ["Path tracing follows many possible journeys of light. A path might run from your eye to a ball, a wall and then a lamp.","Look at the grain on the walls. More paths in B give a steadier estimate of each color, so the speckles fade.","One path per pixel","More paths","Number of paths"],
+  ["Denoising removes random speckles from an image. Think of cleaning up a grainy night photo without losing the lines on a face.","Increase the cleanup in B. Watch the grain fade, then check whether you can still see the fine stripes on the ball.","Grainy picture","Cleaned picture","Cleanup strength"],
+  ["SVGF cleans up noisy patches using nearby pixels and earlier pictures. A moving ball has to line up with its old position first.","Increase the travel. In A the old pictures trail behind the ball. B moves them into place before blending them.","Leave old positions","Line up the ball","Ball travel"],
+  ["A denoiser can clean soft colors and sharp reflections separately. A glossy ball needs to keep its tiny bright spot while losing the grain.","Raise the cleanup. A softens everything. In B the little white reflection and the stripes stay clearer.","Blur everything","Treat details separately","Cleanup strength"],
+  ["Spend more checks where they count. In a dark room with one tiny lamp, aim more rays at the lamp and adjust the weight of each result.","Make the lamp narrow. Both views use 28 rays. Count how many green ones find the light in B compared with A.","Scatter rays","Favor the lamp","Lamp width"],
+  ["Blue noise spreads random dots out so they form fewer clumps. Think of sprinkling seeds without leaving big bare patches.","Both pictures have the same number of dots. Thin them out and look for large gaps in A. B keeps the dots more evenly spaced.","Random dots","More even spacing","Dot count"]
 ]
 
 const tau=Math.PI*2, mint='#a6f4ca', gold='#ffd087', coral='#ff8865', ice='#87ceff', white='#fff9eb', ink='#09111e'
@@ -135,7 +135,7 @@ function poly(pts,f){path(pts);c.closePath();c.fillStyle=f;c.fill()}
 function line(pts,f,b=2){path(pts);c.strokeStyle=f;c.lineWidth=b;c.stroke()}
 function box(x,y,a,b,f,width=2){c.strokeStyle=f;c.lineWidth=width;c.strokeRect(x,y,a,b)}
 function dash(fn){c.save();c.setLineDash([7,7]);fn();c.restore()}
-function label(x,y,text,f=white,size=18){
+function label(x,y,text,f=white,size=23){
   c.save(); c.font='600 '+size+'px -apple-system, system-ui, sans-serif'
   c.textAlign='center';c.textBaseline='middle'
   c.fillStyle=f;c.shadowColor='#000d';c.shadowBlur=6;c.shadowOffsetY=1
@@ -224,12 +224,18 @@ function room(i){
   glow(723,412,370,111,'#56f6d7',gi*tint*.85)
   poly([lx-118,29,lx+118,29,lx+90,52,lx-90,52],white)
   glow(lx,43,232,62,'#ffebbf',.87)
+  if(i===1||i===2||i===6){
+    // Keep the saved pool on the floor easy to distinguish from direct light.
+    glow(bounce,476,190,56,'#ff963e',.95)
+    glow(bounce,476,103,24,'#ffdf77',.87)
+  }
   if(i===3&&on){
     const d=70-64*u
     for(let y=353;y<540;y+=d*.58){
       for(let a=0;a<960;a+=d){
         if(a<180-(y-353)*1.13||a>780+(y-353)*1.13)continue
-        rect(a,y,d-1,d*.58-1,'#fff3cd'+(floor(15+75*rnd())).toString(16).padStart(2,'0'))
+        const distance=hypot((a+d*.5-467)/277,(y+d*.29-437)/93)
+        rect(a,y,d-1,d*.58-1,'#fff3cd'+floor(12+132*max(0,1-distance)).toString(16).padStart(2,'0'))
         box(a,y,d,d*.58,'#16243355',1)
       }
     }
@@ -270,18 +276,25 @@ function room(i){
   glow(x,442,159,30,'#0b0c19',.88)
   glow(x,438,80,11,'#0d0917')
   const dark=gi>.5?'#706668':'#191b28'
-  ball(x,335,106,white,gi?'#c2b8af':'#9d9c9f',dark,(lx-x)/161)
+  ball(x,335,106,white,gi?'#c2b8af':'#9d9c9f',dark,moving?0:(lx-x)/161)
   c.save();ring(x,335,106,'#0000');c.clip()
-  if(!missing)glow(x-88,384,155,160,coral,gi*tint*(moving?(800-x)/500:.8))
-  glow(x+94,390,145,130,'#6affea',gi*tint*(moving?(x-175)/550:.68))
+  if(i===4){
+    if(on){
+      const side=(x-480)/248
+      glow(x+side*60,353,179,171,side<0?coral:'#6affea',abs(side)*.97)
+    }
+  }else{
+    if(!missing)glow(x-88,384,155,160,coral,gi*tint*(moving?(800-x)/500:.8))
+    glow(x+94,390,145,130,'#6affea',gi*tint*(moving?(x-175)/550:.68))
+  }
   c.restore()
   if(i===4||i===5||i===6){
     const d=i===5?204-124*u:i===4?78+147*u:122
     const nx=floor(713/d),layers=i===5&&on?3:1
     for(let k=0;k<layers;k++)for(let a=0;a<=nx;a++)for(let b=0;b<3;b++){
       const X=480+(a-nx/2)*d*(1+k*.08),Y=101+110*b+53*k
-      if((i===4||i===5)&&!on&&i===4&&(a!==floor(nx/2)||b!==1))continue
-      const f=X<460?coral:X>560?mint:white
+      if(i===4&&!on&&(a!==floor(nx/2)||b!==1))continue
+      const f=i===4&&!on?white:X<460?coral:X>560?mint:white
       if(i===5&&on&&k)line([X,Y,X-(a-nx/2)*d*.08,Y-53],'#fff6',1.5)
       if(i===5&&a<nx)line([X,Y,X+d*(1+k*.08),Y],'#fff6',1.5)
       glow(X,Y,32,32,f,i===6?(1-abs(X-bounce)/900):.7)
@@ -294,12 +307,12 @@ function room(i){
   }
   if(i===7){
     for(let a=0;a<4+u*16;a++)ray(480+a*9,453,on?538:187,on?209:112+a*11,gold,a*.113)
-    if(on){ray(538,209,187,208,coral);ring(538,209,11,mint);label(539,176,'Cached light')}
+    if(on){ray(538,209,187,208,coral);ring(538,209,11,mint);label(539,166,'Saved light')}
   }
   if(i===10||i===11){
     dash(()=>box(480-width/2,79,width,397,white))
     ray(475,430,missing?480-width/2:149,224,missing?coral:mint)
-    label(480,112,missing?'Wall unavailable':i===11&&cropped?'3D hit':'Wall visible')
+    label(480,112,missing?'Wall missed':cropped?'Found wall in 3D':'Wall in view')
   }
   if(i===12||i===44||i===49){
     ray(lx,51,122,220,gold)
@@ -406,17 +419,17 @@ function environment(i){
     return
   }
   const hdr=i===19
-  if(i!==18||on)sky(480+s*389,126,.9)
+  if(i!==18||on)sky(hdr?685:480+s*389,126,.9)
   else rect(0,0,960,350,vertical(0,350,'#131627','#5a6a7e'))
   rect(0,339,960,202,vertical(340,540,'#89848e','#282337'))
   if(hdr&&on)glow(364,441,320,28,ink,.76*u+.17)
   glow(480,447,178,35,ink)
   if(i===18&&!on)ball(480,291,155,white,'#576475',ink,s)
-  else silver(480,291,155,hdr?.57:s*.71,hdr?!on?.08:.33+u:1)
+  else silver(480,291,155,hdr?.57:s*.71,hdr?!on?.08:.18+.82*u:1)
 }
 function lamp(i){
   if(i===39){
-    const d=on?1+3*u:1,x=111+170*d
+    const d=on?1+round(30*u)/10:1,x=111+170*d
     const strength=1/(d*d)
     glow(111,256,157,157,gold)
     poly([111,256,x,145,x,367],horizontal(111,x,'#ffd08788','#ffd0870f'))
@@ -424,8 +437,8 @@ function lamp(i){
     ring(111,256,21,white)
     rect(x,122,47,268,'#213146');glow(x,256,86,179,gold,sqrt(strength))
     rect(x,122,6,268,white)
-    label(123,432,'1,257 lm',gold);label((111+x)/2,197,'100 cd')
-    label(x,432,(100*strength).toFixed(1)+' lx',mint)
+    label(123,432,'1,257 lm',gold,25);label((111+x)/2,197,'100 cd',white,25)
+    label(x,432,Number((100*strength).toFixed(1))+' lux',mint,26)
     label((111+x)/2,346,d.toFixed(1)+' m')
     return
   }
@@ -556,12 +569,12 @@ function many(i){
       box(x-13,343,26,26,white)
       if(on&&j)ray(x-100,356,x-9,356,mint)
     }
-    label(tile,448,on?'Shared candidate':'Independent candidates',mint)
+    label(tile,448,on?'Shared choice':'Separate choices',mint)
     return
   }
   for(let l of chosen)ray(tile,336,l.x,l.y,l.f,l.z)
   ring(tile,336,7,white)
-  label(tile,469,chosen.length+' lights',mint)
+  label(max(75,min(885,tile)),469,chosen.length+(chosen.length===1?' light':' lights'),mint)
 }
 Atlas.add(0,lighting,setup(i=>{
   if(i<14||i===32||i===38)room(i)
@@ -576,8 +589,8 @@ function shadowsOnFloor(i){
   rect(0,216,960,324,vertical(216,540,'#e9c297','#cba98e','#957877'))
   for(let a=-15;a<=15;a++)line([480+a*34,216,480+a*146,540],'#524b532d',1)
   for(let j=1;j<8;j++)line([0,216+j*j*6.7,960,216+j*j*6.7],'#524b532d',1)
-  const cropped=i===7&&on&&u<.68
-  if(i===7)dash(()=>box(426-u*335,78,462+335*u,404,white))
+  const viewLeft=685-615*u
+  const cropped=i===7&&on&&viewLeft>335
   function shadow(x,y,r,len,blur=0){
     c.save()
     if(blur)c.filter='blur('+blur+'px)'
@@ -592,9 +605,19 @@ function shadowsOnFloor(i){
       c.restore()
     }
     if(i===1||i===3){
+      const focus=round(2+u*15)
       for(let j=0;j<3;j++){
         const X=302-j*94,Y=268+j*75,s=34+j*20
-        stepped(X,Y,s,96+j*72,i===3&&on?4:i===1&&on?max(2,28-j*11*u*2):23)
+        if(i===3&&on){
+          // Only tiles inside the selected patch have extra shadow detail.
+          for(const fine of [false,true]){
+            c.save();c.beginPath()
+            for(let col=0;col<20;col++)for(let row=5;row<12;row++){
+              if((hypot(col-focus,row-8)<2.7)===fine)c.rect(col*48,row*48,48,48)
+            }
+            c.clip();stepped(X,Y,s,96+j*72,fine?4:23);c.restore()
+          }
+        }else stepped(X,Y,s,96+j*72,i===1&&on?max(2,28-j*11*u*2):23)
         block(X,Y,s,89+j*37,-s*.5,'#6e625e','#f8cd95','#ffe9bb')
       }
       if(i===1&&on){
@@ -606,9 +629,8 @@ function shadowsOnFloor(i){
         }
       }
       if(i===3&&on){
-        const a=round(2+u*15)
         for(let j=0;j<20;j++)for(let k=5;k<12;k++){
-          const active=hypot(j-a,k-8)<2.7
+          const active=hypot(j-focus,k-8)<2.7
           box(j*48,k*48,48,48,active?mint:'#121f3330',active?2:1)
           if(active)rect(j*48,k*48,48,48,mint+'41')
         }
@@ -646,6 +668,11 @@ function shadowsOnFloor(i){
     }
     block(x,y-57,104,147,-55,'#61585a','#f2b670','#ffe9bb')
   }else block(x,y,104,203,-55,'#61585a','#f2b670','#ffe9bb')
+  if(i===7){
+    rect(0,0,viewLeft,540,'#14203385')
+    dash(()=>box(viewLeft,67,927-viewLeft,449,white,3))
+    label((viewLeft+927)/2,104,'Camera view',white,23)
+  }
   if(i===11&&on){
     const xx=480+578*sin(w)
     for(let j=0;j<13;j++)glow(xx+sin(j*3)*165,215+j*23,336,116,'#1b2946',.15+u*.39)
@@ -713,7 +740,7 @@ function obstruction(i){
 }
 function ambient(i){
   const x=i===19?527+u*234*sin(2*w):606,y=356
-  const a=on?i===13?.24+.76*u:.93:i===16||i===17||i===19?.76:0
+  const a=on?i===13?u:.93:i===17||i===19?.76:0
   rect(0,0,960,540,vertical(0,344,'#49637f','#c2ced7'))
   rect(0,344,960,196,vertical(344,540,'#b8c9d3','#8293b3'))
   if(i===21){
@@ -726,8 +753,10 @@ function ambient(i){
     return
   }
   if(a){
+    c.save();c.globalAlpha=a
     rect(0,254,960,91,vertical(254,345,'#29364d00','#29364d14','#27344878'))
     rect(0,344,960,35,vertical(344,379,'#26344655','#29364d00'))
+    c.restore()
     glow(223,407,212,53,'#202d46',a)
     glow(i===19&&on?527:x,421,123,27,'#18243a',a)
     glow(i===19&&on?527:x,418,72,10,'#17203a',a)
@@ -741,27 +770,38 @@ function ambient(i){
   ball(x+161,389,53,'#fffbed','#d5d6d7','#74859c')
   if(a)glow(x+124,413,71,35,ink,a*.68)
   const px=441,py=427
-  if(i===14||i===15){
-    if(i===15&&!on)return
-    for(let j=0;j<8;j++){
-      const angle=j*tau/8+w*.5
-      for(let k=1;k<5;k++){
-        const d=(13+u*26)*k
-        const X=px+cos(angle)*d,Y=py+sin(angle)*d*.54
-        ring(X,Y,4,X<329||X>512?coral:'#173f51')
-        if(i===15)line([px,py,X,Y],'#00253755',1)
+  // Schematic checks at one floor point. The soft contact shading above is
+  // held constant across the three methods so it cannot suggest a ranking.
+  if(i>=14&&i<=16){
+    if(!on)return
+    if(i!==16){
+      const radius=70+154*u
+      const check=(angle,d)=>{
+        const X=px+cos(angle)*d,Y=py+sin(angle)*d*.5
+        const hit=hypot(X-x,Y-310)<111||(X<=317&&Y<=409)||(X<382&&Y<409-(X-317)*.46)
+        ring(X,Y,7,ink);ring(X,Y,5,hit?'#ff6846':mint)
       }
-    }
-  }
-  if(i===16||i===17||i===18&&on||i===22){
-    if(i===16){
-      for(let a=0;a<(on?2+floor(u*5):1);a++){
-        c.save();c.translate(px,py);c.scale(1,1-a*.065)
-        c.beginPath();c.arc(0,0,167-a*4,Math.PI+1.16-.12*a,Math.PI+2.31+.12*a)
-        c.lineTo(0,0);c.fillStyle='#147b7040';c.fill();c.strokeStyle='#bdffdf';c.lineWidth=2;c.stroke()
+      if(i===14){
+        for(let j=0;j<36;j++)check(j*2.39996,radius*sqrt((j+1)/36))
+      }else{
+        for(let j=0;j<8;j++){
+          const angle=j*tau/8-.32
+          line([px,py,px+radius*cos(angle),py+.5*radius*sin(angle)],'#152c45be',3)
+          for(let k=1;k<=5;k++)check(angle,radius*k/5)
+        }
+      }
+    }else{
+      const n=1+round(u*5)
+      for(let j=n-1;j>=0;j--){
+        c.save();c.translate(px,py)
+        c.beginPath();c.arc(0,0,185-j*18,Math.PI+1.12-.12*j,Math.PI+2.35+.11*j)
+        c.lineTo(0,0);c.closePath();c.fillStyle='#11675e55';c.fill();c.strokeStyle=mint;c.lineWidth=3;c.stroke()
         c.restore()
       }
     }
+    ring(px,py,12,ink);ring(px,py,8,gold)
+  }
+  if(i===17||i===18&&on||i===22){
     if(i===17||i===18){
       const r=i===18?193:on?40+221*u:64
       for(let j=0;j<=(i===18?4:18);j++){
@@ -793,8 +833,11 @@ Atlas.add(1,shadows,setup(i=>{
 }))
 function gallery(i){
   const xx=i===3?480+280*u*cos(w*2):317
-  const crop=189+550*u,screen=i===0||i===6||i===7
-  const mask=i===0?on:!on
+  const screen=i===0||i===6||i===7
+  // The lamp can leave the top of the view while its reflection stays on screen.
+  const frameTop=407-350*u,canSeeLamp=frameTop<=180
+  const cameraOnly=i===0?on:!on
+  const missing=screen&&cameraOnly&&!canSeeLamp
   rect(0,0,960,540,vertical(0,340,'#080e1d','#22243b','#664656'))
   rect(0,340,960,200,vertical(340,540,'#413a4f','#151632'))
   function architecture(reflected){
@@ -811,7 +854,14 @@ function gallery(i){
     glow(480,266,229,222,coral,.29)
     glow(X,268,129,117,mint,.4)
     rect(X-10,197,20,143,mint)
-    if(!reflected||!mask||!screen||crop>779){
+    if(screen){
+      if(!reflected||!missing){
+        glow(762,180,128,92,gold,.8)
+        rect(699,147,126,66,'#bf7043')
+        rect(704,152,116,56,vertical(152,208,'#fff9d1','#ffbc43'))
+        rect(714,159,96,6,white)
+      }
+    }else{
       glow(762,275,116,133,gold,.52)
       block(729,340,68,176,-17,horizontal(729,797,'#ffbb58','#ffefe2'),'#de7648',white)
     }
@@ -833,9 +883,11 @@ function gallery(i){
   architecture(false)
   line([0,340,960,340],'#ffffff5c',1)
   if(screen){
-    dash(()=>box(54,71,crop,447,white))
-    ray(695,437,mask&&crop<679?min(697,crop+54):763,mask&&crop<679?340:234,mask&&crop<679?coral:mint)
-    if(i===7&&on&&crop<679)label(781,119,'3D fallback',mint)
+    rect(0,0,960,frameTop,'#080c225c')
+    dash(()=>box(31,frameTop,898,530-frameTop,white,3))
+    label(145,frameTop+29,'Camera view',white,23)
+    ray(676,483,missing?676+86*(483-frameTop)/303:762,missing?frameTop:180,missing?coral:mint)
+    if(i===7&&on)label(763,105,canSeeLamp?'Use camera view':'Use 3D scene',mint,23)
   }
   if(i===1){
     const dx=10+u*26
@@ -915,7 +967,7 @@ function hierarchy(i){
       let p=[X-76,Y+51,X-26,Y-54,X+40,Y-35,X+74,Y+42,X-76,Y+51]
       poly(p,f+'23')
       line(p,f,2);line([X-76,Y+51,X+40,Y-35,X+30,Y+45,X-26,Y-54],f,2)
-      if(on)label(X,Y+62,'Mesh A',mint,15)
+      if(on)label(X,Y+62,'Same model',mint,20)
     }else{
       for(let k=-1;k<=1;k++){
         if(on&&i===2&&hit)box(X+k*58-28,Y-43,55,84,f,1)
