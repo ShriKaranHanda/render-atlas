@@ -47,15 +47,21 @@ const logo=file.match(/<svg width="33"[^]*?<\/svg>/)[0].replace('<svg ','<svg xm
 save(out+'icon.svg',logo);
 const scripts=Array.from(file.matchAll(/<script src="(.*?)"><\/script>/g),m=>m[1])
   .filter(src=>!['src/plates.js','assets/live.js'].includes(src));
+const revision=name=>createHash('sha256').update(read(out+name)).digest('hex').slice(0,12);
+const versions=Object.fromEntries(Object.keys(images).map(id=>[id,revision('media/'+id+'.jpg')]));
 const js=scripts.map(path=>read(path,'utf8')).join('\n;\n');
-save(out+'app.js',transformSync(js,{minify:true,target:'es2022',charset:'utf8'}).code);
+save(out+'app.js',transformSync(js,{minify:true,target:'es2022',charset:'utf8',define:{MEDIA_VERSIONS:JSON.stringify(versions)}}).code);
 save(out+'style.css',transformSync(styles,{minify:true,loader:'css'}).code);
-const asset=name=>root+name+'?v='+createHash('sha256').update(read(out+name)).digest('hex').slice(0,12);
+const asset=name=>root+name+'?v='+revision(name);
+// Only assets referenced with a content revision are cached across visits.
+// The homepage always revalidates so a new release is immediately visible.
+save('dist/web/_headers',['style.css','app.js','live.js','icon.svg','media/*']
+  .map(name=>'/'+root+name+'\n  Cache-Control: public, max-age=604800, immutable\n').join(''));
 const home=JSON.parse(read('package.json','utf8')).homepage;
 save('dist/web/index.html',file
   .replace('<link rel="stylesheet" href="src/style.css">',[
     '<link rel="canonical" href="'+home+'">',
-    '<link rel="icon" href="'+root+'icon.svg" type="image/svg+xml">',
+    '<link rel="icon" href="'+asset('icon.svg')+'" type="image/svg+xml">',
     '<link rel="license" href="'+root+'licenses.txt">',
     '<meta property="og:title" content="Render Atlas">',
     '<meta property="og:description" content="See how 345 graphics and game development concepts work by changing one thing at a time.">',

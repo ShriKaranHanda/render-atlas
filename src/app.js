@@ -248,7 +248,7 @@ async function openLive(btn,label){
     try{
       await new Promise((resolve,reject)=>{
         const script=document.createElement('script');
-        script.src=Atlas.assetRoot+'live.js';
+        script.src=document.querySelector('script[src*="assets/live.js"]')?.src||Atlas.assetRoot+'live.js';
         script.onload=resolve;script.onerror=reject;
         document.head.append(script);
       });

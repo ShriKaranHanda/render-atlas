@@ -1,5 +1,6 @@
 import {chromium} from 'playwright';
-import {readdirSync} from 'node:fs';
+import {readdirSync,readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 
 // Exercise the exact production entry point, on its own origin.
@@ -14,7 +15,12 @@ page.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,510))})
 page.on('pageerror',error=>errors.push(error.message));
 page.on('response',r=>{
   if(r.status()>=400)errors.push(r.status()+' '+r.url());
-  fetched.add(new URL(r.url()).pathname);
+  const {origin,pathname,searchParams}=new URL(r.url());
+  if(origin===home.origin&&/^\/assets\/(?:app\.js|live\.js|style\.css|icon\.svg|media\/.+\.jpg)$/.test(pathname)){
+    const revision=createHash('sha256').update(readFileSync('dist/web'+pathname)).digest('hex').slice(0,12);
+    if(searchParams.get('v')!==revision)errors.push('Missing or stale version on '+pathname);
+  }
+  fetched.add(pathname);
 });
 const entry='index.html';
 const paths=new Set(readdirSync('dist/web',{recursive:true}).filter(name=>name.includes('.')));
