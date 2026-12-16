@@ -680,6 +680,13 @@
         oval(9,0,26,c,19);rect(-30,-13,18,26,c,6);g.restore()
       }
       note('Wood',305,428);note('Gravel',656,428)
+      for(let j=0;j<8;j++){
+        const x=138+88*j, gritty=on&&j>=4
+        for(let n=0;n<25;n++){
+          const h=gritty?(2+rand(j*28+n)*24*k):18*Math.exp(-n/7)*abs(cos(n*.6))
+          line([[x+n*3,120-h],[x+n*3,120+h]],gritty?gold:mint,2)
+        }
+      }
     }else{
       const px=480,py=280,r=95+u*85
       for(let j=1;j<=4;j++)oval(px,py,49*j,null,49*j,'#7395a855')

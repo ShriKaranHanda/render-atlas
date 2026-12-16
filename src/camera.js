@@ -1,7 +1,7 @@
 // Camera studies. Image-space experiments use the same Cycles plate.
 ;(()=>{
 const post=[
-["HDR keeps brightness values above display white until the scene is ready to display.","Watch the window. Lowering exposure can reveal bright detail only if the original values survived.","Clipped first","HDR retained","Exposure reduction"],
+["HDR keeps brightness values above display white until the scene is ready to display.","Watch the bright bands. Lowering exposure can reveal bright detail only if the original values survived.","Clipped first","HDR retained","Exposure reduction"],
 ["A tone mapper fits a wide range of scene brightness into the range a display can show.","The brightest bands merge into white on the left. A curve separates them again.","Hard clip","Soft shoulder","Light level"],
 ["ACES is a color management system. Its display transforms shape contrast, hue and highlight roll-off.","Compare the bright bands and middle tones. This small curve fit illustrates the response, without a full ACES pipeline.","Hard clip","ACES-style fit","Light level"],
 ["A filmic curve eases into dark shadows and bright highlights to compress a wide range of light.","Look for separation between bright bars as light increases. The curved line shows where that compression happens.","Linear clip","Filmic curve","Light level"],
@@ -17,7 +17,7 @@ const post=[
 ["Depth of field is the range of distances that look sharp around the focus plane.","The staircase goes soft while the central sphere stays in focus.","Deep focus","Shallow focus","Blur amount"],
 ["Bokeh describes the quality and shape of out-of-focus highlights.","These lights have equal blur radii. Changing the aperture shape gives the disks six sides.","Round opening","Six blades","Defocus"],
 ["A camera records light over a stretch of time, so movement can leave a streak.","The whole room smears during a fast pan and sharpens when the camera slows.","Short exposure","Long exposure","Shutter time"],
-["Motion blur can follow the individual paths of moving objects.","The brass ball streaks along its path. The fixed background stays sharp.","Frozen","Object blur","Shutter time"],
+["A moving object can blur along its own path while the camera stays still.","The brass ball streaks along its path. The fixed background stays sharp.","Frozen","Object blur","Shutter time"],
 ["A lens can focus different wavelengths differently, separating colors near edges.","Check the far edges. The color channels increasingly disagree as you move away from center.","Aligned","Color fringe","Separation"],
 ["Vignetting darkens the image toward the corners.","The center holds its brightness while the edges recede.","Even","Vignette","Falloff"],
 ["Film grain adds fine, fluctuating texture to the image.","Look at the flat wall. Its texture changes with each frame.","Clean","Grain","Grain size"],
@@ -68,7 +68,7 @@ function plate(i,u){
       if(i===9)v+=u*110*Math.sin(l*pi)*(1-l);
       if(i===17)v=sample(1+(j-1)*.027*u,j);
       if(i===20)v=sample(.82+u*.0000019*(dx*dx+dy*dy),j);
-      if(i===21&&x>2&&x<W-3&&y>2&&y<H-3)v+=u*5*(v-(src[k-8]+src[k+8]+src[k-8*W]+src[k+8*W])/4);
+      if(i===21&&x>2&&x<W-3&&y>2&&y<H-3)v+=u*5*(v-(src[k+j-8]+src[k+j+8]+src[k+j-8*W]+src[k+j+8*W])/4);
       if(i===26)v*=1+u*(j-1)*.34;
       p[k+j]=v;
     }
@@ -124,7 +124,7 @@ function camera(c,i,on,t,u){
     c.filter='brightness('+v+')'
   }
   if(i===8||i===22){
-    const k=i===8?Math.round(12+u*6):Math.round(u*4);
+    const k=i===8?Math.round(11+u*6):Math.round(u*4);
     c.filter='brightness('+(on?2**((i===8?15-k:k)*.455):1)+')';draw();c.filter='none';
     fill(c,38,434,210,48,'#0b111bbb');text(c,i===8?'EV100  '+(on?k:15):'ISO  '+(on?100*2**k:100),56,466);return;
   }

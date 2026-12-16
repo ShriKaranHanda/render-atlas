@@ -1,0 +1,241 @@
+;(()=>{
+'use strict';
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+const ico=n=>'<svg class="icon" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
+const pad=n=>String(n).padStart(2,'0');
+$('#sprite').innerHTML='<svg>'+symbols+'</svg>';
+for(const e of all('[data-ico]'))e.innerHTML=ico(e.dataset.ico);
+const groups=terms.map(([title,...names],c)=>({title,lessons:names.map((name,i)=>({c,i,name,id:(c+1)+'-'+(i+1),row:Atlas.groups[c].rows[i]}))}));
+const flat=groups.flatMap(g=>g.lessons);
+const renderer={blender:'Blender',three:'Three.js',cpp:'C++'};
+const info={
+  blender:'Blender Cycles traces light paths. The plaster has a fine bump texture and the image uses AgX unless a different transform is shown.',
+  three:'Three.js rasterizes the scene in WebGL. Shadow maps and local cube captures supply shadows and reflections. Warm fill lights approximate indirect light.',
+  cpp:'The standalone C++ tracer uses a triangle BVH, diffuse bounces, a simplified metal reflection model and a small edge-aware filter. Some grain remains.'
+};
+const sets={
+  gi:['direct','gi','Direct only','With GI','Look at the underside of the white knot and the wall above the steps. Light reflecting from the floor and red wall warms both shaded areas.'],
+  bounce:['once','gi','One bounce','Five bounces','Look deep into the stairwell. Extra bounces carry light farther around the corner.'],
+  sun:['sky','gi','Sky only','Sky + sun','Look for the window frame on the wall and floor. The sun adds crisp directional shadows over soft sky light.'],
+  shadow:['hard','soft','Hard shadows','Soft shadows','Follow the shadow of the window frame across the floor. A wider light source gives the shadow a softer edge.'],
+  metal:['matte','gi','Dielectric','Metal','The center ball changes from a pale nonmetal to polished metal. Its surface color gives way to a clear reflection of the room.'],
+  gloss:['gi','rough','Polished','Rough','Find the reflected window in the center sphere. Rougher metal spreads one clear reflection into a wide patch of light.'],
+  noise:['noisy','denoised','2 samples','Denoised','Compare the dark wall and thin pedestal grooves. Denoising removes grain, but the fine grooves can get smoothed away.'],
+  tone:['standard','gi','Standard','AgX','The wall and sunlit grooves retain brighter detail under the AgX transform and contrast look.'],
+  film:['standard','filmic','Standard','Filmic','Look for the gradual transition into white on the bright sculpture and the reduced contrast in the room.'],
+  focus:['gi','dof','Deep focus','Shallow focus','The steps behind the center sphere soften as the aperture opens. The sphere stays near the focus distance.'],
+  ev:['gi','bright','Reference','+1.5 stops','The whole frame gets brighter, including the shadows. The location and shape of the sun patch stay fixed.']
+};
+const studies={'1-1':'gi','1-13':'bounce','1-22':'sun','2-11':'shadow','3-7':'metal','3-10':'gloss','4-5':'gi','4-6':'metal','4-7':'shadow','4-10':'gi','4-11':'noise','5-2':'metal','5-27':'gloss','10-2':'tone','10-4':'film','10-5':'tone','10-9':'ev','10-14':'focus'};
+const standard=['gi','sun','shadow','metal','gloss','bounce'];
+const views={gi:'Full lighting',direct:'Direct lighting',once:'Single bounce',sky:'Sky light',hard:'Hard shadows',soft:'Soft shadows',matte:'Pale dielectric',rough:'Rough metal'};
+const mobile=()=>matchMedia('(max-width: 860px)').matches;
+const sidebar=$('#sidebar'),list=$('#list'),query=$('#query'),stage=$('#stage'),studio=$('#studio');
+let saved=new Set();try{saved=new Set(JSON.parse(localStorage.getItem('atlasSaved')||'[]'))}catch{}
+let topic,study,mode='wipe',lib='home',engine='',t=0,u=.55,split=50,compare=false;
+let a='blender',b='three',shot='gi',last=0,dirty=true,playing=true,stopSound,timeout;
+const canv=all('.pane canvas').map(x=>x.getContext('2d',{alpha:false})),imgs=all('.pane img');
+const setPlay=v=>{
+  playing=v;$('#play').innerHTML=ico(v?'pause':'play');
+  $('#play').setAttribute('aria-label',v?'Pause':'Play');
+};
+function navTo(id){
+  if(location.hash!=='#'+id)location.hash=id;
+  else route();
+}
+function move(dir){navTo(flat[(flat.indexOf(topic)+dir+flat.length)%flat.length].id)}
+function openNav(on){
+  if(mobile())document.body.classList.toggle('open',on);
+  else document.body.classList.toggle('fold',!on);
+}
+function showGroup(cat){
+  query.value='';lib=cat;openNav(true);renderList(true);
+}
+function renderList(reset=false){
+  const old=list.scrollTop,q=query.value.trim().toLowerCase(),home=lib==='home'&&!q;
+  let title='',items;
+  if(q){
+    items=flat.filter(x=>q.split(/\s+/).every(w=>(x.name+' '+groups[x.c].title).toLowerCase().includes(w)));
+    title=items.length+' results';
+  }else if(home)title='Categories';
+  else if(lib==='saved'){items=flat.filter(x=>saved.has(x.id));title='Saved topics'}
+  else{items=groups[lib].lessons;title=groups[lib].title}
+  $('#listhead').innerHTML=home||q?'<span>'+title+'</span><small>'+(home?groups.length:'')+'</small>':'<button>'+ico('arrow-left')+title+'</button>';
+  if($('#listhead button'))$('#listhead button').onclick=()=>showGroup('home');
+  $('#savedN').textContent=saved.size;
+  $('#saved').classList.toggle('selected',lib==='saved'&&!q);
+  list.classList.toggle('topics',!home);
+  list.innerHTML=home?groups.map((g,k)=>'<button data-cat="'+k+'" class="'+(topic.c===k&&!compare?'current':'')+'">'+ico(categoryIcons[k])+'<span>'+g.title+'</span><small>'+g.lessons.length+'</small></button>').join(''):
+    items.map(item=>'<button data-id="'+item.id+'" class="'+(topic===item&&!compare?'current':'')+'"><small>'+pad(item.i+1)+'</small><span>'+item.name+(q||lib==='saved'?'<em>'+groups[item.c].title+'</em>':'')+'</span></button>').join('')||
+    '<p class="empty">'+(q?'No matches. Try a shorter term.':'Use the bookmark button to save a lesson here.')+'</p>';
+  list.scrollTop=reset?0:old;
+  if(!q&&!home&&$('#list .current'))$('#list .current').scrollIntoView({block:'nearest'});
+}
+list.onclick=e=>{
+  const el=e.target.closest('button');if(!el)return;
+  if(el.dataset.cat!=null){
+    lib=+el.dataset.cat;renderList(true);navTo(groups[lib].lessons[0].id);
+    if(mobile())document.body.classList.add('open');
+  }else{navTo(el.dataset.id);if(mobile())openNav(false)}
+};
+$('#library').onclick=()=>showGroup('home');
+$('#saved').onclick=()=>showGroup('saved');
+$('#close').onclick=$('#veil').onclick=()=>openNav(false);
+$('#toggle').onclick=()=>openNav(mobile()?!document.body.classList.contains('open'):document.body.classList.contains('fold'));
+$('#crumb').onclick=()=>showGroup(topic.c);
+$('#logo').onclick=()=>{lib='home';query.value='';if(mobile())openNav(false)};
+query.oninput=()=>renderList(true);
+query.onkeydown=e=>{
+  if(e.key==='Enter')$('#list button')?.click();
+  if(e.key==='Escape'){query.value='';query.blur();renderList(true)}
+};
+$('#engines').onclick=()=>{navTo('engines');if(mobile())openNav(false)};
+$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);
+$('#random').onclick=()=>move(1+Math.floor(Math.random()*(flat.length-1)));
+$('#mark').onclick=()=>{
+  if(saved.has(topic.id))saved.delete(topic.id);else saved.add(topic.id);
+  try{localStorage.setItem('atlasSaved',JSON.stringify([...saved]))}catch{}
+  updateMark();renderList();
+};
+function updateMark(){
+  $('#mark').classList.toggle('selected',saved.has(topic.id));
+  $('#mark').title=saved.has(topic.id)?'Remove from saved':'Save topic';$('#mark').setAttribute('aria-label',$('#mark').title)
+}
+$('#help').onclick=()=>$('#how').showModal();$('#dismiss').onclick=()=>$('#how').close();
+const modeList={wipe:['split','Wipe'],pair:['columns-2','Side by side'],a:['','A'],b:['','B']};
+$('#modes').innerHTML=Object.entries(modeList).map(([id,[icon,label]])=>'<button data-mode="'+id+'" title="'+label+'" aria-label="'+label+'">'+(icon?ico(icon):'')+'<span>'+label+'</span></button>').join('');
+$('#modes').onclick=e=>{let m=e.target.closest('button')?.dataset.mode;if(m)setMode(m)};
+function setMode(m){
+  mode=m;stage.className=m;dirty=true;
+  all('[data-mode]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.mode===m));
+  $('#tip').textContent=m==='wipe'?'Drag the divider to compare':m==='pair'?'Same camera, two views':'Showing '+m.toUpperCase()+' only';
+}
+function setSplit(value){
+  split=Math.min(100,Math.max(0,value));
+  stage.style.setProperty('--split',split+'%');$('#grip').setAttribute('aria-valuenow',Math.round(split))
+}
+function drag(e){const box=stage.getBoundingClientRect();setSplit(100*(e.clientX-box.left)/box.width)}
+stage.onpointerdown=e=>{if(mode==='wipe'){stage.setPointerCapture(e.pointerId);drag(e)}};
+stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)};
+$('#grip').onkeydown=e=>{if(e.key.startsWith('Arrow')){e.stopPropagation();e.preventDefault();setSplit(split+(['ArrowRight','ArrowUp'].includes(e.key)?3:-3))}};
+async function full(){
+  if(document.fullscreenElement)return document.exitFullscreen();
+  if(studio.classList.contains('expanded')){studio.classList.remove('expanded');return}
+  try{await studio.requestFullscreen()}catch{studio.classList.add('expanded')}
+}
+$('#full').onclick=full;
+document.onfullscreenchange=()=>{$('#full').innerHTML=ico(document.fullscreenElement?'minimize':'maximize')};
+$('#play').onclick=()=>setPlay(!playing);
+$('#time').oninput=e=>{setPlay(false);t=+e.target.value;dirty=true};
+$('#strength').oninput=e=>{u=+e.target.value/100;dirty=true};
+$('#reset').onclick=()=>{u=.55;t=0;dirty=true;$('#strength').value=55;setSplit(50)};
+function stop(){
+  clearTimeout(timeout);stopSound?.();stopSound=null;
+  all('#listen button').forEach(el=>{el.classList.remove('selected');el.firstElementChild.innerHTML=ico('play')})
+}
+function audio(){
+  $('#listen').innerHTML=topic.c===14&&!compare?[2,3].map((k,j)=>'<button data-play="'+j+'"><span>'+ico('play')+'</span>'+String.fromCharCode(65+j)+' · '+topic.row[k]+'</button>').join('')+'<small>4 s each · Try headphones</small>':'';
+  for(const btn of all('#listen button'))btn.onclick=()=>{
+    const active=btn.classList.contains('selected');stop();if(active)return;
+    t=0;dirty=true;setPlay(true);btn.classList.add('selected');btn.firstElementChild.innerHTML=ico('square');
+    stopSound=window.playExample(topic.i,!!+btn.dataset.play,u);timeout=setTimeout(stop,4050);
+  }
+}
+function select(id,label,options,value){
+  return '<label>'+label+'<select id="'+id+'">'+Object.entries(options).map(([k,name])=>'<option value="'+k+'" '+(k===value?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'
+}
+function comparison(){
+  $('#choices').innerHTML=select('scene','Scene',views,shot)+select('first','A',renderer,a)+select('second','B',renderer,b);
+  $('#scene').onchange=e=>{shot=e.target.value;show()};
+  $('#first').onchange=e=>{if(b===e.target.value)b=a;a=e.target.value;show()};
+  $('#second').onchange=e=>{if(a===e.target.value)a=b;b=e.target.value;show()};
+}
+function show(){
+  const still=compare||engine!=='', s=sets[study];
+  studio.classList.toggle('still',still);studio.classList.toggle('lab',compare);
+  if(compare)comparison();else $('#choices').innerHTML='';
+  let labels=topic.row.slice(2,4),watch=topic.row[1],paths=[],note='';
+  if(compare){
+    paths=[a+'-'+shot,b+'-'+shot];labels=[renderer[a],renderer[b]];
+    const tips={gi:'Check the shadows under the pedestals, then the tint on the stairs. The two path tracers collect real bounce light. The WebGL version uses placed fill lights.',rough:'Look at how much detail survives in the reflection. Roughness models and environment filtering vary by renderer.',sky:'No sun reaches the room. Compare how each renderer handles ambient fill in the corners.',soft:'Look along the floor. The tracers sample a wider sun, while the WebGL renderer widens the shadow filter.',hard:'Check shadow edges on the pedestal and floor. A shadow map has finite resolution. The ray tracers test visibility along individual rays.',direct:'Compare the cool shadows and window reflection. The path tracers allow sky and sun lighting with no diffuse bounces. Three.js uses a cool hemisphere fill.',once:'The path tracers allow one bounce. Three.js uses a reduced warm fill as a visual proxy.',matte:'Compare the bright spot on the white sphere. The C++ tracer simplifies nonmetals to perfectly diffuse surfaces.'};
+    watch=tips[shot];note=info[a]+' '+info[b];
+    $('#tabs').innerHTML='<strong>Courtyard</strong>';
+  }else{
+    const available=study?(standard.includes(study)?['blender','three','cpp']:['blender']):[];
+    $('#tabs').innerHTML=available.length?[...available,''].map(k=>'<button data-engine="'+k+'" aria-pressed="'+(engine===k)+'">'+(k?'<i class="'+k+'"></i>':ico('orbit'))+(renderer[k]||'Illustration')+'</button>').join(''):'<strong>'+ico('orbit')+'Interactive illustration</strong>';
+    if(still){
+      paths=s.slice(0,2).map(v=>engine+'-'+v);labels=s.slice(2,4);watch=s[4];note=info[engine];
+      if(engine==='three'&&(study==='gi'||study==='bounce')){
+        labels=study==='gi'?['Cool fill','Warm bounce proxy']:['Reduced fill','Full fill'];
+        watch='This Three.js scene uses warm fill lights to mimic the bounce. Compare the flat shading around the steps with the traced versions in Blender and C++.';
+      }
+      if(engine==='three'&&study==='shadow'){labels=['Narrow filter','Wide filter'];watch='Here the WebGL shadow map uses a wider filter to blur the edges. Compare with the larger sun used by the tracers.'}
+      if(engine==='three'&&study==='sun')labels=['Sky fill','Sky + sun'];
+      if(study==='gi'&&engine!=='three')labels=['Direct only','Global illumination'];
+    }else{
+      $('#adjust span').textContent=topic.row[4]||'Intensity';
+      if([10,16].includes(topic.c))note=topic.c===16?'These timings and workloads are illustrative examples.':'The diagrams use simplified sampling and filters to explain reconstruction. No vendor SDK is running.';
+    }
+  }
+  all('.pane label').forEach((e,j)=>{e.innerHTML='<b>'+('AB'[j])+'</b>'+labels[j]});
+  if(still)imgs.forEach((e,j)=>{e.src=Atlas.src(paths[j]);e.alt=labels[j]+' courtyard render'});
+  $('#credit').textContent=compare?'Matched geometry and camera':({blender:'Blender · Cycles',three:'Three.js · WebGL',cpp:'C++ · CPU path tracer'})[engine]||'';
+  $('#watch').textContent=watch;
+  $('#detail').innerHTML=note?'<details><summary>How this view was made</summary><p>'+note+'</p></details>':'';
+  if(study&&!compare)$('#detail').innerHTML+='<button id="cross">'+ico('layers-3')+'Compare engines'+ico('arrow-right')+'</button>';
+  if($('#cross'))$('#cross').onclick=()=>{shot=standard.includes(study)?s[1]:'gi';a=engine||'blender';b=a==='three'?'cpp':'three';navTo('engines')};
+  dirty=true;
+}
+$('#tabs').onclick=e=>{
+  const el=e.target.closest('[data-engine]');if(!el)return;
+  engine=el.dataset.engine;setMode(engine?'wipe':'pair');setSplit(50);show()
+};
+function route(){
+  stop();
+  const id=location.hash.slice(1);
+  compare=id==='engines';
+  if(!compare)topic=flat.find(item=>item.id===id)||flat[0];
+  topic=topic||flat[0];study=compare?null:studies[topic.id];
+  engine=study?'blender':'';
+  const g=groups[topic.c];
+  if(typeof lib==='number')lib=topic.c;
+  document.body.classList.toggle('comparing',compare);
+  const title=compare?'Compare engines':topic.name;
+  $('h1').textContent=title;document.title=title+' · Render Atlas';
+  $('#def').textContent=compare?'Same courtyard, same camera. Change the scene or either renderer to isolate the differences.':topic.row[0];
+  $('#crumb').innerHTML=compare?ico('arrow-left')+'Back to lessons':'<strong>'+g.title+'</strong>'+ico('chevron-right')+'<span>'+pad(topic.i+1)+' of '+pad(g.lessons.length)+'</span>'+ico('chevron-down');
+  $('#crumb').onclick=()=>compare?navTo(topic.id):showGroup(topic.c);
+  $('#foot').innerHTML=compare?'':'<button>'+ico('arrow-right')+'Next topic <strong>'+flat[(flat.indexOf(topic)+1)%flat.length].name+'</strong></button>';
+  if($('#foot button'))$('#foot button').onclick=()=>move(1);
+  $('#strength').value=55;t=0;u=.55;
+  setPlay(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  setSplit(50);setMode(study?'wipe':'pair');updateMark();renderList();show();audio();
+  window.scrollTo(0,0);
+}
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=(now-last)/1000;
+  if(!dirty&&(engine||compare||!playing||document.hidden||dt<.032))return;
+  if(!engine&&!compare){
+    if(playing&&!dirty)t=(t+Math.min(.1,dt))%12;
+    $('#time').value=t;$('#seconds').textContent=t.toFixed(1)+'s';
+    for(let j=0;j<2;j++){
+      if((mode==='a'&&j)||(mode==='b'&&!j))continue;
+      const c=canv[j];c.save();c.clearRect(0,0,960,540);
+      try{Atlas.groups[topic.c].draw(c,topic.i,!!j,t,u)}finally{c.restore()}
+    }
+  }
+  dirty=false;last=now;
+}
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey||$('#how').open)return;
+  if(e.key==='/'){e.preventDefault();openNav(true);query.focus();query.select()}
+  if(e.key==='Escape'){if(mobile())openNav(false);studio.classList.remove('expanded')}
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft')move(e.key==='ArrowRight'?1:-1);
+  if(e.key===' '&&!compare&&!engine&&!e.target.closest('button')){e.preventDefault();setPlay(!playing)}
+  if(e.key.toLowerCase()==='f')full();
+});
+Atlas.invalidate=()=>dirty=true;
+window.addEventListener('hashchange',route);
+route();requestAnimationFrame(frame);
+})();
