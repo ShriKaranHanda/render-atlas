@@ -50,7 +50,7 @@ nav button small,#asidebottom button span:last-child{margin-left:auto}
 #asidebottom button span:first-child{color:var(--mint)}
 #asidebottom button span:last-child{color:#91969a}
 #asidebottom button:hover{background:#2e3134}
-main{margin-left:var(--sidebar);transition:margin .2s}
+main{margin-left:var(--sidebar)}
 .fold aside{transform:translateX(-100%)}.fold main{margin:0}
 header{height:var(--head);padding:0 clamp(18px,3.1vw,54px);display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--border)}
 header button{height:34px;color:var(--muted);font-size:13px}
@@ -163,7 +163,7 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
 }
 @media(max-width:860px){
  :root{--sidebar:min(305px,90vw);--head:56px}
- main{margin-left:0;transition:none}aside{transform:translateX(-100%)}
+ main{margin-left:0}aside{transform:translateX(-100%)}
  #close{position:absolute;display:flex;right:10px;top:12px}
  .open aside{transform:none}.open #veil{display:block;position:fixed;inset:0;background:#0009;z-index:9}
  #logo{font-size:19px}#toggle{margin-left:-7px}
@@ -417,4 +417,38 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
 @media(max-width:605px){
  #choices label:has(#aoLesson),#aoPlate{flex:1 0 100%}
  #aoLesson,#aoPlate button{flex:1}
+}
+#mark[hidden],#aoMethods:empty,.trio #stage,.trio #modes{display:none}
+.aoCaption,#fromFoot{color:var(--muted);font-size:12.5px}
+#studio.trio #tabs{flex:1}
+#studio.trio #toolbar{margin-bottom:14px}
+#studio.trio #controls{justify-content:space-between}
+#aoMethods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#aoMethods section{background:#181b1e;border:1px solid var(--border);border-radius:11px;overflow:hidden}
+#aoMethods h2{margin:0}
+#aoMethods h2 a{color:var(--mint);display:flex;align-items:center;justify-content:space-between;font-size:17px;letter-spacing:-.025em;padding:11px 16px}
+#aoMethods h2 a:hover{background:#21312d}
+#aoMethods canvas{width:100%;display:block}
+#aoMethods canvas+canvas{border-top:3px solid var(--bg)}
+#aoMethods p{padding:14px 16px;color:#cfd2d7;font-size:13.5px;line-height:1.55}
+#studio.trio:is(:fullscreen,.expanded){padding:18px max(22px,calc((100vw - (100dvh - 210px)*2.1)/2));overflow:auto}
+@media(max-width:1050px){
+ #aoMethods{gap:9px}
+ #aoMethods p{padding:11px 12px;font-size:12.5px}
+}
+@media(max-width:740px){
+ #aoMethods{grid-template-columns:1fr}
+ #aoMethods section{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+ #aoMethods section :is(h2,p){grid-column:1/-1}
+ #aoMethods canvas{min-width:0}
+ #aoMethods canvas+canvas{border:0;border-left:2px solid var(--bg)}
+ #studio.trio #controls{position:sticky;bottom:0;background:var(--bg);padding:10px 0}
+ #studio.trio:is(:fullscreen,.expanded){justify-content:flex-start;padding:12px}
+ #studio.trio #adjust{margin-left:0;flex:1 1 100%}
+ .aoCaption{display:none}
+}
+@media(max-width:530px){
+ #aoMethods section{display:block}
+ #aoMethods section canvas+canvas{border:0;border-top:2px solid var(--bg)}
+ #aoMethods p{font-size:14px;padding:13px 16px}
 }
