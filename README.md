@@ -8,7 +8,7 @@ Learn graphics and game development by changing one thing in a scene. Compare li
 
 All 345 lessons have a live 3D scene. Scroll through 17 sections or [jump straight to Water](https://ratlas.shrikaranhanda.com/#section-8). Drag to orbit, double-click to reset the view and switch between **A** and **B** to see what changed. Open a lesson by its title for a larger view and more comparison tools. **All lessons** returns to your spot. Bookmarks stay in this browser.
 
-To use it offline, clone or download this repository and open `index.html` in a desktop browser. The scene files are included. The interactive models and live courtyard use WebGL 2. If the browser can’t start WebGL, the lessons fall back to illustrated examples. Audio only starts when you press one of the sound buttons.
+To use it offline, clone or download this repository and open `index.html` in a desktop browser. The scene files are included. The interactive models and live courtyard use WebGL 2. If the graphics context is lost during startup, the atlas retries automatically. If WebGL remains unavailable, you can explore the illustrated examples or select **Try 3D again**. Audio only starts when you press one of the sound buttons.
 
 ## Try these first
 
@@ -37,17 +37,21 @@ The [occlusion comparison](https://ratlas.shrikaranhanda.com/#occlusion) uses th
 
 ## Build and check
 
-Use Node.js 22 or newer and local Chrome for development. The tests use Chrome through Playwright.
+Use Node.js 22 or newer and local Chrome for development. The startup tests also use Playwright’s WebKit browser.
 
 ```sh
 npm ci
+npx playwright install webkit
 npm run build
+npm run test:startup
 npm test
 npm run test:3d
 npm run test:web
 ```
 
 The build creates **Render Atlas.html**, a single portable file with everything embedded. To host the web edition, publish the contents of `dist/web/` at the site root. Serve `index.html` and the adjacent `assets/` directory together. Lessons use hash links, so the server needs no rewrite rules.
+
+The startup tests simulate a lost WebGL context, a device that cannot use antialiasing and a browser with WebGL disabled. They also check that the sculpture responds to a material change after recovery.
 
 The browser checks render every lesson at multiple camera angles and slider values. They verify search, audio, saved links, all 30 engine images, shared occlusion controls and offscreen cleanup. They open every lesson in the standalone file at phone width and check the linked pause times. Screenshots go to `.work/`. The web tests use the local export by default. Set `ATLAS_URL` to check a deployment instead.
 

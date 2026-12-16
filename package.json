@@ -11,6 +11,7 @@
     "build": "node build.mjs",
     "test": "node test.mjs",
     "test:web": "node test-web.mjs",
+    "test:startup": "node test-startup.mjs",
     "test:3d": "node test-3d.mjs"
   },
   "devDependencies": {
