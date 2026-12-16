@@ -141,8 +141,9 @@ let a='blender',b='three',shot='gi',last=0,dirty=true,playing=true,stopSound,tim
 const canv=all('.pane canvas').map(x=>x.getContext('2d',{alpha:false})),imgs=all('.pane img');
 const focusViews=[{},{}],camera={yaw:0,tilt:0,guide:false};
 function freeViews(){for(const view of focusViews)space?.release(view)}
-for(const ctx of canv)space?.orbit(ctx.canvas,camera,()=>{dirty=true});
+for(const ctx of canv)space?.orbit(ctx.canvas,camera,redraw);
 const setPlay=v=>{
+  if(v)requestLesson();
   playing=v;$('#play').innerHTML=ico(v?'pause':'play');
   $('#play').setAttribute('aria-label',v?'Pause':'Play');
 };
@@ -266,7 +267,7 @@ const modeList={wipe:['split','Slider'],pair:['columns-2','Side by side'],a:['',
 $('#modes').innerHTML=Object.entries(modeList).map(([id,[icon,label]])=>'<button data-mode="'+id+'" title="'+label+'" aria-label="'+label+'">'+(icon?ico(icon):'')+'<span>'+label+'</span></button>').join('');
 $('#modes').onclick=e=>{let m=e.target.closest('button')?.dataset.mode;if(m)setMode(m)};
 function setMode(m){
-  mode=m;stage.className=m;dirty=true;
+  mode=m;stage.className=m;redraw();
   all('[data-mode]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.mode===m));
   const orbit=topic?.spec&&!compare&&!engine&&m!=='wipe';
   stage.classList.toggle('orbitable',!!orbit);
@@ -294,7 +295,7 @@ $('#full').onclick=full;
 document.onfullscreenchange=()=>{$('#full').innerHTML=ico(document.fullscreenElement?'minimize':'maximize')};
 $('#play').onclick=()=>{if(playing)stop();setPlay(!playing)};
 function pauseAt(seconds){
-  stop();setPlay(false);t=seconds;dirty=true;
+  stop();setPlay(false);t=seconds;redraw();
 }
 $('#time').oninput=e=>pauseAt(+e.target.value);
 // Make brief events easy to catch without hunting for a frame on the timeline.
@@ -313,14 +314,14 @@ function showClue(text){
   button.onclick=()=>pauseAt(+at[1]);
   clue.replaceChildren(text.slice(0,at.index),button,text.slice(at.index+at[0].length));
 }
-$('#strength').oninput=e=>{u=+e.target.value/100;dirty=true};
+$('#strength').oninput=e=>{u=+e.target.value/100;redraw()};
 const startingTime=()=>compare?0:Number(momentIn(topic.row[1])?.[1]||topic.spec?.start||0);
 function resetExample(){
   camera.yaw=camera.tilt=0;
   $('#strength').value=startingValue(topic);u=startingValue(topic)/100;
   if(peer)$('#peerStrength').value=startingValue(peer);
   t=startingTime();
-  dirty=true;resetSplit();
+  redraw();resetSplit();
 }
 $('#reset').onclick=()=>{stop();resetExample()};
 function stop(){
@@ -331,7 +332,7 @@ function audio(){
   $('#listen').innerHTML=topic.c===14&&!compare?[2,3].map((k,j)=>'<button data-play="'+j+'"><span>'+ico('play')+'</span>'+String.fromCharCode(65+j)+' · '+(peer?(j?peer:topic).row[3]:topic.row[k])+'</button>').join('')+'<small>4 s each · Try headphones</small>':'';
   for(const btn of all('#listen button'))btn.onclick=()=>{
     const active=btn.classList.contains('selected');stop();if(active)return;
-    t=0;dirty=true;setPlay(true);btn.classList.add('selected');btn.firstElementChild.innerHTML=ico('square');
+    t=0;redraw();setPlay(true);btn.classList.add('selected');btn.firstElementChild.innerHTML=ico('square');
     const second=!!+btn.dataset.play;
     try{
       stopSound=window.playExample(peer&&second?peer.i:topic.i,!!peer||second,peer&&second?$('#peerStrength').value/100:u);
@@ -448,7 +449,7 @@ function show(){
     $('#controls').insertAdjacentHTML('beforeend','<label id="bAdjust">B · '+(peer.row[4]||'Intensity')+'<input id="peerStrength" type="range" min="0" max="100" value="55"></label>');
     $('#peerStrength').value=startingValue(peer);
     $('#bAdjust').hidden=fixedExample(peer);
-    $('#peerStrength').oninput=()=>dirty=true;
+    $('#peerStrength').oninput=redraw;
   }
   $('#strength').setAttribute('aria-label',$('#adjust span').textContent);
   $('#detail').innerHTML=note?'<details><summary>How this view was made</summary><p>'+note+'</p></details>':'';
@@ -463,9 +464,9 @@ function show(){
   }
   if(study&&!compare&&!peer)$('#detail').innerHTML+='<button id="cross">'+ico('layers-3')+'Compare engines'+ico('arrow-right')+'</button>';
   if($('#compareAO'))$('#compareAO').onclick=()=>navTo('occlusion');
-  if($('#sampleGuide'))$('#sampleGuide').onclick=()=>{camera.guide=!camera.guide;$('#sampleGuide').setAttribute('aria-pressed',String(camera.guide));dirty=true};
+  if($('#sampleGuide'))$('#sampleGuide').onclick=()=>{camera.guide=!camera.guide;$('#sampleGuide').setAttribute('aria-pressed',String(camera.guide));redraw()};
   if($('#cross'))$('#cross').onclick=()=>{shot=standard.includes(study)?s[1]:'gi';a=engine||'blender';b=a==='three'?'cpp':'three';navTo('engines')};
-  dirty=true;
+  redraw();
 }
 $('#tabs').onclick=e=>{
   const el=e.target.closest('[data-engine]');if(!el)return;
@@ -501,11 +502,23 @@ function route(){
   resetExample();setMode(engine?'wipe':'pair');updateMark();renderList();show();audio();
   window.scrollTo(0,0);
 }
+// An open gallery, paused lesson or still image needs no background loop.
+// User input and context restoration each request a single fresh frame.
+const courtyard=$('#explore');
+let pending=0;
+function requestLesson(){
+  if(!pending&&!gallery.active&&!document.hidden&&!courtyard.open)pending=requestAnimationFrame(frame);
+}
+function redraw(){
+  dirty=true;requestLesson();
+}
 function frame(now){
-  requestAnimationFrame(frame);
-  if(gallery.active)return;
+  pending=0;
+  if(gallery.active||document.hidden||courtyard.open)return;
+  const running=animated&&playing&&!engine&&!compare;
+  if(running)requestLesson();
   const dt=(now-last)/1000;
-  if($('#explore').open||!dirty&&(!animated||!playing||document.hidden||dt<.032))return;
+  if(!dirty&&(!running||dt<.032))return;
   if(!engine&&!compare){
     if(animated&&playing&&!dirty)t=(t+Math.min(.1,dt))%12;
     $('#time').value=t;$('#seconds').textContent=t.toFixed(playing?1:2).replace(/(\.\d)0$/,'$1')+'s';
@@ -535,8 +548,10 @@ document.addEventListener('keydown',e=>{
   if(e.key===' '&&animated&&!e.target.closest('button,summary,a')){e.preventDefault();$('#play').click()}
   if(e.key.toLowerCase()==='f')full();
 });
-Atlas.invalidate=()=>{dirty=true;gallery.invalidate()};
-document.addEventListener('atlas3drestored',()=>{dirty=true;gallery.invalidate(true)});
+Atlas.invalidate=()=>{redraw();gallery.invalidate()};
+document.addEventListener('atlas3drestored',()=>{redraw();gallery.invalidate(true)});
+document.addEventListener('visibilitychange',requestLesson);
+courtyard.addEventListener('close',requestLesson);
 window.addEventListener('hashchange',route);
-route();requestAnimationFrame(frame);
+route();
 })();

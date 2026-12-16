@@ -19,6 +19,13 @@ async function firstPaint(browser,width,hash=''){
   const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce'});
   const url=process.env.ATLAS_URL||home;
   const prefix='.work/paint/'+browser.browserType().name()+'-'+width+(hash||'-home');
+  if(hash)await page.addInitScript(()=>{
+    const request=window.requestAnimationFrame;
+    window.requestAnimationFrame=fn=>{
+      window.lastFrameRequest=performance.now();
+      return request.call(window,fn);
+    };
+  });
   let release;
   const gate=new Promise(resolve=>{release=resolve});
   await page.route('**/*',async route=>{
@@ -62,6 +69,14 @@ async function firstPaint(browser,width,hash=''){
       await page.locator('main h1').waitFor();
       assert.equal(await page.locator('main h1').textContent(),'Real-time GI');
       assert.equal(await page.locator('#atlas').isVisible(),false);
+      // A paused lesson should stop scheduling frames, then wake on input.
+      const idle=()=>page.waitForFunction(()=>performance.now()-lastFrameRequest>140,null,{polling:50,timeout:5000});
+      await idle();
+      const picture=()=>page.locator('#stage canvas').last().evaluate(c=>c.toDataURL('image/jpeg'));
+      const before=await picture();
+      await page.locator('#strength').fill('5');
+      await idle();
+      assert.ok((await picture())!==before,'Paused scene redraws on input');
     }else{
       await page.locator('.prism-still').waitFor({state:'detached',timeout:20000});
       await page.locator('.sculpture canvas').waitFor();
