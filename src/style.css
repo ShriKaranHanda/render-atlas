@@ -163,7 +163,7 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
 }
 @media(max-width:860px){
  :root{--sidebar:min(305px,90vw);--head:56px}
- main{margin-left:0}aside{transform:translateX(-100%)}
+ main{margin-left:0;transition:none}aside{transform:translateX(-100%)}
  #close{position:absolute;display:flex;right:10px;top:12px}
  .open aside{transform:none}.open #veil{display:block;position:fixed;inset:0;background:#0009;z-index:9}
  #logo{font-size:19px}#toggle{margin-left:-7px}
@@ -407,4 +407,14 @@ dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
  #studio.aoMode #choices #aoExtra{flex:auto}
  #studio.aoMode #choices:has(#aoA) label{flex:1 0 41%}
  #studio.aoMode #choices button{flex:1 0 40%}
+}
+#choices:has(#aoLesson){flex-wrap:wrap;gap:10px;justify-content:space-between}
+#choices label:has(#aoLesson){flex:0 0 auto}
+#aoLesson{min-width:145px}
+#aoPlate{display:flex;gap:3px;padding:3px;background:#1c1d20;border:1px solid var(--border);border-radius:8px}
+#aoPlate button{font-size:12px;padding:6px 12px;height:29px;color:var(--muted)}
+#aoPlate [aria-pressed=true]{background:#354842;color:#b2f4d1}
+@media(max-width:605px){
+ #choices label:has(#aoLesson),#aoPlate{flex:1 0 100%}
+ #aoLesson,#aoPlate button{flex:1}
 }

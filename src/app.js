@@ -40,7 +40,7 @@ const fixed={
   8:[3,5,6,7,8,9,10,11,12,13,14,15],9:[0,1,2,3,4,5,6,8,9,10,13,17,18,20,21,22,24,26],
   11:[4],15:[2,3,4,5,6,7]
 };
-function staticScene({c,i}){return c===4|| (c===5?i!==25:!!fixed[c]?.includes(i))}
+function staticScene({c,i}){return c===4||(c===1&&Object.hasOwn(Atlas.desk.names,i))|| (c===5?i!==25:!!fixed[c]?.includes(i))}
 let peer=null,animated=true,previousEngine='';
 let explanation=false,desk=false,mask=false,measure=false,zoom=false,crop='Desk',leftAO='ssao',rightAO='gtao',extraAO='hbao';
 let lensX=480,lensY=270,peerStrength=.55;
@@ -158,7 +158,8 @@ document.onfullscreenchange=()=>{$('#full').innerHTML=ico(document.fullscreenEle
 $('#play').onclick=()=>setPlay(!playing);
 $('#time').oninput=e=>{setPlay(false);t=+e.target.value;dirty=true};
 $('#strength').oninput=e=>{u=+e.target.value/100;dirty=true};
-$('#reset').onclick=()=>{u=.55;t=0;dirty=true;$('#strength').value=55;if(peer){peerStrength=.55;$('#peerStrength').value=55}lensX=480;lensY=270;setSplit(50)};
+function startingValue(){return explanation&&ao.theory[topic.id] ? .20 : .55}
+$('#reset').onclick=()=>{u=startingValue();t=0;dirty=true;$('#strength').value=u*100;if(peer){peerStrength=u;$('#peerStrength').value=Math.round(100*u)}lensX=480;lensY=270;setSplit(50)};
 function stop(){
   clearTimeout(timeout);stopSound?.();stopSound=null;
   all('#listen button').forEach(el=>{el.classList.remove('selected');el.firstElementChild.innerHTML=ico('play')})
@@ -187,7 +188,7 @@ function comparison(){
 }
 function changePeer(item){
   stop();if(!peer)previousEngine=engine;peer=item;
-  engine=peer?'':previousEngine;peerStrength=.55;
+  engine=peer?'':previousEngine;peerStrength=explanation&&ao.theory[topic.id]?u:.55;
   t=0;zoom=false;updateDesk();setMode(desk?'grid':peer||!engine?'pair':'wipe');setSplit(50);show();audio()
 }
 function topicChoice(){
@@ -287,6 +288,17 @@ function engineTabs(){
   }
   return [...available,''].map(k=>'<button data-engine="'+k+'" aria-pressed="'+(engine===k)+'">'+(k?'<i class="'+k+'"></i>':ico('sliders-horizontal'))+(renderer[k]||'Adjustable')+'</button>').join('')
 }
+function aoMethods(){
+  $('#choices').innerHTML=select('aoLesson','Method',ao.theory,topic.id)+'<div id="aoPlate" role="group" aria-label="Sample overlay background"></div>';
+  $('#aoLesson').onchange=e=>navTo(e.target.value+'/explain');
+  const bar=$('#aoPlate');
+  bar.innerHTML=[['scene','Scene'],['depth','Depth'],['mask','AO only']].map(([id,title])=>'<button data-plate="'+id+'" aria-pressed="'+(id===ao.plate)+'">'+title+'</button>').join('');
+  bar.onclick=e=>{
+    const el=e.target.closest('[data-plate]');if(!el)return;
+    ao.plate=el.dataset.plate;dirty=true;
+    for(let b of bar.children)b.setAttribute('aria-pressed',el===b);
+  }
+}
 function show(){
   const still=compare||!!engine||desk,s=sets[study],active=view(topic);
   studio.classList.toggle('still',still);studio.classList.toggle('lab',compare);
@@ -336,7 +348,13 @@ function show(){
       if(study==='gi'&&engine!=='three')labels=['Direct only','Global illumination'];
     }else{
       $('#adjust span').textContent=active.control;
-      if(explanation)$('#watch').textContent=tip;
+      if(explanation){
+        $('#watch').textContent=tip;
+        if(ao.theory[topic.id]){
+          aoMethods();
+          note='The left panel replays camera samples or ray endpoints from the C++ renders. Its percentage includes filtering and the chosen AO strength. The right panel uses one simplified vertical edge to explain the principle. Depth shows nearer surfaces in lighter gray.'
+        }
+      }
       else $('#watch').textContent=active.note||'';
       if([10,16].includes(topic.c))note=topic.c===16?'Timing and workload examples are simulated.':'These examples use simplified sampling and filters to explain reconstruction. No vendor SDK is running.'
     }
@@ -380,6 +398,7 @@ function route(){
   compare=id==='engines';
   if(!compare)topic=flat.find(item=>item.id===id)||flat[0];
   topic=topic||flat[0];
+  const carryPoint=explanation&&step==='explain'&&ao.theory[prev?.id]&&ao.theory[topic.id];
   const same=prev===topic&&!compare&&explanation!==(step==='explain');
   explanation=!compare&&step==='explain';
   if(!same){peer=null;crop='Desk';mask=measure=false;Atlas.meter.reset()}
@@ -395,13 +414,13 @@ function route(){
   const g=groups[topic.c];
   if(typeof lib==='number')lib=topic.c;
   document.body.classList.toggle('comparing',compare);
-  const title=compare?'Compare engines':topic.name;
+  const title=compare?'Compare engines':topic.id==='2-23'?'Horizon-Based Occlusion (HBAO)':topic.name;
   $('h1').textContent=title;document.title=title+' · Render Atlas';
   $('#crumb').innerHTML=compare?ico('arrow-left')+'Back to lessons':'<strong>'+g.title+'</strong>'+ico('chevron-right')+'<span>'+pad(topic.i+1)+' of '+pad(g.lessons.length)+'</span>'+ico('chevron-down');
   $('#crumb').onclick=()=>compare?navTo(topic.id):showGroup(topic.c);
   $('#foot').innerHTML=compare?'':'<button>'+ico('arrow-right')+'Next topic <strong>'+flat[(flat.indexOf(topic)+1)%flat.length].name+'</strong></button>';
   if($('#foot button'))$('#foot button').onclick=()=>move(1);
-  $('#strength').value=55;t=0;u=peerStrength=.55;lensX=480;lensY=270;
+  u=carryPoint?u:startingValue();$('#strength').value=Math.round(100*u);t=0;peerStrength=u;lensX=480;lensY=270;
   setPlay(!matchMedia('(prefers-reduced-motion: reduce)').matches);
   setSplit(50);setMode(desk?'grid':engine?'wipe':'pair');updateMark();renderList();show();audio();
   window.scrollTo(0,0)
