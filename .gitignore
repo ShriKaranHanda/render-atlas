@@ -9,3 +9,5 @@ dist/
 .dev.vars*
 playwright-report/
 test-results/
+
+Showcase/*.mp4
