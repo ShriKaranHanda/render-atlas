@@ -121,6 +121,7 @@
     opacity(alpha,()=>c.drawImage(grid,x-width/2,y-height/2,width,height))
   }
   c.font='670 129px Inter';c.letterSpacing='-7.095px'
+  const tagline='345 interactive lessons in graphics and game development.'
   const lockup=cx-(187.5+c.measureText('Render Atlas').width)/2
   function endTitle(t,start,background=true){
     const age=t-start
@@ -131,7 +132,7 @@
     }
     const a=rise(age,.02,.52),b=rise(age,.18,.65),d=rise(age,.32,.72)
     opacity(a,()=>{brand(lockup,411+(1-a)*70,150)})
-    opacity(b,()=>drawText('345 interactive lessons. Free and open source.',cx,585+(1-b)*35,48,510,'#dfe4e9','center',-.026))
+    opacity(b,()=>drawText(tagline,cx,585+(1-b)*35,48,510,'#dfe4e9','center',-.026))
     opacity(d,()=>drawText('ratlas.shrikaranhanda.com',cx,710+(1-d)*42,62,620,mint,'center',-.04))
   }
   function lightHook(t){
@@ -157,7 +158,15 @@
     if(j===13)clock=f*2.4
     if(j===14)clock=f*3.4
     const img=lesson(id,1,clock,u)
-    cover(img,0,0,W,H,1.02+.06*f,.52,.45)
+    if(j===15){
+      // Leave the chart's final row clear of our chapter title.
+      c.drawImage(img,0,-115,W,H)
+      shade(783,965,'#06090d00','#06090d')
+      rect(0,965,W,115,'#06090d')
+    }else{
+      const zoom=j===4?1.16+.055*f:1.02+.06*f
+      cover(img,0,0,W,H,zoom,.52,j===4 ? .08 : .45)
+    }
     shade(615,H,'#05080c00','#06090de8')
     if(j===4||j===9||j===15)shade(826,H,'#06090d00','#06090d')
     drawText(two(j+2)+'   /   17',84,872,29,670,mint,'left',.075)
@@ -172,7 +181,6 @@
       const x=k*640,slide=rise(a,.14*k,.14*k+.52),z=1.43-.15*clamp(a/5)
       const y=Math.round((1-slide)*H)
       clip(x,y,640,H,()=>cover(Atlas.photo(key+'-gi'),x,y,640,H,z,.285+.31*curve((a-1.9)/1.91),.43))
-      shade(0,350,'#0b0d111a','#0b0d1100')
     }
     shade(0,326,'#060911c7','#06091100')
     shade(630,H,'#05080c00','#05080cdb')
@@ -273,12 +281,12 @@
     c.restore()
   }
   const cam=[
-    [0,1,.5,.5],[.42,1.24,.86,.47],[1.84,1.26,.84,.46],[2.4,1.54,.46,.19],
-    [3.32,1.54,.46,.19],[4,1.83,0,0],[5.16,1.9,0,.02],[5.75,1.28,.87,.43],
-    [7.3,1.31,.91,.47],[7.96,1.28,0,1],[8.45,1.2,.5,.44],[10.29,1.31,.51,.37],
+    [0,1,.5,.5],[.42,1.24,.86,.355],[1.84,1.26,.84,.342],[2.4,1.54,.46,.19],
+    [3.32,1.54,.46,.19],[4,1.83,0,0],[5.16,1.9,0,.02],[5.75,1.28,.87,.258],
+    [7.3,1.31,.91,.273],[7.96,1.28,0,1],[8.45,1.2,.5,.44],[10.29,1.31,.51,.37],
     [10.84,1.23,.51,1],[11.56,1.23,.51,1],[12,1.03,.7,.05],
-    [12.64,1.85,0,0],[13.75,1.9,0,.03],[14.43,1.34,.96,.48],
-    [15.13,1.39,.98,.52],[15.63,1.23,.86,.60],[16.35,1.43,.95,.5],[16.82,1.43,.95,.50],
+    [12.64,1.85,0,0],[13.75,1.9,0,.03],[14.43,1.34,.86,.25],
+    [15.13,1.39,.84,.24],[15.63,1.23,.86,.36],[16.35,1.43,.835,.22],[16.82,1.43,.835,.22],
     [17.47,1,.5,.5],[18.05,1,.5,.5]
   ]
   const cues=[
@@ -347,7 +355,12 @@
     }
     const face=Math.floor((n-169)/44),k=(n-169)%44,i=k%11,j=Math.floor(k/11)
     const r=face%2,z=Math.floor(face/2)
-    return [2+16*r+i*16/11,14+10*z+9*r+(1-r*2)*9*i/11+(z?-.72:1.5)*j,16/11,(1-r*2)*9/11,0,z?-.72:1.5,z+1]
+    const x=2+16*r+i*16/11,y=14+10*z+9*r+(1-r*2)*9*i/11
+    if(z){
+      const taper=(r?11-i:i)/11
+      return [x,y+(.75*j-3)*taper,16/11,(1-r*2)*(6+.75*j)/11,0,.75*(r?taper:taper+1/11),2]
+    }
+    return [x,y+1.5*j,16/11,(1-r*2)*9/11,0,1.5,1]
   }
   function assemble(t){
     const fade=step(t,26.32,26.85),w=sheetWidth/cols,h=w*th/tw
@@ -370,7 +383,7 @@
     opacity(fade,()=>logo(X,Y,S*36))
     const b=rise(t,26.81,27.39),d=rise(t,26.99,27.52),a=rise(t,27.15,27.65)
     opacity(b,()=>drawText('Render Atlas',lockup+187.5+(1-b)*55,413,129,670,white,'left',-.055))
-    opacity(d,()=>drawText('345 interactive lessons. Free and open source.',cx,583+(1-d)*25,48,510,'#dfe4e9','center',-.026))
+    opacity(d,()=>drawText(tagline,cx,583+(1-d)*25,48,510,'#dfe4e9','center',-.026))
     opacity(a,()=>drawText('ratlas.shrikaranhanda.com',cx,710+(1-a)*40,62,620,mint,'center',-.04))
   }
   async function speedrun(t){

@@ -59,6 +59,10 @@ npm run build
 node engines/preview.mjs
 ```
 
+## Showcase videos
+
+The [film project](films/README.md) records the real controls and scenes, synthesizes music and renders three short MP4s. The local player lets you switch between the section tour, the continuous comparison slider and the walkthrough.
+
 ## License
 
 The original code, lessons, scenes and renders are available under the [MIT License](LICENSE). The bundled Inter font, Lucide icons and Three.js library retain their [own licenses and notices](assets/licenses.txt).
