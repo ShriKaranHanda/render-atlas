@@ -50,8 +50,10 @@
       <div id="controls">
         <div id="player"><button id="play" title="Play or pause (Space)"></button><input type="range" id="time" aria-label="Time in seconds" min="0" max="12" step=".01" value="0"><output id="seconds"></output></div>
         <label id="adjust"><span></span><input type="range" min="0" max="100" value="55" id="strength"><button id="reset" data-ico="rotate-ccw" title="Reset scene" aria-label="Reset scene" type="button"></button></label>
-        <div id="still"><span data-ico="move-horizontal"></span><span id="tip"></span></div>
-        <div id="credit"></div>
+        <div id="caption">
+          <div id="credit"></div>
+          <div id="still"><span data-ico="move-horizontal"></span><span id="tip"></span></div>
+        </div>
       </div>
       <div id="listen"></div>
     </div>
@@ -71,7 +73,7 @@
 <dialog id="explore" aria-labelledby="liveTitle">
   <div class="exploreBar"><h2 id="liveTitle">Courtyard · Live Three.js</h2><button id="restore">Reset</button><button id="closeLive" aria-label="Close live view" data-ico="x"></button></div>
   <div id="viewport" tabindex="0" aria-label="3D courtyard. Drag or press the arrow keys to move the camera.">Opening WebGL…</div>
-  <p>Drag to orbit. Change the sun height to move the shadows. Warm fill simulates bounced light and cube cameras capture the reflections.</p>
+  <p>Drag to look around. Move the sun to change the shadows. Try Roughness to blur the window reflected in the middle ball.</p>
   <div id="tweaks"></div>
 </dialog>
 <script src="src/data.js"></script>

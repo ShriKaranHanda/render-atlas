@@ -7,28 +7,84 @@ $('#sprite').innerHTML='<svg>'+symbols+'</svg>';
 for(const e of all('[data-ico]'))e.innerHTML=ico(e.dataset.ico);
 const groups=terms.map(([title,...names],c)=>({title,lessons:names.map((name,i)=>({c,i,name,id:(c+1)+'-'+(i+1),row:Atlas.groups[c].rows[i]}))}));
 const flat=groups.flatMap(g=>g.lessons);
+// The first suggested comparison should answer a likely question about the topic.
+// These use the existing comparison menu and never change the order of the lessons.
+const related=[
+  ['1-2 1-3','Move the lamp. Does the patch of light follow it or stay on the floor?'],
+  ['1-4 1-5','A lightmap stores light on a surface. A probe stores it at a point that moving objects can visit.'],
+  ['1-6 1-7','Look at the dots in the room. A grid gives them places to measure. DDGI also updates their readings.'],
+  ['1-9 1-10','Look at the walls. Surfels sit on surfaces. Voxels divide space into cubes.'],
+  ['1-11 1-12','Narrow the camera view. Can the floor still pick up the red wall’s color?'],
+  ['1-28 1-29','One question is whether you can see the lamp. The other is whether the light looks like it came from that lamp.'],
+  ['1-34 1-35','Move the sliders. One method groups lights by screen position. The other also considers depth.'],
+  ['2-5 2-6','Compare the base of the block with the far end of its shadow. Does the softness change with distance?'],
+  ['2-15 2-16 2-17','Look at the marks near the gold point. They show different ways of estimating the same contact shade.'],
+  ['2-18 2-19','Compare the thin rays with the wide cones. How much space does each check cover?'],
+  ['3-1 3-7','Shrink both camera frames. Which method can still find the gold lamp outside the picture?'],
+  ['3-3 3-4','A probe is a place to take a picture. The capture is the picture it keeps.'],
+  ['4-11 4-12','Look at the stripes on each ball. Cleaning up one picture gets trickier when the object moves between pictures.'],
+  ['5-4 5-9','Turn both sliders up. Which effect actually changes the outside edge?'],
+  ['5-7 5-40','A height map shows how high each spot is. A curvature map shows where the shape bends.'],
+  ['5-13 5-14','Look at the border between blue and gold. One material can cover another or gradually mix into it.'],
+  ['5-23 5-25','Both let light through. Can you also see a clear pattern through the material?'],
+  ['5-35 5-36','Compare a stripe projected over flat panels with one fitted around a corner.'],
+  ['6-1 6-2','Increase both distances. One method simplifies a single object. The other simplifies a whole group.'],
+  ['6-6 6-7','Read the labels above the trees. Where does the tree count come from? How many drawing instructions are sent?'],
+  ['6-19 6-20','Look at trees inside the white lines. A wall can hide a tree even when it is in the camera’s field of view.'],
+  ['7-2 7-3','Look at the blue across the whole sky, then at the pale glow around the sun.'],
+  ['7-5 7-6','One slider moves the top of the mist. The other changes how quickly the mist thins as you climb.'],
+  ['8-5 8-10','Look below the waterline. Refraction shows the part of the post underwater. Reflection shows a copy of the part above water.'],
+  ['9-2 9-3','The green dots show points that move. The gold marks show where leaves turn.'],
+  ['10-14 10-15','Depth of field describes what stays sharp. Bokeh describes how the blurry parts look.'],
+  ['10-16 10-17','Watch the stairs behind the moving ball. Does the background blur too?'],
+  ['11-1 11-6','Watch the dots. TAA collects them over several pictures. MSAA checks them together in one picture.'],
+  ['11-3 11-13','Super resolution adds detail within a picture. Frame generation adds pictures between existing ones.'],
+  ['11-4 11-11','FSR 2 needs to know which way the ship moved. Look at the arrows that supply that information.'],
+  ['11-5 11-12','A game can draw fewer pixels during a busy scene. Upscaling helps fill the screen again.'],
+  ['12-3 12-4','Watch the chest. What moves when the arm alone cannot reach the target?'],
+  ['12-6 12-8','Pause and change the speed. The gold box picks one move. The green bars mix nearby moves.'],
+  ['13-8 13-9','Fracture decides where the cuts go. Destruction lets the pieces break loose and fall.'],
+  ['14-1 14-8','Watch the gold diamond. Compare a brief pause on contact with an immediate burst of sparks.'],
+  ['14-5 14-6','Watch when Jump lights up. One press comes a little late, the other a little early.'],
+  ['14-13 14-14','Watch just before the ball starts and just after it stops.'],
+  ['15-1 15-2','Listen on headphones. Compare a sound traveling side to side with a sound circling your head.'],
+  ['16-9 16-10','Which details simply furnish the lookout? Which suggest something happened here?'],
+  ['17-5 17-6','Look for the red bars. Reusing work helps on the second visit. Doing it at load time can help on the first.']
+].map(([ids,hint])=>({ids:ids.split(' '),hint}));
+const pairFor=item=>related.find(group=>group.ids.includes(item.id));
+function suggestedTopic(item){
+  const ids=pairFor(item)?.ids;
+  if(ids)return flat.find(x=>x.id===ids[(ids.indexOf(item.id)+1)%ids.length]);
+  const lessons=groups[item.c].lessons;
+  return lessons[(item.i+1)%lessons.length];
+}
+const defaults={'1-40':33,'1-42':85,'2-4':26,'5-9':72,'10-9':83};
+const startingValue=item=>defaults[item.id]??55;
+// The height map itself is the first image in its lesson.
+const exampleSide=item=>item.id==='5-7'?0:1;
+const momentIn=text=>text.match(/\b(\d+(?:\.\d+)?) s\b/);
 const renderer={blender:'Blender',three:'Three.js',cpp:'C++'};
 const info={
-  blender:'Blender Cycles traces light paths. The plaster has a fine bump texture and the image uses AgX unless a different transform is shown.',
-  three:'Three.js rasterizes the scene in WebGL. Shadow maps and local cube captures supply shadows and reflections. Warm fill lights approximate indirect light.',
-  cpp:'The standalone C++ tracer uses a triangle BVH, diffuse bounces, a simplified metal reflection model and a small edge-aware filter. Some grain remains.'
+  blender:'Blender Cycles follows rays through the room. Light can bounce off the floor and walls. The plaster has a fine texture.',
+  three:'This Three.js scene uses extra lights to imitate bounced light. It uses saved views of the room for reflections.',
+  cpp:'This small C++ program traces rays on the computer’s main processor. It simplifies the metals and smooths some of the grain.'
 };
 const sets={
-  gi:['direct','gi','Direct only','With GI','Look at the underside of the white knot and the wall above the steps. Light reflecting from the floor and red wall warms both shaded areas.'],
-  bounce:['once','gi','One bounce','Five bounces','Look deep into the stairwell. Extra bounces carry light farther around the corner.'],
-  sun:['sky','gi','Sky only','Sky + sun','Look for the window frame on the wall and floor. The sun adds crisp directional shadows over soft sky light.'],
-  shadow:['hard','soft','Hard shadows','Soft shadows','Follow the shadow of the window frame across the floor. A wider light source gives the shadow a softer edge.'],
-  metal:['matte','gi','Dielectric','Metal','The center ball changes from a pale nonmetal to polished metal. Its surface color gives way to a clear reflection of the room.'],
-  gloss:['gi','rough','Polished','Rough','Find the reflected window in the center sphere. Rougher metal spreads one clear reflection into a wide patch of light.'],
-  noise:['noisy','denoised','2 samples','Denoised','Compare the dark wall and thin pedestal grooves. Denoising removes grain, but the fine grooves can get smoothed away.'],
-  tone:['standard','gi','Standard','AgX','The wall and sunlit grooves retain brighter detail under the AgX transform and contrast look.'],
-  film:['standard','filmic','Standard','Filmic','Look for the gradual transition into white on the bright sculpture and the reduced contrast in the room.'],
-  focus:['gi','dof','Deep focus','Shallow focus','The steps behind the center sphere soften as the aperture opens. The sphere stays near the focus distance.'],
-  ev:['gi','bright','Reference','+1.5 stops','The whole frame gets brighter, including the shadows. The location and shape of the sun patch stay fixed.']
+  gi:['direct','gi','Direct light','Light bounces','Look under the white knot. The red wall and floor bounce warm light into the dark curves in B.'],
+  bounce:['once','gi','One bounce','Up to five bounces','Find the top of the stairs. Each extra bounce lets more light reach around the corner in B.'],
+  sun:['sky','gi','Sky only','Sky and sun','Look on the floor in B. Sunlight through the window adds long shadows that all point the same way.'],
+  shadow:['hard','soft','Small light','Wide light','Follow the window’s shadow across the floor. The wider light in B gives the shadow a fuzzy edge.'],
+  metal:['matte','gi','Pale nonmetal','Polished metal','Look at the middle ball. In B you can pick out the window and the walls in its shiny metal surface.'],
+  gloss:['gi','rough','Polished','Rough','Find the window reflected in the middle ball. The clear rectangle in A spreads into a soft patch in B.'],
+  noise:['noisy','denoised','Grainy picture','Cleaned picture','Look at the dark wall. B smooths away the speckles. Check the fine grooves below the knot to see how much detail survives.'],
+  tone:['standard','gi','Standard','AgX','Look at the brightest parts of the white knot. B shows more shades of white, so it’s easier to see the curves.'],
+  film:['standard','filmic','Standard','Filmic','Look at the bright side of the sculpture. In B it fades more gently into white and the whole room looks softer.'],
+  focus:['gi','dof','More in focus','Less in focus','Look at the edges of the stairs in B. The steps soften behind the shiny ball, which stays sharp.'],
+  ev:['gi','bright','Starting exposure','Brighter by 1.5 stops','The camera brightens the whole picture in B. Even the shadows brighten, but they stay in the same place.']
 };
 const studies={'1-1':'gi','1-13':'bounce','1-22':'sun','2-11':'shadow','3-7':'metal','3-10':'gloss','4-5':'gi','4-6':'metal','4-7':'shadow','4-10':'gi','4-11':'noise','5-2':'metal','5-27':'gloss','10-2':'tone','10-4':'film','10-5':'tone','10-9':'ev','10-14':'focus'};
 const standard=['gi','sun','shadow','metal','gloss','bounce'];
-const views={gi:'Full lighting',direct:'Direct lighting',once:'Single bounce',sky:'Sky light',hard:'Hard shadows',soft:'Soft shadows',matte:'Pale dielectric',rough:'Rough metal'};
+const views={gi:'Full lighting',direct:'Direct lighting',once:'Single bounce',sky:'Sky light',hard:'Hard shadows',soft:'Soft shadows',matte:'Pale nonmetal',rough:'Rough metal'};
 const mobile=()=>matchMedia('(max-width: 860px)').matches;
 const sidebar=$('#sidebar'),list=$('#list'),query=$('#query'),stage=$('#stage'),studio=$('#studio');
 let saved=new Set();try{saved=new Set(JSON.parse(localStorage.getItem('atlasSaved')||'[]'))}catch{}
@@ -65,7 +121,14 @@ function renderList(reset=false){
   const old=list.scrollTop,q=query.value.trim().toLowerCase(),home=lib==='home'&&!q;
   let title='',items;
   if(q){
-    items=flat.filter(x=>q.split(/\s+/).every(w=>(x.name+' '+groups[x.c].title).toLowerCase().includes(w)));
+    const words=q.split(/\s+/);
+    const found=[],examples=[];
+    for(const item of flat){
+      const title=(item.name+' '+groups[item.c].title).toLowerCase();
+      if(words.every(w=>title.includes(w)))found.push(item);
+      else if(words.every(w=>(title+' '+item.row[0].toLowerCase()).includes(w)))examples.push(item);
+    }
+    items=found.concat(examples);
     title=items.length+(items.length===1?' result':' results');
   }else if(home)title='Categories';
   else if(lib==='saved'){items=flat.filter(x=>saved.has(x.id));title='Saved topics'}
@@ -145,7 +208,7 @@ function showClue(text){
   const clue=$('#watch');
   clue.textContent=text;
   if(!animated||peer)return;
-  const at=text.match(/\b(\d+(?:\.\d+)?) s\b/);
+  const at=momentIn(text);
   if(!at)return;
   const button=document.createElement('button');
   button.type='button';
@@ -157,7 +220,14 @@ function showClue(text){
   clue.replaceChildren(text.slice(0,at.index),button,text.slice(at.index+at[0].length));
 }
 $('#strength').oninput=e=>{u=+e.target.value/100;dirty=true};
-$('#reset').onclick=()=>{u=.55;t=0;dirty=true;$('#strength').value=55;if(peer)$('#peerStrength').value=55;setSplit(50)};
+function resetExample(){
+  $('#strength').value=startingValue(topic);u=startingValue(topic)/100;
+  if(peer)$('#peerStrength').value=startingValue(peer);
+  t=0;
+  if(!playing&&!compare)t=Number(momentIn(topic.row[1])?.[1]||0);
+  dirty=true;setSplit(50);
+}
+$('#reset').onclick=resetExample;
 function stop(){
   clearTimeout(timeout);stopSound?.();stopSound=null;
   all('#listen button').forEach(el=>{el.classList.remove('selected');el.firstElementChild.innerHTML=ico('play')})
@@ -193,20 +263,34 @@ function topicChoice(){
 }
 function show(){
   const still=compare||engine!=='', s=sets[study];
+  if(!compare){
+    const relatedGroup=pairFor(topic);
+    $('#def').textContent=!peer?topic.row[0]:relatedGroup?.ids.includes(peer.id)?relatedGroup.hint:
+      'Each side shows a different topic. Try its slider and compare what changes.';
+  }
   studio.classList.toggle('still',still);studio.classList.toggle('lab',compare);
   animated=!still&&(!staticScene(topic)||(peer&&!staticScene(peer)));
   studio.classList.toggle('fixed',!still&&!animated);
   if(peer)topicChoice();else if(compare)comparison();else $('#choices').innerHTML='';
   let labels=topic.row.slice(2,4),watch=topic.row[1],paths=[],note='';
   if(peer){
-    labels=[topic.row[3],peer.row[3]];
+    labels=[topic,peer].map(item=>item.row[2+exampleSide(item)]);
     watch='';
     $('#tabs').innerHTML='<strong>'+ico('orbit')+'Two illustrations</strong>';
     $('#adjust span').textContent='A · '+(topic.row[4]||'Intensity');
-    note='Both illustrations show the B state of their lesson, with the same clock. Each slider changes the labeled property in one view.';
+    note='Each picture shows the example from its own lesson. If both are moving, they use the same clock.';
   }else if(compare){
     paths=[a+'-'+shot,b+'-'+shot];labels=[renderer[a],renderer[b]];
-    const tips={gi:'Check the shadows under the pedestals, then the tint on the stairs. The two path tracers collect real bounce light. The WebGL version uses placed fill lights.',rough:'Look at how much detail survives in the reflection. Roughness models and environment filtering vary by renderer.',sky:'No sun reaches the room. Compare how each renderer handles ambient fill in the corners.',soft:'Look along the floor. The tracers sample a wider sun, while the WebGL renderer widens the shadow filter.',hard:'Check shadow edges on the pedestal and floor. A shadow map has finite resolution. The ray tracers test visibility along individual rays.',direct:'Compare the cool shadows and window reflection. The path tracers allow sky and sun lighting with no diffuse bounces. Three.js uses a cool hemisphere fill.',once:'The path tracers allow one bounce. Three.js uses a reduced warm fill as a visual proxy.',matte:'Compare the bright spot on the white sphere. The C++ tracer simplifies nonmetals to perfectly diffuse surfaces.'};
+    const tips={
+      gi:'Compare the color under the knot and on the stairs. Blender and C++ bounce light. Three.js imitates that glow with extra lights.',
+      rough:'Find the bright patch on the metal ball. How much of the window can you still make out in each version?',
+      sky:'With the sun off, look at the corners and the steps. Which areas still pick up light from the sky?',
+      soft:'Look at the soft shadow on the floor. Blender and C++ use a wider sun. Three.js blurs the shadow edge.',
+      hard:'Look closely at the thin shadow lines on the floor. Compare how sharply each picture draws their edges.',
+      direct:'Look at the cool shadows and the bright window reflected in the ball. The warm glow from the walls is missing.',
+      once:'Look at the wall beside the stairs. Blender and C++ allow one bounce. Three.js uses a weaker warm light to imitate it.',
+      matte:'Compare the bright patch on the pale ball. The C++ example leaves shiny reflections off nonmetal surfaces.'
+    };
     watch=tips[shot];note=info[a]+' '+info[b];
     $('#tabs').innerHTML='<strong>Courtyard</strong>';
   }else{
@@ -215,34 +299,48 @@ function show(){
     if(still){
       paths=s.slice(0,2).map(v=>engine+'-'+v);labels=s.slice(2,4);watch=s[4];note=info[engine];
       if(engine==='three'&&(study==='gi'||study==='bounce')){
-        labels=study==='gi'?['Cool fill','Warm bounce proxy']:['Reduced fill','Full fill'];
-        watch='This Three.js scene uses warm fill lights to mimic the bounce. Compare the flat shading around the steps with the traced versions in Blender and C++.';
+        labels=study==='gi'?['No warm light','Warm light added']:['Less warm light','More warm light'];
+        watch='Look at the steps in B. This Three.js scene uses extra warm lights to imitate the color that bounces off the walls.';
       }
-      if(engine==='three'&&study==='shadow'){labels=['Narrow filter','Wide filter'];watch='Here the WebGL shadow map uses a wider filter to blur the edges. Compare with the larger sun used by the tracers.'}
-      if(engine==='three'&&study==='sun')labels=['Sky fill','Sky + sun'];
-      if(topic.id==='4-10')watch='Both images are path traced. Allowing diffuse paths to continue after the first surface adds warmth to the stairs and the knot. Select Illustration to trace the paths.';
-      if(['3-7','4-6'].includes(topic.id))watch='The central ball switches to metal so its reflection is easier to inspect. Find the window and gold sphere in it. The tracers follow reflected rays, while Three.js samples a cube capture.';
-      if(study==='gi'&&engine!=='three')labels=['Direct only','Global illumination'];
+      if(engine==='three'&&study==='shadow'){
+        labels=['Sharp edge','Soft edge'];
+        watch='Look at the shadows crossing the floor. This Three.js scene softens their edges by mixing nearby shadow readings.';
+      }
+      if(engine==='three'&&study==='sun')labels=['Sky light','Sky and sun'];
+      if(topic.id==='4-10')watch='Both pictures use path tracing. In B, longer paths pick up more warm color from the walls. Look under the knot.';
+      if(['3-7','4-6'].includes(topic.id)){
+        watch=engine==='three'?'Find the window in the metal ball. Three.js uses a saved view of the room for this reflection.':
+          'In B the ball is metal. Look for the window in its surface. Rays bounce off the ball to find what it reflects.';
+      }
     }else{
-      $('#adjust span').textContent=topic.row[4]||'Intensity';
-      if([10,16].includes(topic.c))note=topic.c===16?'These timings and workloads are illustrative examples.':'The diagrams use simplified sampling and filters to explain reconstruction. No vendor SDK is running.';
+      $('#adjust span').textContent=topic.row[4];
+      if(topic.c===16)note='The timings and amounts of work are examples. They aren’t measurements of your computer.';
+      if(topic.c===10)note=topic.i>=1&&topic.i<=4?
+        'The upscaling lessons share one illustration. B draws the ship with more pixels to show the goal. These pictures cannot tell you which tool works best.':
+        'The ship and the magnified wing use simplified examples of how a game draws individual pixels or whole pictures.';
+      if(topic.c===1&&topic.i>=14&&topic.i<=16)note='All three examples use the same contact shade. The marks by the gold point show different ways of checking the scene. The slider changes the checks in the diagram.';
+      if(topic.id==='4-1')note='The moving dots illustrate the idea. Their speeds are illustrative and don’t measure real hardware.';
     }
   }
   all('.pane label').forEach((e,j)=>{e.innerHTML='<b>'+('AB'[j])+'</b>'+labels[j]});
   if(still)imgs.forEach((e,j)=>{e.src=Atlas.src(paths[j]);e.alt=labels[j]+' courtyard render'});
-  $('#credit').textContent=compare?'Matched geometry and camera':({blender:'Blender · Cycles',three:'Three.js · WebGL',cpp:'C++ · CPU path tracer'})[engine]||'';
+  $('#credit').textContent=compare?'Same camera and objects':({blender:'Blender · Cycles',three:'Three.js · WebGL',cpp:'C++ · CPU path tracer'})[engine]||'';
+  // Keep the clue next to the picture, even on a short laptop screen.
+  if(still)$('#controls').prepend($('#guide'));
+  else studio.after($('#guide'));
   showClue(watch);
   $('#guide h2').textContent=peer?'Compare the two concepts':!compare&&topic.c===14?'What to listen for':'What to look for';
   $('#bAdjust')?.remove();
   if(peer){
     $('#watch').innerHTML=[topic,peer].map((o,j)=>'<span><strong>'+('AB'[j])+' · '+o.name+'</strong> '+o.row[0]+'</span>').join('');
     $('#controls').insertAdjacentHTML('beforeend','<label id="bAdjust">B · '+(peer.row[4]||'Intensity')+'<input id="peerStrength" aria-label="Second topic setting" type="range" min="0" max="100" value="55"></label>');
+    $('#peerStrength').value=startingValue(peer);
     $('#peerStrength').oninput=()=>dirty=true;
   }
   $('#detail').innerHTML=note?'<details><summary>How this view was made</summary><p>'+note+'</p></details>':'';
   if(!compare&&!peer){
     $('#detail').innerHTML+='<button id="topicsCompare">'+ico('columns-2')+'Compare topics</button>';
-    $('#topicsCompare').onclick=()=>changePeer(groups[topic.c].lessons[(topic.i+1)%groups[topic.c].lessons.length]);
+    $('#topicsCompare').onclick=()=>changePeer(suggestedTopic(topic));
   }
   if(study&&!compare&&!peer)$('#detail').innerHTML+='<button id="cross">'+ico('layers-3')+'Compare engines'+ico('arrow-right')+'</button>';
   if($('#cross'))$('#cross').onclick=()=>{shot=standard.includes(study)?s[1]:'gi';a=engine||'blender';b=a==='three'?'cpp':'three';navTo('engines')};
@@ -258,21 +356,19 @@ function route(){
   compare=id==='engines';
   if(!compare)topic=flat.find(item=>item.id===id)||flat[0];
   topic=topic||flat[0];study=compare?null:studies[topic.id];
-  engine=study&&!['3-7','4-6','4-10','5-27'].includes(topic.id)?'blender':'';
+  engine=study&&!['3-7','4-6','4-10','5-2','5-27','10-2','10-9'].includes(topic.id)?'blender':'';
   const g=groups[topic.c];
   if(typeof lib==='number')lib=topic.c;
   document.body.classList.toggle('comparing',compare);
   const title=compare?'Compare engines':topic.name;
   $('h1').textContent=title;document.title=title+' · Render Atlas';
-  $('#def').textContent=compare?'Same courtyard, same camera. Change the scene or either renderer to isolate the differences.':topic.row[0];
+  $('#def').textContent=compare?'Three programs drew the same courtyard from the same spot. Pick a scene, then compare any two pictures.':topic.row[0];
   $('#crumb').innerHTML=compare?ico('arrow-left')+'Back to lessons':'<strong>'+g.title+'</strong>'+ico('chevron-right')+'<span>'+pad(topic.i+1)+' of '+pad(g.lessons.length)+'</span>'+ico('chevron-down');
   $('#crumb').onclick=()=>compare?navTo(topic.id):showGroup(topic.c);
   $('#foot').innerHTML=compare?'':'<button>'+ico('arrow-right')+'Next topic <strong>'+flat[(flat.indexOf(topic)+1)%flat.length].name+'</strong></button>';
   if($('#foot button'))$('#foot button').onclick=()=>move(1);
-  $('#strength').value=55;t=0;u=.55;
   setPlay(!matchMedia('(prefers-reduced-motion: reduce)').matches);
-  if(!playing&&!compare)t=Number(topic.row[1].match(/\b(\d+(?:\.\d+)?) s\b/)?.[1]||0);
-  setSplit(50);setMode(engine?'wipe':'pair');updateMark();renderList();show();audio();
+  resetExample();setMode(engine?'wipe':'pair');updateMark();renderList();show();audio();
   window.scrollTo(0,0);
 }
 function frame(now){
@@ -286,7 +382,7 @@ function frame(now){
       if((mode==='a'&&j)||(mode==='b'&&!j))continue;
       const c=canv[j];c.save();c.clearRect(0,0,960,540);
       const o=(peer&&j)?peer:topic;
-      try{Atlas.groups[o.c].draw(c,o.i,!!j||!!peer,t,peer&&j?$('#peerStrength').value/100:u)}finally{c.restore()}
+      try{Atlas.groups[o.c].draw(c,o.i,peer?!!exampleSide(o):!!j,t,peer&&j?$('#peerStrength').value/100:u)}finally{c.restore()}
     }
   }
   dirty=false;last=now;
