@@ -46,8 +46,8 @@ function seed(k){let a=Math.sin(k*405.63)*3812;return a-Math.floor(a)}
 function surface(w=W,h=H){let a=document.createElement('canvas');a.width=w;a.height=h;return a.getContext('2d',{willReadFrequently:true})}
 const image=name=>Atlas.photo('blender-'+name);
 let cache=new Map();
-function plate(i,u){
-  const key=i+'/'+Math.round(u*100);
+function plate(i,u,clean){
+  const key=i+'/'+Math.round(u*100)+'/'+clean;
   if(cache.has(key))return cache.get(key);
   if(cache.size>14)cache.clear();
   const c=surface(); c.drawImage(image('gi'),0,0,W,H);
@@ -74,15 +74,15 @@ function plate(i,u){
     }
   }
   c.putImageData(a,0,0);
-  if(i===6)for(let j=0;j<12;j++){let v=j*22;fill(c,150+j*55,436,54,38,'rgb('+[v,255-v,150].map((s,k)=>s+(table[k][s]-s)*u).join(',')+')')}
-  if(i===20)for(let j=0;j<=16;j++){
+  if(!clean&&i===6)for(let j=0;j<12;j++){let v=j*22;fill(c,150+j*55,436,54,38,'rgb('+[v,255-v,150].map((s,k)=>s+(table[k][s]-s)*u).join(',')+')')}
+  if(!clean&&i===20)for(let j=0;j<=16;j++){
     const warp=(x,y)=>[480+x/(.85+u*.0000016*(x*x+y*y)),270+y/(.85+u*.0000016*(x*x+y*y))];
     for(let d=0;d<2;d++)plot(c,Array.from({length:65},(_,k)=>d?warp(j*60-480,k*10-320):warp(k*16-512,j*60-480)),'#ffffff80',1.4)
   }
   cache.set(key,c.canvas);return c.canvas;
 }
 let grain=surface(480,270),noise=grain.createImageData(480,270);
-function camera(c,i,on,t,u){
+function camera(c,i,on,t,u,clean=false){
   fill(c,0,0,W,H,ink);
   if(i<=3){
     const scale=i===0?2**(-u*4):.35+u*2;
@@ -112,9 +112,9 @@ function camera(c,i,on,t,u){
   if(!src.naturalWidth)return;
   const draw=(zoom=1,dx=0,dy=0)=>c.drawImage(src,480*(1-zoom)+dx,270*(1-zoom)+dy,W*zoom,H*zoom);
   if([5,6,9,17,20,21,26].includes(i)) {
-    if(!on&&i===20){draw();for(let j=0;j<16;j++){fill(c,j*60,0,1,H,'#ffffff90');fill(c,0,j*60+30,W,1,'#ffffff90')}}
+    if(!on&&i===20){draw();if(clean)return;for(let j=0;j<16;j++){fill(c,j*60,0,1,H,'#ffffff90');fill(c,0,j*60+30,W,1,'#ffffff90')}}
     else if(!on&&i===21){c.filter='blur(1px)';draw();c.filter='none'}
-    else c.drawImage(plate(i,on?u:0),0,0);
+    else c.drawImage(plate(i,on?u:0,clean),0,0);
     return;
   }
   if(i===7){
@@ -126,9 +126,9 @@ function camera(c,i,on,t,u){
   if(i===8||i===22){
     const k=i===8?Math.round(11+u*6):Math.round(u*4);
     c.filter='brightness('+(on?2**((i===8?15-k:k)*.455):1)+')';draw();c.filter='none';
-    fill(c,38,434,210,48,'#0b111bbb');text(c,i===8?'EV100  '+(on?k:15):'ISO  '+(on?100*2**k:100),56,466);return;
+    if(clean)return;fill(c,38,434,210,48,'#0b111bbb');text(c,i===8?'EV100  '+(on?k:15):'ISO  '+(on?100*2**k:100),56,466);return;
   }
-  if(i===24){let f=on?28+Math.round(u*78):28;draw(f/28);fill(c,45,435,234,48,'#080e17ca');text(c,f+' mm   /   36 mm',64,467);return}
+  if(i===24){let f=on?28+Math.round(u*78):28;draw(f/28);if(clean)return;fill(c,45,435,234,48,'#080e17ca');text(c,f+' mm   /   36 mm',64,467);return}
   if(i===25){let a=on?u*22:0;draw(1.1,a*Math.sin(t*14),a*.5*(Math.cos(t*22)+Math.sin(t*4)));return}
   if(i===15){
     for(let j=0;j<(on?14:1);j++){c.globalAlpha=1/(j+1);draw(1.29,129*Math.sin((t-j*u*.016)*pi),0)}
