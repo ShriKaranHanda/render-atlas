@@ -11,3 +11,4 @@ playwright-report/
 test-results/
 
 Showcase/*.mp4
+Showcase/index.html
