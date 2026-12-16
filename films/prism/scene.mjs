@@ -117,12 +117,14 @@ function lesson(faces,c){
     labels.draw(r,t);
   }};
 }
+// The rule stays behind the entire depth of each rotating title and its plinth.
+const dividerZ=-210;
 function softboxes(faces){
   const labels=titles(faces);
   chapterTitle(labels,1,'Lighting');
   labels.line('One light',-847,391,61,{plate:true,weight:535,reveal:0,span:0,exit:1.81});
   labels.line('Studio lighting',616,391,61,{plate:true,weight:535,align:'center',reveal:.56,span:.26,exit:2.42});
-  const bar=box(labels.root,mat(0xefd7ff,{emissive:0xa987ff}),8,1190,6,0,0,1,2);
+  const bar=box(labels.root,mat(0xefd7ff,{emissive:0xa987ff}),8,1190,6,0,0,dividerZ,2);
   return {labels,render(r,t){
     bar.position.x=961-1922*ramp(t,.2,2.6);bar.visible=t>.2&&t<2.6;
     r.clear();labels.draw(r,t);
@@ -134,7 +136,7 @@ function trio(faces){
   ['Blender','Three.js','C++'].forEach((s,i)=>{
     labels.line(s,640*(i-1),-370,78,{plate:true,align:'center',reveal:.06+.14*i,span:.4,enter:251});
   });
-  for(const d of [-1,1])box(labels.root,mat(0x1e0b34),7,1090,6,320*d,0,0,2);
+  for(const d of [-1,1])box(labels.root,mat(0x1e0b34),7,1090,6,320*d,0,dividerZ,2);
   return {labels,render(r,t){r.clear();labels.draw(r,t)}};
 }
 window.prismMovie=faces=>{

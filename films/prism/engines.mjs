@@ -50,6 +50,9 @@ if(mode==='blender'){
       const {r,scene,camera,bounce,ambient,capture}=window.init(spec);
       r.setSize(width,height);camera.aspect=width/height;
       bounce.intensity=3.6;bounce.color.set(0x9f78ff);ambient.color.set(0xd4b3ff);ambient.intensity=1.35;
+      // The knot is metal in this version. Give every reflector an environment
+      // before capturing its reflection in the other two objects.
+      capture();
       capture();
       window.frame=({eye,aim,fov})=>{
         camera.position.set(...eye);camera.lookAt(...aim);camera.fov=fov;camera.updateProjectionMatrix();
