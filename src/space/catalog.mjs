@@ -11,4 +11,6 @@ import {camera} from './camera.mjs';
 import {sampling} from './sampling.mjs';
 import {characters} from './characters.mjs';
 import {effects} from './effects.mjs';
-export const chapters={13:effects,12:characters,11:sampling,10:camera,9:nature,8:water,7:atmosphere,6:geometry,5:materials,4:rays,3:reflections,1:lighting,2:shadows};
+import {game} from './game.mjs';
+import {sound} from './sound.mjs';
+export const chapters={15:sound,14:game,13:effects,12:characters,11:sampling,10:camera,9:nature,8:water,7:atmosphere,6:geometry,5:materials,4:rays,3:reflections,1:lighting,2:shadows};

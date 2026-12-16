@@ -201,6 +201,13 @@
   function startSound(lesson,button){
     const wasPlaying=sound?.button===button;
     silence();if(wasPlaying)return;
+    if(lesson.item.spec&&(lesson.wipe||lesson.which!==+button.dataset.side)){
+      const focus=button.matches(':focus-visible');
+      lesson.wipe=false;lesson.which=+button.dataset.side;
+      controls(lesson);
+      button=lesson.tools.querySelector('[data-action=audio][data-side="'+lesson.which+'"]');
+      if(focus)button.focus({preventScroll:true});
+    }
     try{
       const off=window.playExample(lesson.item.i,!!+button.dataset.side,lesson.value/100);
       sound={lesson,button,off,timer:setTimeout(silence,4050)};
