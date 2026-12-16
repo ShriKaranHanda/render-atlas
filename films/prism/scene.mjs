@@ -110,7 +110,8 @@ function lesson(faces,c){
     if(c===12)amount=.26+.62*u;
     if(c===13)clock=.58+1.08*f;
     if(c===14)clock=.94+.81*f;
-    if(c===15||c===16)clock=2.3*f+.31;
+    if(c===15){clock=1.027+1.949*f;amount=.94}
+    if(c===16){clock=1.681*f+.03;amount=.86}
     w.frame(clock,amount,true,16/9,slide*(c===7?.57:1),.036*cos(f*PI));
     if(w.render)w.render(r,1920,1080);else r.render(w.scene,w.camera);
     labels.draw(r,t);
