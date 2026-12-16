@@ -31,7 +31,7 @@ function atrium(i){
       w.hemi.intensity=.32+(b?.85*u:0);
     };
   }else{
-    ball(root,,1.08,0,1.08,.37,64);
+    ball(root,0xfffbee,1.08,0,1.08,.37,64);
     for(let d of [-1,1]){
       cyl(root,0xf6eee6,.43,1.53,1.72*d,.765,-.67);
       ball(root,0xffefe6,.426,1.72*d,1.981,-.67);
