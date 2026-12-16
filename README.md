@@ -1,5 +1,9 @@
 # Render Atlas
 
+[Explore Render Atlas](https://shrikaranhanda.com/render-atlas) · [Browse the 345 topics](terms.txt)
+
+Learn graphics and game development by changing one thing in a scene. Compare light bouncing around a room, the timing of a jump, or a siren passing you. Each example includes a short explanation and one detail to look or listen for.
+
 Open [index.html](index.html) directly in a desktop browser. The generated **Render Atlas.html** is a portable copy with everything embedded. Both run offline. The live courtyard needs WebGL 2. The audio examples use Web Audio and only start when you press a playback button.
 
 ## Try these first
@@ -49,3 +53,7 @@ node engines/three.mjs
 npm run build
 node engines/preview.mjs
 ```
+
+## License
+
+The original code, lessons, scenes and renders are available under the [MIT License](LICENSE). The bundled Inter font, Lucide icons and Three.js library retain their [own licenses and notices](assets/licenses.txt).

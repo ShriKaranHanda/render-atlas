@@ -2,3 +2,10 @@ node_modules/
 .work/
 .DS_Store
 Render Atlas.html
+dist/
+.env
+.env.*
+.wrangler/
+.dev.vars*
+playwright-report/
+test-results/

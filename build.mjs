@@ -27,4 +27,4 @@ save('Render Atlas.html', file
   .replace('<link rel="stylesheet" href="src/style.css">',()=>'<style>'+read('src/style.css','utf8').replace('../assets/inter.woff2','data:font/woff2;base64,'+read('assets/inter.woff2').toString('base64'))+'</style>')
   .replace('<body>',()=>'<body><script>window.photos='+JSON.stringify(images)+'</script>')
   .replace(/<script src="(.*?)"><\/script>/g,(_,src)=>'<script>'+read(src,'utf8')+'</script>')
-  .replace('</body>',()=>'<!--\n'+notices.replaceAll('--','- -')+'\n--></body>'));
+  .replace('</body>',()=>'<!--\n'+read('LICENSE','utf8')+'\n'+notices.replaceAll('--','- -')+'\n--></body>'));
