@@ -439,7 +439,7 @@ function show(){
     }
   }
   all('.pane label').forEach((e,j)=>{e.innerHTML='<b>'+('AB'[j])+'</b>'+labels[j]});
-  if(still)imgs.forEach((e,j)=>{e.src=Atlas.src(paths[j]);e.alt=labels[j]+' courtyard render'});
+  if(still)imgs.forEach((e,j)=>Atlas.setRender(e,paths[j],labels[j]));
   $('#credit').textContent=compare?'Same camera and objects':({blender:'Blender · Cycles',three:'Three.js · WebGL',cpp:'C++ · CPU path tracer'})[engine]||'';
   // Keep the clue next to the picture, even on a short laptop screen.
   if(still)$('#controls').prepend($('#guide'));

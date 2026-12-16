@@ -208,6 +208,46 @@ async function deferredScenes(browser){
   }finally{release();await page.close()}
 }
 
+async function renderRecovery(browser){
+  const page=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'reduce'});
+  const transient=[],permanent=[],errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    if(url.pathname.endsWith('/blender-gi.jpg')){
+      transient.push(url);
+      if(transient.length===1)return route.abort();
+    }
+    if(url.pathname.endsWith('/three-direct.jpg')){
+      permanent.push(url);
+      return route.abort();
+    }
+    return process.env.ATLAS_URL?route.continue():serve(route);
+  });
+  try{
+    const url=process.env.ATLAS_URL||home;
+    await page.goto(url+'#engines');
+    await page.waitForFunction(()=>document.querySelector('#left img').naturalWidth>=960);
+    await page.selectOption('#second','cpp');
+    await page.waitForFunction(()=>document.querySelector('#right img').naturalWidth>=960);
+    assert.equal(transient.length,2,'One retry and no redundant request on an unrelated control change');
+    assert.equal(transient[1].searchParams.get('retry'),'1');
+    assert.equal(transient[1].searchParams.get('v'),transient[0].searchParams.get('v'));
+    await page.goto(url+'#section-1');
+    const card=page.locator('[data-lesson="1-1"]');
+    await card.locator('[data-render=three]').click();
+    await page.waitForFunction(()=>{
+      const first=document.querySelector('[data-lesson="1-1"] img');
+      return first?.complete&&!first.naturalWidth&&first.src.includes('retry=1');
+    });
+    await card.locator('[data-render=""]').click();
+    await card.locator('canvas:visible').waitFor();
+    assert.equal(permanent.length,2,'A permanent failure does not cause a retry loop');
+    assert.deepEqual(errors,[]);
+    console.log(browser.browserType().name(),'comparison render retry and recovery passed');
+  }finally{await page.close()}
+}
+
 async function scrolling(browser){
   const page=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'no-preference'});
   if(!process.env.ATLAS_URL)await page.route('**/*',serve);
@@ -261,6 +301,7 @@ for(const type of [webkit,chromium]){
     await firstPaint(browser,390);
     await firstPaint(browser,1280,'#1-2');
     await scrolling(browser);
+    await renderRecovery(browser);
     if(!process.env.ATLAS_URL)await deferredScenes(browser);
     if(!process.env.ATLAS_URL)for(const mode of ['normal','cold','reduced','unavailable'])await check(browser,mode);
   }finally{await browser.close()}

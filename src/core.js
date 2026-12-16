@@ -30,6 +30,26 @@ const Atlas={
     const version=typeof MEDIA_VERSIONS==='undefined'?null:MEDIA_VERSIONS[id];
     return this.assetRoot+'media/'+id+'.jpg'+(version?'?v='+version:'');
   },
+  setRender(img,id,label){
+    img.alt=label+' courtyard render';
+    // Changing one side of a comparison needn't restart the other download.
+    if(img.dataset.renderId===id&&(!img.complete||img.naturalWidth))return;
+    img.dataset.renderId=id;
+    const src=this.src(id);
+    img.onerror=null;
+    if(/^https?:$/.test(location.protocol)&&!src.startsWith('data:')){
+      img.onerror=()=>{
+        img.onerror=null;
+        if(!img.isConnected||img.closest('[hidden],#studio:not(.still)')||img.getAttribute('src')!==src)return;
+        // A dropped transfer can leave a broken image in the browser cache.
+        // Retry once with a new cache key, keeping the same content revision.
+        const retry=new URL(src,document.baseURI);
+        retry.searchParams.set('retry','1');
+        img.src=retry.href;
+      };
+    }
+    img.src=src;
+  },
   photo(id){
     if(!this.pictures.has(id)){
       const img=new Image();img.src=this.src(id);img.onload=()=>this.invalidate?.();

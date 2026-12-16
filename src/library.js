@@ -283,7 +283,7 @@
     if(engine){
       const {paths,labels}=photoStudy(item,engine);
       paths.forEach((id,i)=>{
-        const img=new Image();img.src=Atlas.src(id);img.alt=labels[i]+' courtyard render';pictures.append(img);
+        const img=new Image();Atlas.setRender(img,id,labels[i]);pictures.append(img);
       });
     }else{
       for(let j=0;j<2;j++){
