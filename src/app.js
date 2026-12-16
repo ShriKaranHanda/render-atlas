@@ -5,7 +5,7 @@ const ico=n=>'<svg class="icon" aria-hidden="true"><use href="#i-'+n+'"/></svg>'
 const pad=n=>String(n).padStart(2,'0');
 $('#sprite').innerHTML='<svg>'+symbols+'</svg>';
 for(const e of all('[data-ico]'))e.innerHTML=ico(e.dataset.ico);
-const groups=terms.map(([title,...names],c)=>({title,lessons:names.map((name,i)=>({c,i,name,id:(c+1)+'-'+(i+1),row:Atlas.groups[c].rows[i]}))}));
+const groups=terms.map(([title,...names],c)=>({title,lessons:names.map((name,i)=>({c,i,name,id:(c+1)+'-'+(i+1),row:Atlas.groups[c].rows[i],demo:Atlas.groups[c].examples?.[i]}))}));
 const flat=groups.flatMap(g=>g.lessons);
 const renderer={blender:'Blender',three:'Three.js',cpp:'C++'};
 const info={
@@ -42,6 +42,14 @@ const fixed={
 };
 function staticScene({c,i}){return c===4|| (c===5?i!==25:!!fixed[c]?.includes(i))}
 let peer=null,animated=true,previousEngine='';
+let explanation=false,desk=false,mask=false,zoom=false,crop='Desk',leftAO='ssao',rightAO='gtao',extraAO='hbao';
+let lensX=480,lensY=270,peerStrength=.55;
+const ao=Atlas.desk;
+const example=o=>o.demo;
+const view=o=>explanation?{
+   left:o.row[2], right:o.row[3], control:o.row[4]||'Intensity', fixed:staticScene(o),
+   draw:Atlas.groups[o.c].draw, tip:o.row[1]
+ }:example(o);
 let topic,study,mode='wipe',lib='home',engine='',t=0,u=.55,split=50,compare=false;
 let a='blender',b='three',shot='gi',last=0,dirty=true,playing=true,stopSound,timeout;
 const canv=all('.pane canvas').map(x=>x.getContext('2d',{alpha:false})),imgs=all('.pane img');
@@ -65,7 +73,8 @@ function renderList(reset=false){
   const old=list.scrollTop,q=query.value.trim().toLowerCase(),home=lib==='home'&&!q;
   let title='',items;
   if(q){
-    items=flat.filter(x=>q.split(/\s+/).every(w=>(x.name+' '+groups[x.c].title).toLowerCase().includes(w)));
+    items=flat.filter(x=>q.split(/\s+/).every(w=>(x.name+' '+groups[x.c].title+' '+({'2-23':'HBAO','2-15':'Screen Space Ambient Occlusion','2-17':'Ground Truth Ambient Occlusion','2-16':'Horizon Based Ambient Occlusion Plus'}[x.id]||'')).toLowerCase().includes(w)));
+    if(q==='hbao')items.sort((a,b)=>Number(b.id==='2-23')-Number(a.id==='2-23'));
     title=items.length+(items.length===1?' result':' results');
   }else if(home)title='Categories';
   else if(lib==='saved'){items=flat.filter(x=>saved.has(x.id));title='Saved topics'}
@@ -99,6 +108,7 @@ query.onkeydown=e=>{
   if(e.key==='Enter')$('#list button')?.click();
   if(e.key==='Escape'){query.value='';query.blur();renderList(true)}
 };
+$('#quickAO').onclick=()=>{lib=1;query.value='';navTo('2-15');if(mobile())openNav(false)};
 $('#engines').onclick=()=>{navTo('engines');if(mobile())openNav(false)};
 $('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);
 $('#random').onclick=()=>move(1+Math.floor(Math.random()*(flat.length-1)));
@@ -112,11 +122,12 @@ function updateMark(){
   $('#mark').title=saved.has(topic.id)?'Remove from saved':'Save topic';$('#mark').setAttribute('aria-label',$('#mark').title)
 }
 $('#help').onclick=()=>$('#how').showModal();$('#dismiss').onclick=()=>$('#how').close();
-const modeList={wipe:['split','Wipe'],pair:['columns-2','Side by side'],a:['','A'],b:['','B']};
+const modeList={grid:['grid-2x2','All four'],wipe:['split','Wipe'],pair:['columns-2','Side by side'],a:['','A'],b:['','B']};
 $('#modes').innerHTML=Object.entries(modeList).map(([id,[icon,label]])=>'<button data-mode="'+id+'" title="'+label+'" aria-label="'+label+'">'+(icon?ico(icon):'')+'<span>'+label+'</span></button>').join('');
-$('#modes').onclick=e=>{let m=e.target.closest('button')?.dataset.mode;if(m)setMode(m)};
+$('#modes').onclick=e=>{let m=e.target.closest('button')?.dataset.mode;if(m){setMode(m);if(desk)showDesk()}};
 function setMode(m){
-  mode=m;stage.className=m;dirty=true;
+  if(m==='wipe'&&zoom){zoom=false;$('#zoomLens')?.setAttribute('aria-pressed','false')}
+  mode=m;stage.className=m;stage.classList.toggle('lens',zoom);dirty=true;
   all('[data-mode]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.mode===m));
   $('#tip').textContent=m==='wipe'?'Drag the divider to compare':m==='pair'?'Same camera, two views':'Showing '+m.toUpperCase()+' only';
 }
@@ -125,8 +136,16 @@ function setSplit(value){
   stage.style.setProperty('--split',split+'%');$('#grip').setAttribute('aria-valuenow',Math.round(split))
 }
 function drag(e){const box=stage.getBoundingClientRect();setSplit(100*(e.clientX-box.left)/box.width)}
-stage.onpointerdown=e=>{if(mode==='wipe'){stage.setPointerCapture(e.pointerId);drag(e)}};
-stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)};
+function moveLens(e){
+  if(!zoom)return;
+  let pane=e.target.closest('.pane')||$('#left'), box=pane.getBoundingClientRect();
+  if(!box.width)return;
+  lensX=Math.max(0,Math.min(960,(e.clientX-box.left)*960/box.width));
+  lensY=Math.max(0,Math.min(540,(e.clientY-box.top)*540/box.height));
+  dirty=true;
+}
+stage.onpointerdown=e=>{if(mode==='wipe'){stage.setPointerCapture(e.pointerId);drag(e)}else moveLens(e)};
+stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e);else moveLens(e)};
 $('#grip').onkeydown=e=>{if(e.key.startsWith('Arrow')){e.stopPropagation();e.preventDefault();setSplit(split+(['ArrowRight','ArrowUp'].includes(e.key)?3:-3))}};
 async function full(){
   if(document.fullscreenElement)return document.exitFullscreen();
@@ -138,18 +157,22 @@ document.onfullscreenchange=()=>{$('#full').innerHTML=ico(document.fullscreenEle
 $('#play').onclick=()=>setPlay(!playing);
 $('#time').oninput=e=>{setPlay(false);t=+e.target.value;dirty=true};
 $('#strength').oninput=e=>{u=+e.target.value/100;dirty=true};
-$('#reset').onclick=()=>{u=.55;t=0;dirty=true;$('#strength').value=55;if(peer)$('#peerStrength').value=55;setSplit(50)};
+$('#reset').onclick=()=>{u=.55;t=0;dirty=true;$('#strength').value=55;if(peer){peerStrength=.55;$('#peerStrength').value=55}lensX=480;lensY=270;setSplit(50)};
 function stop(){
   clearTimeout(timeout);stopSound?.();stopSound=null;
   all('#listen button').forEach(el=>{el.classList.remove('selected');el.firstElementChild.innerHTML=ico('play')})
 }
 function audio(){
-  $('#listen').innerHTML=topic.c===14&&!compare?[2,3].map((k,j)=>'<button data-play="'+j+'"><span>'+ico('play')+'</span>'+String.fromCharCode(65+j)+' · '+(peer?(j?peer:topic).row[3]:topic.row[k])+'</button>').join('')+'<small>4 s each · Try headphones</small>':'';
+  $('#listen').innerHTML=topic.c===14&&!compare?[0,1].map(j=>{
+    const o=peer&&j?peer:topic, label=view(o)[peer||j?'right':'left'];
+    return '<button data-play="'+j+'"><span>'+ico('play')+'</span>'+String.fromCharCode(65+j)+' · '+label+'</button>'
+  }).join('')+'<small>4 s each · Try headphones</small>':'';
   for(const btn of all('#listen button'))btn.onclick=()=>{
     const active=btn.classList.contains('selected');stop();if(active)return;
     t=0;dirty=true;setPlay(true);btn.classList.add('selected');btn.firstElementChild.innerHTML=ico('square');
     const second=!!+btn.dataset.play;
-    stopSound=window.playExample(peer&&second?peer.i:topic.i,!!peer||second,peer&&second?$('#peerStrength').value/100:u);timeout=setTimeout(stop,4050);
+    stopSound=window.playExample(peer&&second?peer.i:topic.i,!!peer||second,peer&&second?peerStrength:u);
+    timeout=setTimeout(stop,4050)
   }
 }
 function select(id,label,options,value){
@@ -163,8 +186,8 @@ function comparison(){
 }
 function changePeer(item){
   stop();if(!peer)previousEngine=engine;peer=item;
-  engine=peer?'':previousEngine;
-  t=0;setMode(peer||!engine?'pair':'wipe');setSplit(50);show();audio();
+  engine=peer?'':previousEngine;peerStrength=.55;
+  t=0;zoom=false;updateDesk();setMode(desk?'grid':peer||!engine?'pair':'wipe');setSplit(50);show();audio()
 }
 function topicChoice(){
   const choices=Object.fromEntries(groups[topic.c].lessons.filter(x=>x!==topic).map(o=>[o.id,o.name]));
@@ -172,104 +195,230 @@ function topicChoice(){
   $('#other').onchange=e=>changePeer(flat.find(x=>x.id===e.target.value));
   $('#backPair').onclick=()=>changePeer(null);
 }
-function show(){
-  const still=compare||engine!=='', s=sets[study];
-  studio.classList.toggle('still',still);studio.classList.toggle('lab',compare);
-  animated=!still&&(!staticScene(topic)||(peer&&!staticScene(peer)));
-  studio.classList.toggle('fixed',!still&&!animated);
-  if(peer)topicChoice();else if(compare)comparison();else $('#choices').innerHTML='';
-  let labels=topic.row.slice(2,4),watch=topic.row[1],paths=[],note='';
-  if(peer){
-    labels=[topic.row[3],peer.row[3]];
-    watch='';
-    $('#tabs').innerHTML='<strong>'+ico('orbit')+'Two illustrations</strong>';
-    $('#adjust span').textContent='A · '+(topic.row[4]||'Intensity');
-    note='Both illustrations show the B state of their lesson, with the same clock. Each slider changes the labeled property in one view.';
-  }else if(compare){
-    paths=[a+'-'+shot,b+'-'+shot];labels=[renderer[a],renderer[b]];
-    const tips={gi:'Check the shadows under the pedestals, then the tint on the stairs. The two path tracers collect real bounce light. The WebGL version uses placed fill lights.',rough:'Look at how much detail survives in the reflection. Roughness models and environment filtering vary by renderer.',sky:'No sun reaches the room. Compare how each renderer handles ambient fill in the corners.',soft:'Look along the floor. The tracers sample a wider sun, while the WebGL renderer widens the shadow filter.',hard:'Check shadow edges on the pedestal and floor. A shadow map has finite resolution. The ray tracers test visibility along individual rays.',direct:'Compare the cool shadows and window reflection. The path tracers allow sky and sun lighting with no diffuse bounces. Three.js uses a cool hemisphere fill.',once:'The path tracers allow one bounce. Three.js uses a reduced warm fill as a visual proxy.',matte:'Compare the bright spot on the white sphere. The C++ tracer simplifies nonmetals to perfectly diffuse surfaces.'};
-    watch=tips[shot];note=info[a]+' '+info[b];
-    $('#tabs').innerHTML='<strong>Courtyard</strong>';
+function updateDesk(){
+  desk=!peer&&!compare&&!explanation&&topic.c===1&&Object.hasOwn(ao.names,topic.i);
+  studio.classList.toggle('aoMode',desk);$('#quickAO').classList.toggle('selected',desk)
+}
+function labelViews(labels){
+  all('#stage .pane label').forEach((el,j)=>{
+    el.innerHTML='<b>'+('AB'[j])+'</b>'+labels[j];
+    canv[j].canvas.setAttribute('aria-label',labels[j]+' · '+(peer&&j?peer:topic).name);
+  })
+}
+function showDesk(){
+  const grid=mode==='grid',names=ao.methods;
+  const choose=(id,value)=>select(id,id==='aoA'?'A':'B',names,value);
+  const [cx,cy,z]=ao.crops[crop];
+  const transform='translate('+((.5-cx*z+(z-1)/2)*100)+'%, '+((.5-cy*z+(z-1)/2)*100)+'%) scale('+z+')';
+  $('#tabs').innerHTML='<span class="aoFocus" title="Matched close-ups">'+ico('search')+'</span>'+Object.keys(ao.crops).map(k=>'<button data-crop="'+k+'" aria-pressed="'+(k===crop)+'">'+k+'</button>').join('');
+  $('#choices').innerHTML=(grid?select('aoExtra','Third view',{hbao:'HBAO',plus:'HBAO+ style',rtao:'Ray-traced AO'},extraAO):choose('aoA',leftAO)+choose('aoB',rightAO))+
+    '<button id="maskToggle" aria-pressed="'+mask+'">'+ico('eclipse')+'AO only</button>';
+  $('#maskToggle').onclick=()=>{mask=!mask;showDesk();$('#maskToggle').focus({preventScroll:true})};
+  const refresh=id=>{showDesk();$('#'+id)?.focus({preventScroll:true})};
+  if(grid){
+    $('#aoExtra').onchange=e=>{extraAO=e.target.value;refresh('aoExtra')};
   }else{
-    const available=study?(topic.id==='4-10'?['blender','cpp']:standard.includes(study)?['blender','three','cpp']:['blender']):[];
-    $('#tabs').innerHTML=available.length?[...available,''].map(k=>'<button data-engine="'+k+'" aria-pressed="'+(engine===k)+'">'+(k?'<i class="'+k+'"></i>':ico('orbit'))+(renderer[k]||'Illustration')+'</button>').join(''):'<strong>'+ico('orbit')+'Interactive illustration</strong>';
+    $('#aoA').onchange=e=>{if(rightAO===e.target.value)rightAO=leftAO;leftAO=e.target.value;refresh('aoA')};
+    $('#aoB').onchange=e=>{if(leftAO===e.target.value)leftAO=rightAO;rightAO=e.target.value;refresh('aoB')};
+  }
+  const ids=grid?['off','ssao',extraAO,'gtao']:[leftAO,rightAO];
+  const gallery=$('#aoGrid');
+  if(grid&&gallery.children.length!==4)gallery.innerHTML=ids.map(()=>'<button class="pane"><img alt=""><label></label></button>').join('');
+  if(!grid){gallery.replaceChildren();labelViews(ids.map(id=>names[id]))}
+  ids.forEach((id,index)=>{
+    const pane=grid?gallery.children[index]:imgs[index].parentElement;
+    const img=pane.querySelector('img'),key=id+mask;
+    if(img.dataset.picture!==key){img.src=ao.image(id,mask);img.dataset.picture=key}
+    img.alt=names[id]+' · '+crop+(mask?' ambient visibility':' desk render');img.style.transform=transform;
+    if(grid){
+      const vs=id==='off'?ao.names[topic.i]:'off';
+      pane.title='Wipe between '+names[vs]+' and '+names[id];
+      pane.querySelector('label').innerHTML=names[id]+ico('move-horizontal');
+      pane.onclick=()=>{
+        leftAO='off';rightAO=id==='off'?ao.names[topic.i]:id;
+        setMode('wipe');setSplit(50);showDesk()
+      }
+    }
+  });
+  const specific={
+    Desk:'Compare the shadow under the radio, then the grooves between the keys. SSAO spreads the shadow more broadly here. HBAO and GTAO bring out narrower gaps.',
+    Keys:'Compare the spaces between keycaps and the lower edge of the keyboard. The gaps have much more contrast than the broad, flat tops.',
+    Mug:'Compare the patch inside the handle and the contact at the base. The small mottled patch in SSAO becomes more concentrated in GTAO.',
+    Radio:'Look through the slats and under both feet. Each method estimates how much light reaches those recesses. Watch how far the shadow spreads.',
+    Books:'Look at the thin seams under the covers. The darkest bands sit where two books almost touch.',
+    Plant:'Compare the pockets between overlapping leaves and the narrow grooves in the pot. The 3D reference sees the leaves behind the visible ones.'
+  };
+  const text=mask?'Dark areas lose more ambient light. White areas keep it all. ':'';
+  const tip=grid?(crop==='Desk'&&extraAO!=='hbao'?ao.notes[extraAO]:specific[crop]):mode==='a'?ao.notes[leftAO]:mode==='b'?ao.notes[rightAO]:[leftAO,rightAO].map(id=>ao.notes[id]).join(' ');
+  $('#def').textContent=text+tip;
+  $('#tip').textContent=grid?'Select an image to compare it with AO off':mode==='wipe'?'Drag across the contact shadows':mode==='pair'?'Same camera, same lighting':'Showing '+mode.toUpperCase()+' only';
+  $('#credit').textContent='C++ · '+(mask?'Ambient visibility':'Lit scene');
+  $('#watch').textContent=ids.includes('plus')?'HBAO+ style is an independent approximation. The other panels use the named sampling methods.':'One lighting setup, one sampling radius. These are example settings, so the relative darkness can change in other scenes.'
+}
+const engineTips={
+  gi:'Check the shadows under the pedestals, then the tint on the stairs. The path tracers collect bounce light. The WebGL version uses placed fill lights.',
+  rough:'Look at how much detail survives in the reflection. Roughness models and environment filtering vary by renderer.',
+  sky:'No sun reaches the room. Compare how each renderer handles ambient fill in the corners.',
+  soft:'Look along the floor. The tracers sample a wider sun, while the WebGL renderer widens the shadow filter.',
+  hard:'Check shadow edges on the pedestal and floor. A shadow map has finite resolution. The ray tracers test visibility along individual rays.',
+  direct:'Compare the cool shadows and window reflection. The path tracers allow sky and sun lighting with no diffuse bounces. Three.js uses a cool hemisphere fill.',
+  once:'The path tracers allow one bounce. Three.js uses a reduced warm fill as a visual proxy.',
+  matte:'Compare the bright spot on the white sphere. The C++ tracer simplifies nonmetals to perfectly diffuse surfaces.'
+};
+function lensButton(){
+  return '<button id="zoomLens" aria-pressed="'+zoom+'" title="Move over either view to inspect both">'+ico('search')+'Inspect 3×</button>'
+}
+function engineTabs(){
+  const available=study?(topic.id==='4-10'?['blender','cpp']:standard.includes(study)?['blender','three','cpp']:['blender']):[];
+  if(explanation)return lensButton();
+  if(!available.length){
+    const tag=topic.c===14?'Audio example':topic.c===16?'Simulated workload':topic.c===10?'Sampling demo':'Scene comparison';
+    return '<strong class="resultTag">'+ico(topic.c===14?'volume-2':'eye')+tag+'</strong>'+lensButton()
+  }
+  return [...available,''].map(k=>'<button data-engine="'+k+'" aria-pressed="'+(engine===k)+'">'+(k?'<i class="'+k+'"></i>':ico('sliders-horizontal'))+(renderer[k]||'Adjustable')+'</button>').join('')
+}
+function show(){
+  const still=compare||!!engine||desk,s=sets[study],active=view(topic);
+  studio.classList.toggle('still',still);studio.classList.toggle('lab',compare);
+  studio.classList.toggle('explaining',explanation);
+  animated=!still&&(!active.fixed||!!peer&&!view(peer).fixed);
+  studio.classList.toggle('fixed',!still&&!animated);
+  $('#practical').setAttribute('aria-pressed',!explanation);
+  $('#explain').setAttribute('aria-pressed',explanation);
+  $('#switchView').innerHTML=explanation?ico('arrow-left')+'Practical difference':'See visual explanation'+ico('arrow-right');
+  $('#guide').classList.toggle('action',!explanation&&!compare&&!peer);
+  $('#guide h2').textContent=peer?'Compare the two concepts':'What to look for';
+  $('#choices').replaceChildren();$('#aoGrid').replaceChildren();$('#bAdjust')?.remove();
+  $('#credit').textContent='';$('#watch').textContent='';
+  imgs.forEach(e=>{delete e.dataset.picture;e.style.transform=''});
+  let labels=[active.left,active.right],paths=[],note='',tip=active.tip;
+  if(peer){
+    topicChoice();
+    labels=[active.right,view(peer).right];
+    $('#tabs').innerHTML=lensButton();
+    $('#adjust span').textContent='A · '+active.control;
+    note='Both panels show the B state of the selected lessons. The clock is shared and each slider changes only one view.';
+    $('#def').textContent='A · '+topic.name+'    /    B · '+peer.name;
+    $('#watch').innerHTML=[topic,peer].map((o,j)=>'<span><strong>'+('AB'[j])+' · '+o.name+'</strong> '+(explanation?o.row[0]:view(o).tip)+'</span>').join('');
+    $('#controls').insertAdjacentHTML('beforeend','<label id="bAdjust">B · '+view(peer).control+'<input id="peerStrength" aria-label="Second topic setting" type="range" min="0" max="100" value="'+Math.round(peerStrength*100)+'"></label>');
+    $('#peerStrength').oninput=()=>{peerStrength=$('#peerStrength').value/100;dirty=true}
+  }else if(compare){
+    comparison();
+    paths=[a+'-'+shot,b+'-'+shot];labels=[renderer[a],renderer[b]];
+    $('#watch').textContent=engineTips[shot];note=info[a]+' '+info[b];
+    $('#tabs').innerHTML='<strong>Courtyard</strong>';
+    $('#def').textContent='Same courtyard, same camera. Change the scene or either renderer to inspect the differences.'
+  }else if(desk){
+    showDesk();note=ao.about
+  }else{
+    $('#tabs').innerHTML=engineTabs();
     if(still){
-      paths=s.slice(0,2).map(v=>engine+'-'+v);labels=s.slice(2,4);watch=s[4];note=info[engine];
+      paths=s.slice(0,2).map(v=>engine+'-'+v);labels=s.slice(2,4);tip=s[4];note=info[engine];
       if(engine==='three'&&(study==='gi'||study==='bounce')){
         labels=study==='gi'?['Cool fill','Warm bounce proxy']:['Reduced fill','Full fill'];
-        watch='This Three.js scene uses warm fill lights to mimic the bounce. Compare the flat shading around the steps with the traced versions in Blender and C++.';
+        tip='Warm fill lights mimic the bounce in this WebGL version. Compare the flat shading around the steps with the traced versions in Blender and C++.'
       }
-      if(engine==='three'&&study==='shadow'){labels=['Narrow filter','Wide filter'];watch='Here the WebGL shadow map uses a wider filter to blur the edges. Compare with the larger sun used by the tracers.'}
+      if(engine==='three'&&study==='shadow'){labels=['Narrow filter','Wide filter'];tip='Here the WebGL shadow map uses a wider filter to blur the edges. Compare with the larger sun used by the tracers.'}
       if(engine==='three'&&study==='sun')labels=['Sky fill','Sky + sun'];
-      if(topic.id==='4-10')watch='Both images are path traced. Allowing diffuse paths to continue after the first surface adds warmth to the stairs and the knot. Select Illustration to trace the paths.';
-      if(['3-7','4-6'].includes(topic.id))watch='The central ball switches to metal so its reflection is easier to inspect. Find the window and gold sphere in it. The tracers follow reflected rays, while Three.js samples a cube capture.';
+      if(topic.id==='4-10')tip='Both images are path traced. Allowing diffuse paths to continue after the first surface adds warmth to the stairs and the knot.';
+      if(['3-7','4-6'].includes(topic.id))tip='The central ball switches to metal. Find the window and gold sphere in it. The tracers follow reflected rays, while Three.js samples a cube capture.';
       if(study==='gi'&&engine!=='three')labels=['Direct only','Global illumination'];
     }else{
-      $('#adjust span').textContent=topic.row[4]||'Intensity';
-      if([10,16].includes(topic.c))note=topic.c===16?'These timings and workloads are illustrative examples.':'The diagrams use simplified sampling and filters to explain reconstruction. No vendor SDK is running.';
+      $('#adjust span').textContent=active.control;
+      if(explanation)$('#watch').textContent=tip;
+      else $('#watch').textContent=active.note||'';
+      if([10,16].includes(topic.c))note=topic.c===16?'Timing and workload examples are simulated.':'These examples use simplified sampling and filters to explain reconstruction. No vendor SDK is running.'
     }
+    $('#def').textContent=explanation?topic.row[0]:tip
   }
-  all('.pane label').forEach((e,j)=>{e.innerHTML='<b>'+('AB'[j])+'</b>'+labels[j]});
-  if(still)imgs.forEach((e,j)=>{e.src=Atlas.src(paths[j]);e.alt=labels[j]+' courtyard render'});
-  $('#credit').textContent=compare?'Matched geometry and camera':({blender:'Blender · Cycles',three:'Three.js · WebGL',cpp:'C++ · CPU path tracer'})[engine]||'';
-  $('#watch').textContent=watch;
-  $('#guide h2').textContent=peer?'Compare the two concepts':'What to look for';
-  $('#bAdjust')?.remove();
-  if(peer){
-    $('#watch').innerHTML=[topic,peer].map((o,j)=>'<span><strong>'+('AB'[j])+' · '+o.name+'</strong> '+o.row[0]+'</span>').join('');
-    $('#controls').insertAdjacentHTML('beforeend','<label id="bAdjust">B · '+(peer.row[4]||'Intensity')+'<input id="peerStrength" aria-label="Second topic setting" type="range" min="0" max="100" value="55"></label>');
-    $('#peerStrength').oninput=()=>dirty=true;
+  if(!desk){
+    labelViews(labels);
+    if(still)imgs.forEach((e,j)=>{e.src=Atlas.src(paths[j]);e.alt=labels[j]+' courtyard render'});
+    $('#credit').textContent=compare?'Matched geometry and camera':({blender:'Blender · Cycles',three:'Three.js · WebGL',cpp:'C++ · CPU path tracer'})[engine]||''
   }
   $('#detail').innerHTML=note?'<details><summary>How this view was made</summary><p>'+note+'</p></details>':'';
   if(!compare&&!peer){
     $('#detail').innerHTML+='<button id="topicsCompare">'+ico('columns-2')+'Compare topics</button>';
-    $('#topicsCompare').onclick=()=>changePeer(groups[topic.c].lessons[(topic.i+1)%groups[topic.c].lessons.length]);
+    $('#topicsCompare').onclick=()=>changePeer(groups[topic.c].lessons[(topic.i+1)%groups[topic.c].lessons.length])
   }
   if(study&&!compare&&!peer)$('#detail').innerHTML+='<button id="cross">'+ico('layers-3')+'Compare engines'+ico('arrow-right')+'</button>';
   if($('#cross'))$('#cross').onclick=()=>{shot=standard.includes(study)?s[1]:'gi';a=engine||'blender';b=a==='three'?'cpp':'three';navTo('engines')};
-  dirty=true;
+  dirty=true
 }
 $('#tabs').onclick=e=>{
-  const el=e.target.closest('[data-engine]');if(!el)return;
-  engine=el.dataset.engine;setMode(engine?'wipe':'pair');setSplit(50);show()
+  const el=e.target.closest('button');if(!el)return;
+  if(el.id==='zoomLens'){
+    zoom=!zoom;if(zoom&&mode==='wipe')setMode('pair');el.setAttribute('aria-pressed',zoom);stage.classList.toggle('lens',zoom);dirty=true;return
+  }
+  if(el.dataset.crop){crop=el.dataset.crop;showDesk();return}
+  if(!el.hasAttribute('data-engine'))return;
+  zoom=false;engine=el.dataset.engine;setMode(engine?'wipe':'pair');setSplit(50);show()
 };
+function switchStep(next){
+  if(next===explanation)return;
+  const target=topic.id+(next?'/explain':'');
+  navTo(target)
+}
+$('#practical').onclick=()=>switchStep(false);
+$('#explain').onclick=()=>switchStep(true);
+$('#switchView').onclick=()=>switchStep(!explanation);
 function route(){
   stop();
-  peer=null;const id=location.hash.slice(1);
+  const [id,step]=location.hash.slice(1).split('/');
+  const prev=topic;
   compare=id==='engines';
   if(!compare)topic=flat.find(item=>item.id===id)||flat[0];
-  topic=topic||flat[0];study=compare?null:studies[topic.id];
-  engine=study&&!['3-7','4-6','4-10','5-27'].includes(topic.id)?'blender':'';
+  topic=topic||flat[0];
+  const same=prev===topic&&!compare&&explanation!==(step==='explain');
+  explanation=!compare&&step==='explain';
+  if(!same){peer=null;crop='Desk';mask=false}
+  study=compare?null:studies[topic.id];
+  engine=!explanation&&study&&!['1-22','3-7','4-6','4-10','5-27'].includes(topic.id)?'blender':'';
+  if(peer){previousEngine=engine;engine=''}
+  if(topic.c===1&&ao.names[topic.i]&&!same){
+    rightAO=ao.names[topic.i];
+    leftAO=topic.i===13||topic.i===14?'off':'ssao';
+    extraAO=['plus','rtao'].includes(rightAO)?rightAO:'hbao';
+  }
+  zoom=false;updateDesk();
   const g=groups[topic.c];
   if(typeof lib==='number')lib=topic.c;
   document.body.classList.toggle('comparing',compare);
   const title=compare?'Compare engines':topic.name;
   $('h1').textContent=title;document.title=title+' · Render Atlas';
-  $('#def').textContent=compare?'Same courtyard, same camera. Change the scene or either renderer to isolate the differences.':topic.row[0];
   $('#crumb').innerHTML=compare?ico('arrow-left')+'Back to lessons':'<strong>'+g.title+'</strong>'+ico('chevron-right')+'<span>'+pad(topic.i+1)+' of '+pad(g.lessons.length)+'</span>'+ico('chevron-down');
   $('#crumb').onclick=()=>compare?navTo(topic.id):showGroup(topic.c);
   $('#foot').innerHTML=compare?'':'<button>'+ico('arrow-right')+'Next topic <strong>'+flat[(flat.indexOf(topic)+1)%flat.length].name+'</strong></button>';
   if($('#foot button'))$('#foot button').onclick=()=>move(1);
-  $('#strength').value=55;t=0;u=.55;
+  $('#strength').value=55;t=0;u=peerStrength=.55;lensX=480;lensY=270;
   setPlay(!matchMedia('(prefers-reduced-motion: reduce)').matches);
-  setSplit(50);setMode(engine?'wipe':'pair');updateMark();renderList();show();audio();
-  window.scrollTo(0,0);
+  setSplit(50);setMode(desk?'grid':engine?'wipe':'pair');updateMark();renderList();show();audio();
+  window.scrollTo(0,0)
+}
+const lens=document.createElement('canvas');lens.width=lens.height=88;
+function inspect(c){
+  const g=lens.getContext('2d'),x=Math.max(44,Math.min(916,lensX)),y=Math.max(44,Math.min(496,lensY));
+  const cx=Math.max(136,Math.min(824,x)),cy=Math.max(136,Math.min(404,y));
+  g.drawImage(c.canvas,x-44,y-44,88,88,0,0,88,88);
+  c.save();c.beginPath();c.arc(cx,cy,132,0,2*Math.PI);c.clip();
+  c.drawImage(lens,cx-132,cy-132,264,264);c.lineWidth=7;c.strokeStyle='#a6f4ca';c.stroke();c.restore()
 }
 function frame(now){
   requestAnimationFrame(frame);
   const dt=(now-last)/1000;
-  if($('#explore').open||!dirty&&(!animated||!playing||document.hidden||dt<.032))return;
-  if(!engine&&!compare){
+  if($('#explore').open||(!dirty&&(!animated||!playing||document.hidden||dt<.032)))return;
+  if(!engine&&!compare&&!desk){
     if(animated&&playing&&!dirty)t=(t+Math.min(.1,dt))%12;
     $('#time').value=t;$('#seconds').textContent=t.toFixed(1)+'s';
     for(let j=0;j<2;j++){
       if((mode==='a'&&j)||(mode==='b'&&!j))continue;
       const c=canv[j];c.save();c.clearRect(0,0,960,540);
       const o=(peer&&j)?peer:topic;
-      try{Atlas.groups[o.c].draw(c,o.i,!!j||!!peer,t,peer&&j?$('#peerStrength').value/100:u)}finally{c.restore()}
+      try{view(o).draw(c,o.i,!!j||!!peer,t,peer&&j?peerStrength:u)}finally{c.restore()}
+      if(zoom)inspect(c)
     }
   }
-  dirty=false;last=now;
+  dirty=false;last=now
 }
 document.addEventListener('keydown',e=>{
   if(e.target.matches('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey||$('#how').open||$('#explore').open)return;
@@ -278,6 +427,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||e.key==='ArrowLeft')move(e.key==='ArrowRight'?1:-1);
   if(e.key===' '&&animated&&!e.target.closest('button')){e.preventDefault();setPlay(!playing)}
   if(e.key.toLowerCase()==='f')full();
+  if((e.key==='1'||e.key==='2')&&!compare)switchStep(e.key==='2')
 });
 Atlas.invalidate=()=>dirty=true;
 window.addEventListener('hashchange',route);
