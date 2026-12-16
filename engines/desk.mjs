@@ -81,3 +81,4 @@ const eye=[.68,1.67,3.95],aim=[0,.265,-.01],sun=[-1,1.14,.47];
 mkdirSync('.work',{recursive:true});
 writeFileSync('.work/desk.bin',Buffer.concat(blocks));
 writeFileSync('.work/desk.txt',[eye,aim,24,sun,[1,.9,.74],[.5,.54,.59],mats.length,...mats,objects.length,...objects].flat().join(' '));
+writeFileSync('.work/desk.json',JSON.stringify({eye,aim,fov:24,sun,power:[1,.9,.74],sky:[.5,.54,.59],mats,objects:objects.map(([m,n])=>({m,n}))}));

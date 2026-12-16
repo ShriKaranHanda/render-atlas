@@ -169,13 +169,35 @@ void save(int a,string name){
         mask.put((unsigned char)lroundf(255*(1-ao)));
     }
 }
+int loss(float ao){return lroundf(100*(1-powf(1-sat(ao),1.45f)));}
+void reLight(){
+    // All backends provide visibility. Keep camera, albedo, direct light, AO
+    // response and display curve identical when inspecting the different masks.
+    filter();
+    const char* methods[]={"blender","three-ssao","three-gtao"};
+    for(int i=0;i<3;i++){
+        ifstream f(string(".work/")+methods[i]+".pgm",ios::binary);
+        string type;int w,h,top;
+        if(!(f>>type>>w>>h>>top)||type!="P5"||w!=W||h!=H||top!=255)
+            throw runtime_error(string("Missing or incorrectly sized AO map: ")+methods[i]);
+        f.get();
+        for(auto &m:masks){
+            int value=f.get();
+            if(value<0)throw runtime_error("Truncated AO map");
+            m[i]=1.f-value/255.f;
+        }
+        save(i,methods[i]);
+    }
+    ofstream file(".work/engine-loss.ppm",ios::binary);
+    file<<"P6\n"<<W<<" "<<H<<"\n255\n";
+    for(auto &m:masks)for(int i=0;i<3;i++)file.put(loss(m[i]));
+}
 void saveLesson(){
     ofstream depth(".work/desk-depth.pgm",ios::binary);
     depth<<"P5\n"<<W<<" "<<H<<"\n255\n";
     for(auto &s:frame)depth.put((unsigned char)lroundf(255*sat((5.65f-s.depth)/2.7f)));
     // Loss in the ambient term alone, before adding the key light or tone mapping.
     // Each RGB channel stores a percentage, preserved losslessly in the browser.
-    auto loss=[](float m){return lroundf(100*(1-powf(1-sat(m),1.45f)));};
     ofstream packed(".work/desk-loss.ppm",ios::binary);
     packed<<"P6\n"<<W<<" "<<H*2<<"\n255\n";
     for(int j=0;j<2;++j)for(auto &ao:masks)for(int i=0;i<3;++i){
@@ -211,6 +233,7 @@ int main(int argc,char** argv){
     px=2*tanf(fov*pi/360)/H;
     frame.resize(W*H);masks.resize(W*H);
     parallel(primary);cerr<<"Depth and lighting ready\n";
+    if(argc>3&&string(argv[3])=="--external"){reLight();return 0;}
     parallel([](int x,int y,int k){estimate(x,y,k);});filter();saveLesson();save(-1,"off");
     const char* names[]={"ssao","hbao","gtao","plus","rtao"};
     for(int a=0;a<K;a++)save(a,names[a]);
