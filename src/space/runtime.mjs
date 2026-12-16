@@ -56,6 +56,7 @@ function spotlights(root,ico){
   if(!gpu)return;
   const $=s=>root.querySelector(s);
   const shelf=$('.samples'),hero=$('.sculpture');
+  let poster=hero.querySelector('.prism-still');
   const views=new Map(),visible=new Set();
   const observer=new IntersectionObserver(entries=>{
     for(const e of entries){
@@ -84,9 +85,12 @@ function spotlights(root,ico){
       if(!v.world)v.world=v.make();
       if(v.hero)v.world.finish=v.finish;
       if(v.shared)v.world.showGuide=!!state.guide;
-      if(v.playing)state.time+=Math.min(.085,(now-v.prev)*.001);
+      if(v.playing&&v.prev)state.time+=Math.min(.085,(now-v.prev)*.001);
       v.prev=now;v.dirty=false;
-      gpu.draw(v.world,canvas,state);
+      // Keep the matching Opal frame in place through GPU startup.
+      if(gpu.draw(v.world,canvas,state)&&v.hero&&poster){
+        poster.remove();poster=null;
+      }
     }
     if(keep)request();
   }

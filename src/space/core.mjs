@@ -99,13 +99,15 @@ export function display({antialias=true}={}){
   return {
     r,
     draw(w,dest,state){
-      if(context.isContextLost())return; // Leave the last good frame visible.
+      if(context.isContextLost())return false; // Leave the last good frame visible.
       const {width,height}=dest;
       if(width!==r.domElement.width||height!==r.domElement.height)r.setSize(width,height,false);
       w.frame(state.time,state.value,state.on,width/height,state.yaw,state.tilt);
       if(w.render)w.render(r,width,height);else r.render(w.scene,w.camera);
+      if(context.isContextLost())return false;
       const c=dest.getContext('2d');c.globalCompositeOperation='copy';c.drawImage(r.domElement,0,0,width,height);
       c.globalCompositeOperation='source-over';w.overlay?.(c,width,height,state);
+      return true;
     }
   };
 }

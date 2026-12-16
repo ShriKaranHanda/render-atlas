@@ -478,10 +478,11 @@ function route(){
   peer=null;const id=location.hash.slice(1);
   if(!id||id==='all'||id==='occlusion'||/^section-\d+$/.test(id)){
     compare=false;
+    $('#lessonViewer').hidden=true;
     document.body.classList.remove('open','comparing');
     gallery.show(id);return;
   }
-  gallery.hide();syncNav();
+  gallery.hide();$('#lessonViewer').hidden=false;syncNav();
   compare=id==='engines';
   if(!compare)topic=flat.find(item=>item.id===id)||flat[0];
   topic=topic||flat[0];study=compare?null:studies[topic.id];

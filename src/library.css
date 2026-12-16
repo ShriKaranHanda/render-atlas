@@ -1,5 +1,5 @@
 /* The feed shares its fonts, controls and artwork with the focused viewer. */
-.browsing main,.browsing #sidebar,.browsing #veil,#atlas[hidden],#atlas [hidden]{display:none!important}
+#lessonViewer[hidden],#atlas[hidden],#atlas [hidden]{display:none!important}
 #backAtlas{font-size:13px}
 #atlas{--gap:22px;--inset:22px;--sticky:68px;--edge:clamp(18px,4vw,68px);padding-bottom:48px}
 #atlas .wrap{max-width:1512px;padding-inline:var(--edge);margin-inline:auto}
@@ -162,7 +162,7 @@
 /* Prism. The first screen belongs to one sculpture. The atlas below keeps
    its own sticky search and navigation, even on the narrowest phones. */
 :root{--bg:#090811;--rail:#14131f;--raised:#211e30;--fg:#faf9ff;--mint:#c8b6ff;--tint:#31284c;--border:#2b283b;--line:#38354c;--muted:#b5b0c8;--faint:#aaa4bf}
-body.browsing{background:radial-gradient(ellipse 55% 430px at 78% 255px,#4019549e,#231b50a1 32%,transparent 74%),var(--bg)}
+body.browsing{min-height:100vh;background:radial-gradient(ellipse 55% 430px at 78% 255px,#4019549e,#231b50a1 32%,transparent 74%),var(--bg)}
 #atlas{--edge:clamp(22px,4.3vw,83px);--gap:19px;--inset:19px}
 #atlas .wrap{max-width:1600px}
 #atlas .mast{position:relative;z-index:2;padding-block:23px 5px;flex-wrap:nowrap}
@@ -184,11 +184,13 @@ body.browsing{background:radial-gradient(ellipse 55% 430px at 78% 255px,#4019549
 #retryScenes .icon{width:17px}
 #tryScenes .icon{transform:rotate(90deg);width:17px}
 .sculpture{position:relative}
-/* A crop of the same rendered sculpture if the browser can't draw WebGL. */
-.prism-still{position:absolute;inset:0;margin:auto;aspect-ratio:1;height:100%;max-width:100%;background:url(../Prism.jpg) 98% 50%/227% auto no-repeat;mask-image:linear-gradient(90deg,transparent,#000 5% 94%,transparent),linear-gradient(transparent,#000 5% 95%,transparent),radial-gradient(closest-side,#000 98%,transparent 118%);mask-composite:intersect}
+/* Same framing as pearl() in sculptures.mjs, including its narrow camera. */
+.prism-still{position:absolute;inset:0;container:poster / size;overflow:hidden;pointer-events:none}
+.prism-still img{position:absolute;left:50%;top:50%;height:100%;width:auto;transform:translate(-50%,-50%)}
+@container poster (aspect-ratio < 1.15){.prism-still img{height:87.35%}}
 .sculpture:before{content:'';position:absolute;inset:8% 5% 6%;background:radial-gradient(ellipse at 46% 48%,#df6f9396,#7d6ed936 43%,transparent 67%);filter:blur(32px)}
 .sculpture canvas,.sample-view canvas{position:absolute;display:block;width:100%;height:100%;inset:0}
-.sculpture canvas{top:-6%}
+.sculpture canvas,.prism-still{top:-6%;height:100%}
 .sculpture canvas,.sample-view canvas,.orbit-view canvas,#stage.orbitable canvas{cursor:grab;touch-action:pan-y;pointer-events:auto}
 #stage.orbitable canvas.grabbing,#atlas canvas.grabbing{cursor:grabbing}
 .orbit-hint{display:flex;align-items:center;gap:8px;pointer-events:none;font-weight:460;color:var(--muted);font-size:12px;position:absolute;right:4px;bottom:61px}
@@ -267,7 +269,7 @@ body.browsing{background:radial-gradient(ellipse 55% 430px at 78% 255px,#4019549
   .sample-control label{gap:7px}
   .sample-title{padding:11px 15px 14px;font-size:18px}
   .swatches button{padding:6px 8px;font-size:11px}
-  .sculpture canvas{height:94%;top:-2%}
+  .sculpture canvas,.prism-still{height:94%;top:-2%}
   .orbit-hint{bottom:56px}
 }
 @media(max-width:860px){
@@ -294,7 +296,7 @@ body.browsing{background:radial-gradient(ellipse 55% 430px at 78% 255px,#4019549
   .hero-text{padding:28px 0 4px}
   .hero-text p{margin-top:14px;max-width:24em}
   .sculpture{height:clamp(274px,82vw,365px)}
-  .sculpture canvas{height:90%;top:0}
+  .sculpture canvas,.prism-still{height:90%;top:0}
   .swatches{bottom:0}
   #spotlight{padding-top:28px}
   .highlights{flex-wrap:wrap;gap:12px;margin-bottom:15px}

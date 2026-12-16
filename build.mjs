@@ -17,7 +17,8 @@ let notices=['node_modules/@fontsource-variable/inter/LICENSE',dir+'LICENSE','no
 save('assets/licenses.txt',notices);
 save('src/data.js','const terms='+JSON.stringify(terms,null,1)+';\nconst categoryIcons='+JSON.stringify(categories)+';\nconst symbols='+JSON.stringify(svg)+';\n');
 
-const file=read('index.html','utf8').replace('<link rel="stylesheet" href="src/library.css">','');
+const file=read('index.html','utf8').replace('<link rel="stylesheet" href="src/library.css">','')
+  .replace('assets/prism-first.webp','data:image/webp;base64,'+read('assets/prism-first.webp').toString('base64'));
 const styles=read('src/style.css','utf8')+'\n'+read('src/library.css','utf8');
 const images=Object.fromEntries(readdirSync('media').filter(f=>f.endsWith('.jpg')).map(f=>[f.slice(0,-4),'data:image/jpeg;base64,'+read('media/'+f).toString('base64')]));
 // file:// gives each sibling JPEG an opaque origin. Inline the three plates
@@ -27,8 +28,7 @@ if(process.argv.includes('--assets-only'))process.exit(0);
 save('Render Atlas.html', file
   .replace('<script src="src/plates.js"></script>','')
   .replace('<link rel="stylesheet" href="src/style.css">',()=>'<style>'+styles
-    .replace('../assets/inter.woff2','data:font/woff2;base64,'+read('assets/inter.woff2').toString('base64'))
-    .replace('../Prism.jpg','data:image/jpeg;base64,'+read('Prism.jpg').toString('base64'))+'</style>')
+    .replace('../assets/inter.woff2','data:font/woff2;base64,'+read('assets/inter.woff2').toString('base64'))+'</style>')
   .replace('<body>',()=>'<body><script>window.photos='+JSON.stringify(images)+'</script>')
   .replace(/<script src="(.*?)"><\/script>/g,(_,src)=>'<script>'+read(src,'utf8')+'</script>')
   .replace('</body>',()=>'<!--\n'+read('LICENSE','utf8')+'\n'+notices.replaceAll('--','- -')+'\n--></body>'));
@@ -46,7 +46,7 @@ const scripts=Array.from(file.matchAll(/<script src="(.*?)"><\/script>/g),m=>m[1
   .filter(src=>!['src/plates.js','assets/live.js'].includes(src));
 const js=scripts.map(path=>read(path,'utf8')).join('\n;\n');
 save(out+'app.js',transformSync(js,{minify:true,target:'es2022',charset:'utf8'}).code);
-const css=styles.replace('../assets/inter.woff2','inter.woff2').replace('../Prism.jpg','prism.jpg');
+const css=styles.replace('../assets/inter.woff2','inter.woff2');
 save(out+'style.css',transformSync(css,{minify:true,loader:'css'}).code);
 const asset=name=>root+name+'?v='+createHash('sha256').update(read(out+name)).digest('hex').slice(0,12);
 const home=JSON.parse(read('package.json','utf8')).homepage;
@@ -64,6 +64,7 @@ save('dist/web/index.html',file
     '<meta property="og:image:height" content="1080">',
     '<meta property="og:image:alt" content="Render Atlas. Graphics in motion. An iridescent metal knot beside the title of the interactive 3D guide.">',
     '<meta name="twitter:card" content="summary_large_image">',
+    '<link rel="preload" href="'+root+'inter.woff2" as="font" type="font/woff2" crossorigin>',
     '<link rel="stylesheet" href="'+asset('style.css')+'">',
     '<script defer src="'+asset('live.js')+'"></script>',
     '<script defer data-root="'+root+'" src="'+asset('app.js')+'"></script>'
