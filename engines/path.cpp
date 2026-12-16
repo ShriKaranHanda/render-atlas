@@ -29,7 +29,11 @@ struct Tri{V a,b,c,na,nb,nc,center; int m;};
 struct Ray{V p,d,inv; Ray(V o,V v):p(o),d(v),inv{1/v.x,1/v.y,1/v.z}{}};
 struct Node{
     V low={1e9,1e9,1e9}, high={-1e9,-1e9,-1e9};
-    int beg,end,l=-1,r=-1;
+    int beg=0,end=0,l=-1,r=-1,axis=0;
+    float area()const{
+        V d=high-low;
+        return max(0.f,d.x*d.y+d.y*d.z+d.z*d.x);
+    }
     bool hit(const Ray& ray,float t)const{
         V a=(low-ray.p)*ray.inv,b=(high-ray.p)*ray.inv;
         V p=lo(a,b),q=hi(a,b);
@@ -54,10 +58,41 @@ int build(int i,int j){
     nodes.push_back(n);
     if(j-i>5){
         V d=h-l;
-        int a=d.x>d.y?0:1;
-        if(d.z>d.at(a))a=2;
-        int k=(i+j)/2;
-        nth_element(tris.begin()+i,tris.begin()+k,tris.begin()+j,[a](auto& u,auto& v){return u.center.at(a)<v.center.at(a);});
+        // Bin triangle centroids. Prefer cuts with low total surface area,
+        // so the walls do not inflate the bounds of the smaller sculptures.
+        const int count=12;
+        float best=1e30f,cut=0;
+        int axis=0;
+        for(int a=0;a<3;++a){
+            if(d.at(a)<1e-7f)continue;
+            Node bins[count];
+            const float step=count/d.at(a);
+            for(int k=i;k<j;k++){
+                const Tri& tri=tris[k];
+                Node& b=bins[clamp(int((tri.center.at(a)-l.at(a))*step),0,count-1)];
+                b.end++;
+                b.low=lo(b.low,lo(tri.a,lo(tri.b,tri.c)));
+                b.high=hi(b.high,hi(tri.a,hi(tri.b,tri.c)));
+            }
+            Node left,right;
+            float cost[count]={};
+            auto extend=[](Node& c,const Node& b){
+                c.low=lo(c.low,b.low);c.high=hi(c.high,b.high);c.end+=b.end;
+                return c.end?c.area()*c.end:0.f;
+            };
+            for(int b=0;b<count-1;++b)cost[b]=extend(left,bins[b]);
+            for(int b=count-1;b>0;--b){
+                float value=cost[b-1]+extend(right,bins[b]);
+                if(value<best&&cost[b-1]>0&&right.end){
+                    best=value;axis=a;cut=l.at(a)+b/step;
+                }
+            }
+        }
+        n.axis=axis;
+        int k=int(partition(tris.begin()+i,tris.begin()+j,[axis,cut](const Tri& u){
+            return u.center.at(axis)<cut;
+        })-tris.begin());
+        if(k==i||k==j)k=(i+j)/2;
         n.l=build(i,k); n.r=build(k,j);
         nodes[id]=n;
     }
@@ -68,9 +103,10 @@ bool trace(const Ray& ray,int id,Hit& hit,bool any=false){
     auto& n=nodes[id];
     if(!n.hit(ray,hit.t))return false;
     if(n.l>=0){
-        bool a=trace(ray,n.l,hit,any);
+        bool forward=ray.d.at(n.axis)>=0;
+        bool a=trace(ray,forward?n.l:n.r,hit,any);
         if(a&&any)return true;
-        return trace(ray,n.r,hit,any)||a;
+        return trace(ray,forward?n.r:n.l,hit,any)||a;
     }
     bool found=false;
     for(int i=n.beg;i<n.end;i++){
@@ -129,8 +165,9 @@ V radiance(Ray ray,Guide& g){
     return sum;
 }
 int main(int argc,char** argv){
-    if(argc!=4){cerr<<"Usage: trace <mode> <width> <samples>\n";return 1;}
-    string mode=argv[1]; int W=atoi(argv[2]),H=W*9/16,S=atoi(argv[3]);
+    if(argc!=4&&argc!=5){cerr<<"Usage: trace <mode> <width> <samples> [height]\n";return 1;}
+    string mode=argv[1]; int W=atoi(argv[2]),H=argc==5?atoi(argv[4]):W*9/16,S=atoi(argv[3]);
+    if(W<=0||H<=0||S<=0||W>16384||H>16384)return 1;
     ifstream f(".work/room.txt"),bin(".work/room.bin",ios::binary);
     int n;
     if(!(f>>eye>>aim>>fov>>sun>>power>>sky>>n)||!bin)return 1;
