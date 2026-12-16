@@ -24,7 +24,7 @@
 </aside>
 <main>
   <header>
-    <button id="toggle" data-ico="panel-left" title="Toggle library" aria-label="Toggle library"></button>
+    <button id="toggle" data-ico="panel-left" title="Toggle library" aria-label="Toggle library" aria-controls="sidebar"></button>
     <div class="divider"></div>
     <button id="crumb" title="Browse this category"></button>
     <div class="grow"></div>
@@ -62,9 +62,9 @@
     <div id="foot"></div>
   </article>
 </main>
-<dialog id="how">
+<dialog id="how" aria-labelledby="howTitle">
   <button data-ico="x" aria-label="Close guide" id="dismiss"></button>
-  <h2>Using Render Atlas</h2>
+  <h2 id="howTitle">Using Render Atlas</h2>
   <p>Choose a topic. A and B show what changes. See them together, drag the divider or pick one to fill the screen.</p>
   <p>Move the labeled slider to try the example. For fast actions, tap a highlighted time in the tip to pause both views. For sound, put on headphones and play A, then B.</p>
   <p>Use <strong>Compare topics</strong> to see two ideas together. <strong>Compare engines</strong> shows how different programs draw the same courtyard. Those pictures are saved renders. The illustrations and timings are simplified examples.</p>

@@ -35,7 +35,11 @@ try{
  assert.equal(await page.locator('#list [data-id="14-8"]').count(),1);
  await page.fill('#query','doppler');await page.keyboard.press('Enter');
  await page.waitForSelector('#listen button');await page.locator('#listen button').first().click();await shot('audio');
+ assert.equal(await page.locator('#listen .selected').count(),1);
+ await page.click('#play');assert.equal(await page.locator('#listen .selected').count(),0);
  await page.locator('#listen button').last().click();
+ await page.locator('#time').fill('1.23');
+ assert.equal(await page.locator('#listen .selected').count(),0);
  await go('14-8');await page.click('#watch .moment');
  await page.waitForFunction(()=>document.querySelector('#time').value==='1.4');
  assert.equal(await page.locator('#play').getAttribute('aria-label'),'Play');
@@ -77,6 +81,18 @@ try{
  await go('10-22');await shot('sharpen');
  
  await page.setViewportSize({width:390,height:844});await go('1-1');await shot('mobile');
+ await page.waitForFunction(()=>document.querySelector('#sidebar').inert);
+ await page.click('#toggle');await page.fill('#query','doppler');
+ await page.click('#logo');
+ assert.equal(await page.locator('#list [data-cat]').count(),17);
+ assert.equal(await page.locator('#toggle').getAttribute('aria-expanded'),'false');
+ await page.keyboard.press('/');await page.keyboard.type('hbao');
+ await page.keyboard.press('Escape');
+ assert.equal(await page.locator('#query').inputValue(),'');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'toggle');
+ await page.keyboard.press('/');await page.fill('#query','ssao');
+ await page.keyboard.press('Enter');await page.waitForURL('**#2-15');
+ assert.equal(await page.locator('#toggle').getAttribute('aria-expanded'),'false');
  await go('16-10');await shot('mountain');
  await page.setViewportSize({width:1366,height:768});await go('1-1');await shot('laptop');
  assert.deepEqual(errors,[]);
