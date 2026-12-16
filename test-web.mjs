@@ -181,6 +181,14 @@ try{
     await page.locator('[data-engine="blender"]').click();
     await images();
   }
+  // Preview images belong to shared links. The atlas never downloads this on
+  // first paint. Decode it here explicitly to verify the production target.
+  const poster=await page.locator('meta[property="og:image"]').getAttribute('content');
+  assert.equal(poster,'https://ratlas.shrikaranhanda.com/assets/prism.jpg');
+  assert.deepEqual(await page.evaluate(async path=>{
+    const img=new Image();img.src=path;await img.decode();
+    return [img.naturalWidth,img.naturalHeight];
+  },new URL(poster).pathname),[1920,1080]);
   const loaded=[...fetched].filter(p=>p.endsWith('.jpg')).sort();
   assert.deepEqual(loaded,[...paths].filter(p=>p.endsWith('.jpg')).map(p=>'/'+p).sort());
   await page.setViewportSize({width:375,height:812});

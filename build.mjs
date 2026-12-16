@@ -35,6 +35,7 @@ const root='assets/',out='dist/web/'+root;
 mkdirSync(out+'media',{recursive:true});
 for(const name of Object.keys(images))copyFileSync('media/'+name+'.jpg',out+'media/'+name+'.jpg');
 for(const name of ['inter.woff2','live.js'])copyFileSync('assets/'+name,out+name);
+copyFileSync('Prism.jpg',out+'prism.jpg');
 save(out+'licenses.txt',read('LICENSE','utf8')+'\n'+notices);
 const logo=file.match(/<svg width="33"[^]*?<\/svg>/)[0].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
 save(out+'icon.svg',logo);
@@ -54,7 +55,11 @@ save('dist/web/index.html',file
     '<meta property="og:description" content="See how 345 graphics and game development concepts work by changing one thing at a time.">',
     '<meta property="og:type" content="website">',
     '<meta property="og:url" content="'+home+'">',
-    '<meta property="og:image" content="'+home+'/assets/media/blender-gi.jpg">',
+    '<meta property="og:image" content="'+home+'/assets/prism.jpg">',
+    '<meta property="og:image:width" content="1920">',
+    '<meta property="og:image:height" content="1080">',
+    '<meta property="og:image:alt" content="Render Atlas. Graphics in motion. An iridescent metal knot beside the title of the interactive 3D guide.">',
+    '<meta name="twitter:card" content="summary_large_image">',
     '<link rel="stylesheet" href="'+root+'style.css">',
     '<script defer src="'+root+'live.js"></script>',
     '<script defer data-root="'+root+'" src="'+root+'app.js"></script>'
