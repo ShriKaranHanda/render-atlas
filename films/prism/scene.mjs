@@ -66,14 +66,14 @@ function ending(faces){
     phase:TAU*i/34+.73*random(),r:.36+random()*3.11,y:(random()-.5)*6.21,
     color:[0x8450fa,0xca9aff,0xf1d7ff][Math.floor(i/115)]
   }));
-  labels.line('Render Atlas',-336,64,212,{maxWidth:1160,angle:.06,tracking:-.059,ink:1,reveal:1.64,enter:56,span:.63});
-  labels.line('ratlas.shrikaranhanda.com',-323,-131,78,{maxWidth:1152,weight:535,reveal:2.075,enter:39,span:.49});
+  labels.line('Render Atlas',-306,64,212,{maxWidth:1142,angle:.06,tracking:-.059,ink:1,reveal:2.02,enter:56,span:.57});
+  labels.line('ratlas.shrikaranhanda.com',-293,-131,78,{maxWidth:1134,weight:535,reveal:2.35,enter:39,span:.49});
   return {w,labels,render(r,t){
-    const align=ramp(t,.21,1.89),shift=ramp(t,1.09,2.26);
+    const align=ramp(t,.21,1.89),shift=ramp(t,.95,2.01);
     w.frame(t,1,true,16/9,-1.63*(1-align)+.052*sin(t*1.73),.32*(1-align));
-    const towards=V(-2.964*shift,.041,0).applyQuaternion(w.camera.quaternion);
+    const towards=V(-3.028*shift,.041,0).applyQuaternion(w.camera.quaternion);
     w.root.position.copy(towards);
-    w.root.scale.setScalar(1.06-.365*shift+.018*sin(t*2.019));
+    w.root.scale.setScalar(1.06-.388*shift+.018*sin(t*2.019));
     updateInstances(tiles,345,(m,i)=>{
       const {phase,r,y,color}=orbits[i],layer=Math.floor(i/115),cell=i%115,angle=phase+t*2.79;
       const s=ramp(t,.16+.003*cell,1.61+.0028*cell);
