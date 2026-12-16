@@ -32,6 +32,16 @@ const views={gi:'Full lighting',direct:'Direct lighting',once:'Single bounce',sk
 const mobile=()=>matchMedia('(max-width: 860px)').matches;
 const sidebar=$('#sidebar'),list=$('#list'),query=$('#query'),stage=$('#stage'),studio=$('#studio');
 let saved=new Set();try{saved=new Set(JSON.parse(localStorage.getItem('atlasSaved')||'[]'))}catch{}
+// Do not show playback controls when the drawing only depends on a parameter.
+const fixed={
+  0:[0,2,3,9,13,14,15,17,18,19,20,22,23,24,26,27,28,29,30,31,40,41],
+  1:[0,1,2,3,4,5,6,7,9,12,13,16,20],2:[4,5,9],3:[3,7,8,14],
+  6:[0,1,2,3,4,5,12,13,14],7:[3,8,10],
+  8:[3,5,6,7,8,9,10,11,12,13,14,15],9:[0,1,2,3,4,5,6,8,9,10,13,17,18,20,21,22,24,26],
+  11:[4],15:[2,3,4,5,6,7]
+};
+function staticScene({c,i}){return c===4|| (c===5?i!==25:!!fixed[c]?.includes(i))}
+let peer=null,animated=true,previousEngine='';
 let topic,study,mode='wipe',lib='home',engine='',t=0,u=.55,split=50,compare=false;
 let a='blender',b='three',shot='gi',last=0,dirty=true,playing=true,stopSound,timeout;
 const canv=all('.pane canvas').map(x=>x.getContext('2d',{alpha:false})),imgs=all('.pane img');
@@ -75,7 +85,7 @@ list.onclick=e=>{
   const el=e.target.closest('button');if(!el)return;
   if(el.dataset.cat!=null){
     lib=+el.dataset.cat;renderList(true);navTo(groups[lib].lessons[0].id);
-    if(mobile())document.body.classList.add('open');
+    if(mobile())openNav(true);
   }else{navTo(el.dataset.id);if(mobile())openNav(false)}
 };
 $('#library').onclick=()=>showGroup('home');
@@ -128,17 +138,18 @@ document.onfullscreenchange=()=>{$('#full').innerHTML=ico(document.fullscreenEle
 $('#play').onclick=()=>setPlay(!playing);
 $('#time').oninput=e=>{setPlay(false);t=+e.target.value;dirty=true};
 $('#strength').oninput=e=>{u=+e.target.value/100;dirty=true};
-$('#reset').onclick=()=>{u=.55;t=0;dirty=true;$('#strength').value=55;setSplit(50)};
+$('#reset').onclick=()=>{u=.55;t=0;dirty=true;$('#strength').value=55;if(peer)$('#peerStrength').value=55;setSplit(50)};
 function stop(){
   clearTimeout(timeout);stopSound?.();stopSound=null;
   all('#listen button').forEach(el=>{el.classList.remove('selected');el.firstElementChild.innerHTML=ico('play')})
 }
 function audio(){
-  $('#listen').innerHTML=topic.c===14&&!compare?[2,3].map((k,j)=>'<button data-play="'+j+'"><span>'+ico('play')+'</span>'+String.fromCharCode(65+j)+' · '+topic.row[k]+'</button>').join('')+'<small>4 s each · Try headphones</small>':'';
+  $('#listen').innerHTML=topic.c===14&&!compare?[2,3].map((k,j)=>'<button data-play="'+j+'"><span>'+ico('play')+'</span>'+String.fromCharCode(65+j)+' · '+(peer?(j?peer:topic).row[3]:topic.row[k])+'</button>').join('')+'<small>4 s each · Try headphones</small>':'';
   for(const btn of all('#listen button'))btn.onclick=()=>{
     const active=btn.classList.contains('selected');stop();if(active)return;
     t=0;dirty=true;setPlay(true);btn.classList.add('selected');btn.firstElementChild.innerHTML=ico('square');
-    stopSound=window.playExample(topic.i,!!+btn.dataset.play,u);timeout=setTimeout(stop,4050);
+    const second=!!+btn.dataset.play;
+    stopSound=window.playExample(peer&&second?peer.i:topic.i,!!peer||second,peer&&second?$('#peerStrength').value/100:u);timeout=setTimeout(stop,4050);
   }
 }
 function select(id,label,options,value){
@@ -150,18 +161,37 @@ function comparison(){
   $('#first').onchange=e=>{if(b===e.target.value)b=a;a=e.target.value;show()};
   $('#second').onchange=e=>{if(a===e.target.value)a=b;b=e.target.value;show()};
 }
+function changePeer(item){
+  stop();if(!peer)previousEngine=engine;peer=item;
+  engine=peer?'':previousEngine;
+  t=0;setMode(peer||!engine?'pair':'wipe');setSplit(50);show();audio();
+}
+function topicChoice(){
+  const choices=Object.fromEntries(groups[topic.c].lessons.filter(x=>x!==topic).map(o=>[o.id,o.name]));
+  $('#choices').innerHTML=select('other','Compare with',choices,peer.id)+'<button id="backPair">'+ico('x')+'End comparison</button>';
+  $('#other').onchange=e=>changePeer(flat.find(x=>x.id===e.target.value));
+  $('#backPair').onclick=()=>changePeer(null);
+}
 function show(){
   const still=compare||engine!=='', s=sets[study];
   studio.classList.toggle('still',still);studio.classList.toggle('lab',compare);
-  if(compare)comparison();else $('#choices').innerHTML='';
+  animated=!still&&(!staticScene(topic)||(peer&&!staticScene(peer)));
+  studio.classList.toggle('fixed',!still&&!animated);
+  if(peer)topicChoice();else if(compare)comparison();else $('#choices').innerHTML='';
   let labels=topic.row.slice(2,4),watch=topic.row[1],paths=[],note='';
-  if(compare){
+  if(peer){
+    labels=[topic.row[3],peer.row[3]];
+    watch='';
+    $('#tabs').innerHTML='<strong>'+ico('orbit')+'Two illustrations</strong>';
+    $('#adjust span').textContent='A · '+(topic.row[4]||'Intensity');
+    note='Both illustrations show the B state of their lesson, with the same clock. Each slider changes the labeled property in one view.';
+  }else if(compare){
     paths=[a+'-'+shot,b+'-'+shot];labels=[renderer[a],renderer[b]];
     const tips={gi:'Check the shadows under the pedestals, then the tint on the stairs. The two path tracers collect real bounce light. The WebGL version uses placed fill lights.',rough:'Look at how much detail survives in the reflection. Roughness models and environment filtering vary by renderer.',sky:'No sun reaches the room. Compare how each renderer handles ambient fill in the corners.',soft:'Look along the floor. The tracers sample a wider sun, while the WebGL renderer widens the shadow filter.',hard:'Check shadow edges on the pedestal and floor. A shadow map has finite resolution. The ray tracers test visibility along individual rays.',direct:'Compare the cool shadows and window reflection. The path tracers allow sky and sun lighting with no diffuse bounces. Three.js uses a cool hemisphere fill.',once:'The path tracers allow one bounce. Three.js uses a reduced warm fill as a visual proxy.',matte:'Compare the bright spot on the white sphere. The C++ tracer simplifies nonmetals to perfectly diffuse surfaces.'};
     watch=tips[shot];note=info[a]+' '+info[b];
     $('#tabs').innerHTML='<strong>Courtyard</strong>';
   }else{
-    const available=study?(standard.includes(study)?['blender','three','cpp']:['blender']):[];
+    const available=study?(topic.id==='4-10'?['blender','cpp']:standard.includes(study)?['blender','three','cpp']:['blender']):[];
     $('#tabs').innerHTML=available.length?[...available,''].map(k=>'<button data-engine="'+k+'" aria-pressed="'+(engine===k)+'">'+(k?'<i class="'+k+'"></i>':ico('orbit'))+(renderer[k]||'Illustration')+'</button>').join(''):'<strong>'+ico('orbit')+'Interactive illustration</strong>';
     if(still){
       paths=s.slice(0,2).map(v=>engine+'-'+v);labels=s.slice(2,4);watch=s[4];note=info[engine];
@@ -171,6 +201,8 @@ function show(){
       }
       if(engine==='three'&&study==='shadow'){labels=['Narrow filter','Wide filter'];watch='Here the WebGL shadow map uses a wider filter to blur the edges. Compare with the larger sun used by the tracers.'}
       if(engine==='three'&&study==='sun')labels=['Sky fill','Sky + sun'];
+      if(topic.id==='4-10')watch='Both images are path traced. Allowing diffuse paths to continue after the first surface adds warmth to the stairs and the knot. Select Illustration to trace the paths.';
+      if(['3-7','4-6'].includes(topic.id))watch='The central ball switches to metal so its reflection is easier to inspect. Find the window and gold sphere in it. The tracers follow reflected rays, while Three.js samples a cube capture.';
       if(study==='gi'&&engine!=='three')labels=['Direct only','Global illumination'];
     }else{
       $('#adjust span').textContent=topic.row[4]||'Intensity';
@@ -181,8 +213,19 @@ function show(){
   if(still)imgs.forEach((e,j)=>{e.src=Atlas.src(paths[j]);e.alt=labels[j]+' courtyard render'});
   $('#credit').textContent=compare?'Matched geometry and camera':({blender:'Blender · Cycles',three:'Three.js · WebGL',cpp:'C++ · CPU path tracer'})[engine]||'';
   $('#watch').textContent=watch;
+  $('#guide h2').textContent=peer?'Compare the two concepts':'What to look for';
+  $('#bAdjust')?.remove();
+  if(peer){
+    $('#watch').innerHTML=[topic,peer].map((o,j)=>'<span><strong>'+('AB'[j])+' · '+o.name+'</strong> '+o.row[0]+'</span>').join('');
+    $('#controls').insertAdjacentHTML('beforeend','<label id="bAdjust">B · '+(peer.row[4]||'Intensity')+'<input id="peerStrength" aria-label="Second topic setting" type="range" min="0" max="100" value="55"></label>');
+    $('#peerStrength').oninput=()=>dirty=true;
+  }
   $('#detail').innerHTML=note?'<details><summary>How this view was made</summary><p>'+note+'</p></details>':'';
-  if(study&&!compare)$('#detail').innerHTML+='<button id="cross">'+ico('layers-3')+'Compare engines'+ico('arrow-right')+'</button>';
+  if(!compare&&!peer){
+    $('#detail').innerHTML+='<button id="topicsCompare">'+ico('columns-2')+'Compare topics</button>';
+    $('#topicsCompare').onclick=()=>changePeer(groups[topic.c].lessons[(topic.i+1)%groups[topic.c].lessons.length]);
+  }
+  if(study&&!compare&&!peer)$('#detail').innerHTML+='<button id="cross">'+ico('layers-3')+'Compare engines'+ico('arrow-right')+'</button>';
   if($('#cross'))$('#cross').onclick=()=>{shot=standard.includes(study)?s[1]:'gi';a=engine||'blender';b=a==='three'?'cpp':'three';navTo('engines')};
   dirty=true;
 }
@@ -192,11 +235,11 @@ $('#tabs').onclick=e=>{
 };
 function route(){
   stop();
-  const id=location.hash.slice(1);
+  peer=null;const id=location.hash.slice(1);
   compare=id==='engines';
   if(!compare)topic=flat.find(item=>item.id===id)||flat[0];
   topic=topic||flat[0];study=compare?null:studies[topic.id];
-  engine=study?'blender':'';
+  engine=study&&!['3-7','4-6','4-10','5-27'].includes(topic.id)?'blender':'';
   const g=groups[topic.c];
   if(typeof lib==='number')lib=topic.c;
   document.body.classList.toggle('comparing',compare);
@@ -209,20 +252,21 @@ function route(){
   if($('#foot button'))$('#foot button').onclick=()=>move(1);
   $('#strength').value=55;t=0;u=.55;
   setPlay(!matchMedia('(prefers-reduced-motion: reduce)').matches);
-  setSplit(50);setMode(study?'wipe':'pair');updateMark();renderList();show();audio();
+  setSplit(50);setMode(engine?'wipe':'pair');updateMark();renderList();show();audio();
   window.scrollTo(0,0);
 }
 function frame(now){
   requestAnimationFrame(frame);
   const dt=(now-last)/1000;
-  if(!dirty&&(engine||compare||!playing||document.hidden||dt<.032))return;
+  if(!dirty&&(!animated||!playing||document.hidden||dt<.032))return;
   if(!engine&&!compare){
-    if(playing&&!dirty)t=(t+Math.min(.1,dt))%12;
+    if(animated&&playing&&!dirty)t=(t+Math.min(.1,dt))%12;
     $('#time').value=t;$('#seconds').textContent=t.toFixed(1)+'s';
     for(let j=0;j<2;j++){
       if((mode==='a'&&j)||(mode==='b'&&!j))continue;
       const c=canv[j];c.save();c.clearRect(0,0,960,540);
-      try{Atlas.groups[topic.c].draw(c,topic.i,!!j,t,u)}finally{c.restore()}
+      const o=(peer&&j)?peer:topic;
+      try{Atlas.groups[o.c].draw(c,o.i,!!j||!!peer,t,peer&&j?$('#peerStrength').value/100:u)}finally{c.restore()}
     }
   }
   dirty=false;last=now;
@@ -232,7 +276,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='/'){e.preventDefault();openNav(true);query.focus();query.select()}
   if(e.key==='Escape'){if(mobile())openNav(false);studio.classList.remove('expanded')}
   if(e.key==='ArrowRight'||e.key==='ArrowLeft')move(e.key==='ArrowRight'?1:-1);
-  if(e.key===' '&&!compare&&!engine&&!e.target.closest('button')){e.preventDefault();setPlay(!playing)}
+  if(e.key===' '&&animated&&!e.target.closest('button')){e.preventDefault();setPlay(!playing)}
   if(e.key.toLowerCase()==='f')full();
 });
 Atlas.invalidate=()=>dirty=true;

@@ -26,6 +26,20 @@ try{
  await page.waitForSelector('#listen button');await page.locator('#listen button').first().click();await shot('audio');
  await page.locator('#listen button').last().click();
  await go('5-1');await shot('material');
+ await go('5-4');await page.click('#topicsCompare');await page.selectOption('#other','5-9');await shot('pair');
+ assert.equal(await page.locator('#player').isVisible(),false);
+ await page.click('#backPair');await page.click('#next');await page.waitForTimeout(100);
+ assert.equal(await page.locator('h1').textContent(),'Detail Normal Maps');
+ await go('1-1');await page.locator('[data-mode="b"]').click();
+ assert.equal(await page.locator('#left').isVisible(),false);
+ await page.locator('[data-mode="wipe"]').click();
+ const stage=await page.locator('#stage').boundingBox();
+ await page.mouse.click(stage.x+stage.width*.25,stage.y+60);
+ assert.equal(await page.locator('#grip').getAttribute('aria-valuenow'),'25');
+ await page.locator('[data-engine="three"]').click();await page.locator('#cross').click();
+ await page.waitForSelector('#scene');assert.equal(await page.locator('#first').inputValue(),'three');
+ await go('10-22');await shot('sharpen');
+ 
  await page.setViewportSize({width:390,height:844});await go('1-1');await shot('mobile');
  await go('16-10');await shot('mountain');
  await page.setViewportSize({width:1366,height:768});await go('1-1');await shot('laptop');
@@ -45,7 +59,7 @@ try{
        const hash=[[],[]];
        for(let k=0;k<4;k++)for(let j=0;j<2;j++){
           ctx.save();ctx.fillStyle='#000';ctx.fillRect(0,0,960,540);
-          group.draw(ctx,i,!!j,[.61,1.06,1.63,1.63][k],k===3?.92:.55);
+          group.draw(ctx,i,!!j,[i===13?2.06:.61,1.06,1.63,1.63][k],k===3?.92:.55);
           ctx.restore();
           if(!k&&[9,10,15].includes(c)){
             let x=(shown%3)*480+240*j,y=Math.floor(shown/3)*162;
@@ -66,7 +80,7 @@ try{
    return {total:report.length,mismatches,fixed,noControl,preview:show.toDataURL('image/jpeg',.9).split(',')[1]}
  });
  writeFileSync('.work/camera.jpg',Buffer.from(results.preview,'base64'));delete results.preview;console.log(JSON.stringify(results));
- assert.equal(results.total,345);
+ assert.equal(results.total,345);assert.deepEqual(results.mismatches,[]);
  await page.goto(pathToFileURL('Render Atlas.html').href);
  await page.waitForSelector('h1');
  assert.equal(await page.locator('h1').textContent(),'Global Illumination (GI)');
