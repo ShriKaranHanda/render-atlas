@@ -76,16 +76,23 @@ function spotlights(root,ico){
     }
     request();
   });
-  let handle=0;
+  let handle=0,scrolling=false;
+  function setScrolling(value){
+    scrolling=value;
+    if(!value){
+      for(const v of visible)v.prev=0;
+      request();
+    }
+  }
   function request(){if(!handle&&!document.hidden&&!root.hidden)handle=requestAnimationFrame(paint)}
   function paint(now){
     handle=0;
     if(root.hidden||document.hidden||document.querySelector('#explore').open)return;
     let keep=false;
     for(const v of visible){
-      const {canvas,state}=v;
-      if(v.playing)keep=true;
-      if(!v.dirty&&(!v.playing||now-v.prev<(v.hero?31:53)))continue;
+      const {canvas,state}=v,playing=v.playing&&!scrolling;
+      if(playing)keep=true;
+      if(!v.dirty&&(!playing||now-v.prev<(v.hero?31:53)))continue;
       const {width,height}=canvas.getBoundingClientRect();
       if(!width||!height)continue;
       const scale=Math.min(devicePixelRatio*1.12,1.92,(v.hero?1250:790)/width);
@@ -95,7 +102,7 @@ function spotlights(root,ico){
       if(!v.world)v.world=v.make();
       if(v.hero)v.world.finish=v.finish;
       if(v.shared)v.world.showGuide=!!state.guide;
-      if(v.playing&&v.prev)state.time+=Math.min(.085,(now-v.prev)*.001);
+      if(playing&&v.prev)state.time+=Math.min(.085,(now-v.prev)*.001);
       v.prev=now;v.dirty=false;
       // Keep the matching Opal frame in place through GPU startup.
       // PointsMaterial sizes stars from the full drawing buffer. The terrain
@@ -197,9 +204,9 @@ function spotlights(root,ico){
   document.addEventListener('visibilitychange',refresh);
   document.addEventListener('atlas3drestored',refresh);
   document.querySelector('#explore').addEventListener('close',refresh);
-  return {refresh,occlusion(){
+  return {refresh,setScrolling,occlusion(){
     if(active!==4)choose(4);
     $('#spotlight').scrollIntoView({block:'start'});
-  },hide(){for(const v of views.values()){dispose(v.world);v.world=null;v.dirty=true}}};
+  },hide(){scrolling=false;for(const v of views.values()){dispose(v.world);v.world=null;v.dirty=true}}};
 }
 window.Atlas3D={spec,orbit,release,draw,spotlights,ready,get active(){return !!gpu}};

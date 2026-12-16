@@ -9,6 +9,7 @@
   const title=document.title;
   let active=false,built=false,savedOnly=false,fromEngines=false,filter,rail,bar,jump;
   let returning=null,sound=null,animation=0,previous=0,activeSection=-1;
+  let scrollTimer=0;
   // These buttons already have fixed dimensions and accessible names. Keep
   // all labels searchable, but only instantiate the SVGs as cards approach.
   const label=(name,icon,action)=>'<button data-action="'+action+'" title="'+name+'" aria-label="'+name+'" data-symbol="'+icon+'"></button>';
@@ -113,7 +114,7 @@
       if(card&&!near.has(lessons.get(card.dataset.lesson)))fillIcons(card);
     });
     window.addEventListener('beforeprint',()=>fillIcons(root));
-    window.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('scroll',onScroll,{passive:true});
     window.addEventListener('resize',schedule);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else schedule()});
     document.querySelector('#explore').addEventListener('close',schedule);
@@ -339,6 +340,20 @@
   function schedule(){
     if(active&&!animation&&!document.hidden)animation=requestAnimationFrame(frame);
   }
+  // Hold the current frame during a scroll without changing any play buttons.
+  // A short quiet period also covers momentum scrolling and older Safari.
+  function onScroll(){
+    if(!active)return;
+    if(!scrollTimer)previews?.setScrolling(true);
+    clearTimeout(scrollTimer);
+    scrollTimer=setTimeout(()=>{
+      scrollTimer=0;
+      if(!sound)previous=performance.now();
+      previews?.setScrolling(false);
+      schedule();
+    },120);
+    schedule();
+  }
   function frame(now){
     animation=0;
     if(!active||document.hidden||document.querySelector('#explore').open)return;
@@ -346,7 +361,7 @@
     highlight(height);
     const moving=[];
     for(const lesson of near){
-      if(lesson.engine||lesson.card.hidden)continue;
+      if(lesson.engine||lesson.card.hidden||(scrollTimer&&sound?.lesson!==lesson))continue;
       const rect=lesson.stage.getBoundingClientRect();
       const visible=rect.top<innerHeight&&rect.bottom>height;
       if(!visible&&sound?.lesson===lesson)silence();
@@ -407,6 +422,7 @@
       fromEngines=false;return;
     }
     active=false;fromEngines=location.hash==='#engines';
+    clearTimeout(scrollTimer);scrollTimer=0;
     const anchor=[...near].find(lesson=>lesson.card.getBoundingClientRect().bottom>bar.offsetHeight);
     returning={y:scrollY,width:innerWidth,anchor:anchor?.card};
     observer.disconnect();silence();previews?.hide();

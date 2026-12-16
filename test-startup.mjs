@@ -143,6 +143,51 @@ async function check(browser,mode){
   }finally{await page.close()}
 }
 
+async function scrolling(browser){
+  const page=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'no-preference'});
+  if(!process.env.ATLAS_URL)await page.route('**/*',serve);
+  await page.addInitScript(()=>{
+    window.draws=new WeakMap();
+    const draw=CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage=function(...args){
+      draws.set(this.canvas,(draws.get(this.canvas)||0)+1);
+      return draw.apply(this,args);
+    };
+  });
+  const exercise=async(selector,button)=>{
+    const canvas=page.locator(selector);
+    await canvas.evaluate(c=>c.scrollIntoView({block:'center'}));
+    const running=since=>page.waitForFunction(({selector,since})=>
+      draws.get(document.querySelector(selector))>since,{selector,since},{timeout:5000});
+    await running(2);
+    const held=await canvas.evaluate(async c=>{
+      const tick=()=>new Promise(requestAnimationFrame);
+      scrollBy(0,2);await tick();await tick();
+      const before=draws.get(c);
+      for(let i=0;i<18;i++){scrollBy(0,2);await tick()}
+      return {before,after:draws.get(c)};
+    });
+    assert.equal(held.after,held.before,selector+' holds its frame while scrolling');
+    await running(held.after);
+    await page.locator(button).click();
+    const paused=await canvas.evaluate(async c=>{
+      const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+      await wait(160);
+      const before=draws.get(c);
+      scrollBy(0,8);await wait(330);
+      return draws.get(c)===before;
+    });
+    assert.ok(paused,selector+' stays paused after scrolling');
+  };
+  try{
+    await page.goto(process.env.ATLAS_URL||home);
+    await exercise('.sculpture canvas','#turntable');
+    await page.locator('.all-link').click();
+    await exercise('[data-lesson="1-2"] canvas:last-child','[data-lesson="1-2"] [data-action=play]');
+    console.log(browser.browserType().name(),'scroll pause, resume and manual pause passed');
+  }finally{await page.close()}
+}
+
 mkdirSync('.work/paint',{recursive:true});
 for(const type of [webkit,chromium]){
   const browser=await type.launch(type===chromium?{channel:'chrome',args:['--enable-unsafe-swiftshader']}:{});
@@ -150,6 +195,7 @@ for(const type of [webkit,chromium]){
     await firstPaint(browser,1512);
     await firstPaint(browser,390);
     await firstPaint(browser,1280,'#1-2');
+    await scrolling(browser);
     if(!process.env.ATLAS_URL)for(const mode of ['normal','cold','reduced','unavailable'])await check(browser,mode);
   }finally{await browser.close()}
 }
