@@ -20,7 +20,7 @@
   <nav id="shortcuts"><button id="library"><span data-ico="library"></span>All categories</button><button id="saved"><span data-ico="bookmark"></span>Saved <small id="savedN"></small></button></nav>
   <div id="listhead"></div>
   <nav id="list" aria-label="Topics"></nav>
-  <div id="asidebottom"><button id="engines"><span data-ico="layers-3"></span>Compare engines<span data-ico="arrow-right"></span></button></div>
+  <div id="asidebottom"><button id="openLive"><span data-ico="orbit"></span>Live 3D scene<span data-ico="arrow-right"></span></button><button id="engines"><span data-ico="layers-3"></span>Compare engines<span data-ico="arrow-right"></span></button></div>
 </aside>
 <main>
   <header>
@@ -68,6 +68,12 @@
   <p>Engine tabs show saved renders of one shared scene. Choose <strong>Compare engines</strong> to hold the scene constant and change renderers. Illustrations explain principles, including approximations of proprietary techniques. Timings are examples.</p>
   <div class="keys"><kbd>/</kbd> Search <kbd>←</kbd><kbd>→</kbd> Topics <kbd>Space</kbd> Pause <kbd>F</kbd> Full screen</div>
 </dialog>
+<dialog id="explore" aria-labelledby="liveTitle">
+  <div class="exploreBar"><h2 id="liveTitle">Courtyard · Live Three.js</h2><button id="restore">Reset</button><button id="closeLive" aria-label="Close live view" data-ico="x"></button></div>
+  <div id="viewport" tabindex="0" aria-label="3D courtyard. Drag or press the arrow keys to move the camera.">Opening WebGL…</div>
+  <p>Drag to orbit. Change the sun height to move the shadows. Warm fill simulates bounced light and cube cameras capture the reflections.</p>
+  <div id="tweaks"></div>
+</dialog>
 <script src="src/data.js"></script>
 <script src="src/plates.js"></script>
 <script src="src/core.js"></script>
@@ -78,5 +84,6 @@
 <script src="src/world.js"></script>
 <script src="src/performance.js"></script>
 <script src="src/app.js"></script>
+<script src="assets/live.js"></script>
 </body>
 </html>

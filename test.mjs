@@ -13,6 +13,14 @@ const shot=async name=>{await page.waitForTimeout(220);await page.screenshot({pa
 async function go(id){await page.goto(url+'#'+id);await page.waitForTimeout(100)}
 try{
  await page.goto(url);await shot('desktop');
+ await page.click('#openLive');await page.waitForSelector('#viewport canvas',{timeout:6000});
+ await shot('live');
+ const fingerprint=()=>page.locator('#viewport canvas').evaluate(el=>el.toDataURL('image/jpeg').length);
+ const before=await fingerprint();
+ await page.locator('#fill').fill('0');await page.locator('#roughness').fill('0.65');
+ await page.locator('#viewport').press('ArrowRight');await shot('moved');
+ assert.notEqual(await fingerprint(),before);
+ await page.click('#restore');await page.click('#closeLive');
  console.log(await page.title());
  await page.getByText('Three.js',{exact:true}).first().click({timeout:3000});
  await page.getByText('C++',{exact:true}).first().click();
@@ -89,6 +97,8 @@ try{
    return [all.length,Atlas.groups.length,document.documentElement.scrollWidth];
  });
  assert.deepEqual(stats.slice(0,2),[30,17]);console.log('Standalone',stats);
+ await page.click('#openLive');await page.waitForSelector('#viewport canvas',{timeout:6000});
+ await page.waitForTimeout(500);assert.ok(await fingerprint()>10000);await page.click('#closeLive');
  assert.deepEqual(errors,[]);
  }
 }finally{await browser.close()}

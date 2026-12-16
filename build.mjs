@@ -1,4 +1,5 @@
 import {readFileSync as read,writeFileSync as save,readdirSync,copyFileSync,mkdirSync} from 'node:fs';
+import {buildSync} from 'esbuild';
 const terms=read('terms.txt','utf8').trim().split(/\n\s*\n/).map(s=>s.split(/\n- /));
 const categories='sun eclipse diamond lamp-desk box boxes cloud-sun waves trees aperture scan-line person-standing sparkles gamepad-2 audio-lines map gauge'.split(' ');
 const icons=[...categories,...'bookmark bookmarks library search panel-left menu x shuffle chevron-left chevron-right chevrons-left-right chevron-down arrow-left arrow-right grid-2x2 play pause rotate-ccw volume-2 square maximize minimize columns-2 split move-horizontal blend lightbulb eye layers-3 clapperboard image cube scan-eye circle-help sliders-horizontal check git-compare-arrows orbit code-xml book-open list list-filter keyboard'.split(' ')];
@@ -9,6 +10,7 @@ const svg=icons.map(k=>{
   return '<symbol viewBox="0 0 24 24" id="i-'+k+'">'+s.slice(s.indexOf('>',s.indexOf('<svg'))+1,s.lastIndexOf('</svg>'))+'</symbol>';
 }).join('');
 mkdirSync('assets',{recursive:true});
+buildSync({entryPoints:['src/explore.mjs'],bundle:true,minify:true,outfile:'assets/live.js',format:'iife',legalComments:'inline'});
 copyFileSync('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2','assets/inter.woff2');
 let notices=['node_modules/@fontsource-variable/inter/LICENSE',dir+'LICENSE','node_modules/three/LICENSE'].map(p=>read(p,'utf8')).join('\n\n');
 save('assets/licenses.txt',notices);
