@@ -531,8 +531,36 @@ function sprig(c,i,b,t,u){
 function grove(c,i,b,t,u){
   if(i<3||[6,7,8].includes(i))return sprig(c,i,b,t,u)
   if(i===9){
-    let dist=sat(u+.16*sin(t*PI/2))
-    drawFoliage(c,i,b,t,dist,true)
+    const dist=sat(u-.2*sin(t*PI/2)),h=462-182*dist
+    sunset(c,715)
+    rect(c,0,274,960,266,grad(c,274,266,'#95ad75','#526d47','#233930'))
+    path(c,'#b69a6b',[0,540,227,368,490,275,547,275,352,385,227,540])
+    for(let k=0;k<49;k++){
+      const x=hash(k+77)*960
+      if(x>324&&x<707)continue
+      pine(c,x,315+176*hash(33+k),52+hash(k+100)*142,k%2)
+    }
+    // Fade between two matched silhouettes only near the distance threshold.
+    const sprite=canvas(390,480)
+    const fade=b?sat((dist-.34)/.32):+(dist>.5)
+    const x=520+38*sin(t*PI/2),y=490-dist*82
+    shadow(c,x,y,.39*h,.054*h)
+    for(const fine of [false,true]){
+      if((!fine&&fade===0)||(fine&&fade===1))continue
+      sprite.clearRect(0,0,390,480)
+      pine(sprite,195,468,449)
+      if(fine)for(let k=0;k<45;k++){
+         const z=68+hash(324+k)*298
+         pine(sprite,195+(k%2?1:-1)*z*.35,z+67,60+hash(542+k)*61)
+      }
+      if(fade>0&&fade<1){
+         let image=sprite.getImageData(0,0,390,480)
+         for(let v=0;v<480;v++)for(let k=0;k<390;k++)
+           if((hash((k>>2)+(v>>2)*111)<fade)===fine)image.data[(v*390+k)*4+3]=0
+         sprite.putImageData(image,0,0)
+      }
+      c.drawImage(sprite.canvas,x-h*.42,y-h, .84*h,1.025*h)
+    }
     return
   }
   drawFoliage(c,i,b,t,u,true)

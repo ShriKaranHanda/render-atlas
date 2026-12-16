@@ -32,7 +32,7 @@ const notes={
 const white='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"><rect width="16" height="9" fill="white"/></svg>');
 Atlas.desk={names,methods,crops,notes,backends,engineInfo,engineCues,
   image(id,mask){return mask&&id==='off'?white:Atlas.src((mask?'ao-':'desk-')+id)},
-  about:'These C++ studies use one desk, camera, light and 36 cm sampling radius. SSAO tests 16 hemisphere points. HBAO tracks the horizon and GTAO weights the visible angles by surface orientation. HBAO+ style is an independent 8-direction approximation. Ray-traced AO uses 48 rays per pixel. Settings and filtering affect the differences you see.'
+  about:'These C++ studies use one desk, camera, light and 36 cm sampling radius. SSAO tests 16 points. HBAO and GTAO each check up to 96 depths in 12 directions. GTAO also weights the visible angles by surface orientation. These counts describe this implementation. Actual frame times depend on hardware and settings. HBAO+ style is an independent 8-direction approximation. Ray-traced AO uses 48 rays per pixel. Settings and filtering affect the differences you see.'
 };
 const rows=Array(23).fill(null);
 for(const [i,name] of Object.entries(names)){

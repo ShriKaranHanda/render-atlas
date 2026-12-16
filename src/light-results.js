@@ -185,7 +185,15 @@ function vase(x,foot,h,opt={}){
      const a=(keyLight*light[0]+fillLight*180+left*221+right*50)*ao
      const z=(keyLight*light[1]+fillLight*198+left*75+right*190)*ao
      const q=(keyLight*light[2]+fillLight*234+left*34+right*163)*ao
-     const s=295*highlight
+     let s=295*highlight
+     if(opt.flakes){
+       // One unresolved flake direction versus a wider, variance-aware highlight.
+       const sigma=.048+opt.flakes*.16
+       const rx=nx-hx*hn,ry=ny-hy*hn
+       const jx=sin(idx*.711+ny*4.9)*sigma,jy=sin(idx*2.714+nx*9.1)*sigma
+       const dist=b?rx*rx+ry*ry:(rx+jx)**2+(ry+jy)**2
+       s+=b?148*exp(-dist/(sigma*sigma*1.55)):1950*exp(-dist/.0019)
+     }
      p[idx]=a*(metal?1.2:tint[0])+s+rimLight*143+(band?band[0]*.71:0)
      p[idx+1]=z*(metal?.69:tint[1])+s+rimLight*213+(band?band[1]*.71:0)
      p[idx+2]=q*(metal?.26:tint[2])+s+rimLight*255+(band?band[2]*.71:0)
@@ -661,12 +669,21 @@ function glowSign(x,y){
  for(let j=-3;j<=3;j++)rect(x+j*20-6,y-15,12,30,gold)
 }
 function porcelain(id){
- const key=id===11?.92*sin(phase+.18):.42
+ const key=id===11||id===12?.92*sin(phase+.18):.42
  rect(0,0,W,H,V(0,H,'#182133','#465165','#292747'))
  glaze(420,178,448,294,blue,.42)
  rect(0,407,960,150,V(407,133,'#a8734d','#49272d'))
  const x=id===20?480+269*u*sin(phase*2):480
  const model={key:id===20?-.52:key,power:.75,tint:[.38,.71,.84],gloss:id===11&&b?2.1:id===21?1:.07,rough:id===11?u:.09,fresnel:id===10?b?.14+1.3*u:.036:.035}
+ if(id===12){
+   model.flakes=.2+.8*u;model.tint=[.28,.71,.87];model.power=.51
+   model.gloss=.04
+   for(const k of [-1,1]){
+     rect(480+k*353,65,17,288,cream);glaze(488+k*353,207,122,264,blue,.72)
+   }
+   glaze(480,478,293,42,navy);vase(480,478,395,model)
+   return
+ }
  if(id===20&&!b){
    c.save();c.globalAlpha=.18
    for(let j=1;j<=4;j++)vase(480+269*u*sin(phase*2-j*.19),442,312,model)
@@ -675,8 +692,44 @@ function porcelain(id){
  if(id===21&&!b)c.filter='blur('+(1+u*11)+'px)'
  glaze(x,443,205,26,navy);vase(x,442,312,model)
  c.filter='none'
- if(id===12)Atlas.groups[2].draw(c,12,b,t,u)
  if(id===21)grain(.4/(1+u*7),3,false,true)
+}
+function glass(){
+ const dest=c,background=layer('glassRoom',960,540),both=b
+ c=background;b=false;gallery(5);b=both;c=dest
+ c.drawImage(background.canvas,0,0)
+ const cx=489,cy=270,r=163
+ glaze(cx+55,436,227,41,navy,.77)
+ if(i===7&&!b){ball(cx,cy,r,-.45,cream,'#568a9a','#161c35');return}
+ // Refract a view ray at the entrance and exit of an ideal sphere. The gallery
+ // is treated as a single image plane behind it. The crescent is illustrative.
+ const data=background.getImageData(0,0,W,H).data
+ const g=layer('crystal',r*2,r*2),im=g.createImageData(2*r,2*r),out=im.data
+ const tint=i===7?.03+1.2*u:.06
+ for(let y=-r,n=0;y<r;y++)for(let x=-r;x<r;x++,n+=4){
+    const d=hypot(x,y)/r
+    if(d>=1)continue
+    const a=Math.asin(d),q=Math.asin(d/1.51),exit=2*q-a
+    const f=(sin(exit)+(3.18-cos(exit))*Math.tan(2*(q-a)))/max(.0001,d)
+    const sx=round(max(0,min(W-1,cx+f*x))),sy=round(max(0,min(H-1,cy+f*y))),k=4*(sy*W+sx)
+    const edge=.045+.8*(1-sqrt(1-d*d))**3
+    const glint=exp(-((x+51)**2+(y+121)**2)/931)+.64*exp(-((x-103)**2+(y-81)**2)/487)
+    const len=2*cos(q)*tint
+    for(let j=0;j<3;j++){
+      const transmission=exp(-len*[1.42,.45,.12][j])
+      out[n+j]=data[k+j]*transmission*(1-edge)+edge*[160,212,255][j]+glint*103+6
+    }
+    out[n+3]=255
+ }
+ g.putImageData(im,0,0);c.drawImage(g.canvas,cx-r,cy-r)
+ c.beginPath();c.arc(cx,cy,r,0,T);c.strokeStyle='#c7f5ffa4';c.lineWidth=2.2;c.stroke()
+ if(i===8&&b){
+    glaze(572,449,188,46,gold,.4+u*.6)
+    for(let j=0;j<56;j++){
+      const x=432+j*4.3,y=439+sin(PI*j/55)*29
+      glaze(x,y,15,16-9*u,cream,.18+.38*u)
+    }
+ }
 }
 function rayScene(){
  if(i===1){partition(true);return}
@@ -700,17 +753,7 @@ function rayScene(){
  if(i===4){courtyard('direct','gi',b?u:0);return}
  if(i===5){gallery(6);return}
  if(i===6){i=10;shade();return}
- if(i===7||i===8){
-   Atlas.groups[3].draw(c,7,i===7?b:true,t,i===7?u:.47)
-   if(i===8&&b){
-     glaze(481,422,183,34,gold,.29+.73*u)
-     for(let j=0;j<48;j++){
-       const x=395+j*3.7,y=415+sin(PI*j/47)*22
-       glaze(x,y,11,9,cream,u*.25)
-     }
-   }
-   return
- }
+ if(i===7||i===8){glass();return}
  if(i===9){courtyard('gi','gi',0);grain(b?.88/(1+16*u):.95,2.5);return}
  if(i===10){courtyard('noisy','denoised',b?.25+.75*u:0);return}
  if(i===11||i===12){porcelain(i+9);return}
