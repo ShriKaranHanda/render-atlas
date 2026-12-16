@@ -30,3 +30,10 @@ for(const [weight,face] of Object.entries(faces)){
   }
 }
 console.log('Verified',checked,'extruded letters, punctuation and digits against the font.');
+for(const pair of ['ry','ff','rf']){
+  const line=labels.line(pair,0,0,80,{span:0});
+  const [left,right]=line.children;
+  for(const m of line.children)m.geometry.computeBoundingBox();
+  const gap=right.position.x+right.geometry.boundingBox.min.x-left.position.x-left.geometry.boundingBox.max.x;
+  assert.ok(gap*line.scale.x>=1,'Touching letters in '+pair);
+}

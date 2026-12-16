@@ -5,9 +5,27 @@ import {T,put,group,mat,box,lights,PI,clamp,mix,cos,sin} from '../../src/space/k
 export const ramp=(x,a=0,b=1)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 export const settle=(x,a=0,b=1)=>1-(1-clamp((x-a)/(b-a)))**4;
 
+// Optical spacing for solid letters. Check horizontal slices, so angled
+// neighbours like "At" stay close while "ry", "ff" and "rf" cannot touch.
+function silhouette(shape){
+  const rows=new Map();
+  for(const path of shape.subPaths){
+    const pts=path.getPoints(12);
+    for(let j=1;j<pts.length;j++){
+      const a=pts[j-1],b=pts[j];
+      for(let y=Math.ceil(128*Math.min(a.y,b.y));y<128*Math.max(a.y,b.y);y++){
+        const x=a.x+(b.x-a.x)*(y/128-a.y)/(b.y-a.y);
+        const [left,right]=rows.get(y)||[x,x];
+        rows.set(y,[Math.min(left,x),Math.max(right,x)]);
+      }
+    }
+  }
+  return rows;
+}
+
 function lettering(faces,weight,s,tracking){
   const letters=[],face=faces[weight];
-  let x=0;
+  let x=0,previous;
   for(const c of s){
     if(!(c in face))throw Error('No mesh for '+c);
     const [width,edges]=face[c];
@@ -17,11 +35,17 @@ function lettering(faces,weight,s,tracking){
         if(key==='close')shape.currentPath.closePath();
         else shape[key](...v);
       }
+      const rows=silhouette(shape);
+      if(previous)for(const [y,[left]] of rows){
+        const last=previous.rows.get(y);
+        if(last)x=Math.max(x,previous.x+last[1]+.043-left);
+      }
+      previous={x,rows};
       const geo=new T.ExtrudeGeometry(shape.toShapes(),{curveSegments:12,depth:.118,
         bevelEnabled:true,bevelSegments:3,bevelSize:.003,bevelThickness:.005});
       geo.translate(-width*.5,-.361,-.118);
       letters.push({geo,offset:x+width*.5});
-    }
+    }else previous=null;
     x+=width+tracking;
   }
   return {letters,width:x-tracking};
