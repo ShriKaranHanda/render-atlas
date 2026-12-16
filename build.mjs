@@ -56,6 +56,7 @@ save('dist/web/index.html',file
     '<meta property="og:url" content="'+home+'">',
     '<meta property="og:image" content="'+home+'/assets/media/blender-gi.jpg">',
     '<link rel="stylesheet" href="'+root+'style.css">',
+    '<script defer src="'+root+'live.js"></script>',
     '<script defer data-root="'+root+'" src="'+root+'app.js"></script>'
   ].join('\n'))
   .replace(/<script src="(.*?)"><\/script>\n/g,''));

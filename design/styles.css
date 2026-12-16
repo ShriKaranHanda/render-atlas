@@ -140,7 +140,7 @@ footer .code{color:var(--dim)}
 /* C — prism */
 .prism{--bg:#090811;--card:#14141f;--line:#2c2c3f;--dim:#afaec4;--accent:#c2b4ff;--fg:#fff;--dark:#0b0915}
 .prism main{background:radial-gradient(ellipse 52% 34% at 78% 13%,#4019549e 0%,#231b50a1 32%,transparent 74%),var(--bg)}
-.prism .edition{text-transform:none;letter-spacing:-.035em;font-family:Inter,sans-serif;padding:23px 0 5px}
+.prism .edition{position:relative;z-index:3;text-transform:none;letter-spacing:-.035em;font-family:Inter,sans-serif;padding:23px 0 5px}
 .prism .edition strong{font-size:22px;font-weight:660;gap:9px;letter-spacing:-.05em}
 .prism .edition strong .ico{width:26px;height:26px;color:#bbadff}
 .prism .edition>div{font-size:14px;font-weight:550;letter-spacing:-.014em}

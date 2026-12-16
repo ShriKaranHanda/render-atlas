@@ -1,3 +1,4 @@
+import './space/runtime.mjs';
 import * as THREE from 'three';
 import {geometry} from '../engines/geometry.mjs';
 import {setup} from '../engines/webgl.mjs';
@@ -47,7 +48,7 @@ frame.onkeydown=e=>{
   tilt=THREE.MathUtils.clamp(tilt+({ArrowUp:.14,ArrowDown:-.14}[e.key]||0),-1.1,1.9);
   render()
 };
-Atlas.openLive=()=>{
+window.openCourtyard=()=>{
   dialog.showModal();
   if(!world){
     try{

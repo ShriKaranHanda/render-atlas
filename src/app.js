@@ -5,7 +5,11 @@ const ico=n=>'<svg class="icon" aria-hidden="true"><use href="#i-'+n+'"/></svg>'
 const pad=n=>String(n).padStart(2,'0');
 $('#sprite').innerHTML='<svg>'+symbols+'</svg>';
 for(const e of all('[data-ico]'))e.innerHTML=ico(e.dataset.ico);
-const groups=terms.map(([title,...names],c)=>({title,lessons:names.map((name,i)=>({c,i,name,id:(c+1)+'-'+(i+1),row:Atlas.groups[c].rows[i]}))}));
+const space=window.Atlas3D;
+const groups=terms.map(([title,...names],c)=>({title,lessons:names.map((name,i)=>{
+  const raw=Atlas.groups[c].rows[i],spec=space?.spec(c,i);
+  return {c,i,name,id:(c+1)+'-'+(i+1),row:spec?spec.text(raw):raw,spec};
+})}));
 const flat=groups.flatMap(g=>g.lessons);
 // The first suggested comparison should answer a likely question about the topic.
 // These use the existing comparison menu and never change the order of the lessons.
@@ -60,14 +64,19 @@ function suggestedTopic(item){
   return lessons[(item.i+1)%lessons.length];
 }
 const defaults={'1-40':33,'1-42':85,'2-4':26,'5-9':72,'10-9':83};
-const startingValue=item=>defaults[item.id]??55;
+const startingValue=item=>item.spec?.value??defaults[item.id]??55;
 // In a topic comparison each lesson gets one panel. Use the map, loose tiles
 // or separate roof parts when those are the most useful part of the lesson.
-const exampleSide=item=>['5-7','5-29','6-17'].includes(item.id)?0:1;
+const exampleSide=item=>item.spec?1:['5-7','5-29','6-17'].includes(item.id)?0:1;
 // For these examples the slider only affects the panel we leave out.
-const fixedExample=item=>['5-7','6-9','6-11','14-7','14-10'].includes(item.id);
+const fixedExample=item=>!item.spec&&['5-7','6-9','6-11','14-7','14-10'].includes(item.id);
 const upscaling=item=>item.c===10&&item.i>=1&&item.i<=4;
 function comparisonClue(item,other){
+  if(item.spec&&other.spec){
+    if(['2-15','2-16','2-17'].includes(item.id)&&['2-15','2-16','2-17'].includes(other.id))
+      return 'Compare the grain under the orange ball and the dark seams along the steps. Drag either view to rotate both.';
+    return 'Drag either scene to rotate both. Each slider changes just the example above it.';
+  }
   if(upscaling(item)&&upscaling(other))return 'Both use the same ship to show how upscaling works. The sliders change the starting resolution. This example cannot show quality differences between products.';
   const group=pairFor(item);
   if(group?.ids.includes(other.id))return group.hint;
@@ -94,7 +103,7 @@ const sets={
   ev:['gi','bright','Starting exposure','Brighter by 1.5 stops','The camera brightens the whole picture in B. Even the shadows brighten, but they stay in the same place.']
 };
 const studies={'1-1':'gi','1-13':'bounce','1-22':'sun','2-11':'shadow','3-7':'metal','3-10':'gloss','4-5':'gi','4-6':'metal','4-7':'shadow','4-10':'gi','4-11':'noise','5-2':'metal','5-27':'gloss','10-2':'tone','10-4':'film','10-5':'tone','10-9':'ev','10-14':'focus'};
-const firstStudy=item=>!['3-7','4-6','4-10','5-2','5-27','10-2','10-9'].includes(item.id)&&studies[item.id];
+const firstStudy=item=>!item.spec&&!['3-7','4-6','4-10','5-2','5-27','10-2','10-9'].includes(item.id)&&studies[item.id];
 const standard=['gi','sun','shadow','metal','gloss','bounce'];
 const views={gi:'Full lighting',direct:'Direct lighting',once:'Single bounce',sky:'Sky light',hard:'Hard shadows',soft:'Soft shadows',matte:'Pale nonmetal',rough:'Rough metal'};
 const narrow=matchMedia('(max-width: 860px)');
@@ -109,11 +118,14 @@ const fixed={
   8:[3,5,6,7,8,9,10,11,12,13,14,15],9:[0,1,2,3,4,5,6,8,9,10,13,17,18,20,21,22,24,26],
   10:[5],11:[4],15:[2,3,4,5,6,7,8,10,11,12,14,15,16]
 };
-function staticScene({c,i}){return c===4|| (c===5?i!==25:!!fixed[c]?.includes(i))}
+function staticScene({c,i,spec}){return spec?!spec.auto:c===4|| (c===5?i!==25:!!fixed[c]?.includes(i))}
 let peer=null,animated=true,previousEngine='';
 let topic,study,mode='wipe',lib='home',engine='',t=0,u=.55,split=50,compare=false;
 let a='blender',b='three',shot='gi',last=0,dirty=true,playing=true,stopSound,timeout;
 const canv=all('.pane canvas').map(x=>x.getContext('2d',{alpha:false})),imgs=all('.pane img');
+const focusViews=[{},{}],camera={yaw:0,tilt:0,guide:false};
+function freeViews(){for(const view of focusViews)space?.release(view)}
+for(const ctx of canv)space?.orbit(ctx.canvas,camera,()=>{dirty=true});
 const setPlay=v=>{
   playing=v;$('#play').innerHTML=ico(v?'pause':'play');
   $('#play').setAttribute('aria-label',v?'Pause':'Play');
@@ -214,7 +226,7 @@ $('#help').onclick=()=>{stop();$('#how').showModal()};$('#dismiss').onclick=()=>
 $('#closeLive').onclick=()=>$('#explore').close();
 async function openLive(btn,label){
   stop();
-  if(!Atlas.openLive){
+  if(!window.openCourtyard){
     if(btn.getAttribute('aria-busy')==='true')return;
     btn.setAttribute('aria-busy','true');label.textContent='Loading 3D…';
     try{
@@ -224,14 +236,14 @@ async function openLive(btn,label){
         script.onload=resolve;script.onerror=reject;
         document.head.append(script);
       });
-      if(!Atlas.openLive)throw Error('Live module unavailable');
+      if(!window.openCourtyard)throw Error('Live module unavailable');
     }catch{
       label.textContent='Retry live 3D scene';
       return;
     }finally{btn.removeAttribute('aria-busy')}
     label.textContent='Live 3D scene';
   }
-  Atlas.openLive();
+  window.openCourtyard();
 }
 $('#openLive').onclick=()=>openLive($('#openLive'),$('#liveText'));
 const modeList={wipe:['split','Slider'],pair:['columns-2','Side by side'],a:['','A'],b:['','B']};
@@ -240,7 +252,10 @@ $('#modes').onclick=e=>{let m=e.target.closest('button')?.dataset.mode;if(m)setM
 function setMode(m){
   mode=m;stage.className=m;dirty=true;
   all('[data-mode]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.mode===m));
-  $('#tip').textContent=m==='wipe'?'Drag the divider to compare':m==='pair'?'Same camera, two views':'Showing '+m.toUpperCase()+' only';
+  const orbit=topic?.spec&&!compare&&!engine&&m!=='wipe';
+  stage.classList.toggle('orbitable',!!orbit);
+  canv.forEach(({canvas},j)=>{canvas.tabIndex=orbit?0:-1;canvas.setAttribute('aria-label','Rotate '+(j?'B':'A')+' with arrow keys. Home resets the view.')});
+  $('#tip').textContent=m==='wipe'?'Drag the divider to compare':orbit?'Drag to orbit · Double-click to reset':m==='pair'?'Same camera, two views':'Showing '+m.toUpperCase()+' only';
 }
 function setSplit(value){
   split=Math.min(100,Math.max(0,value));
@@ -283,8 +298,9 @@ function showClue(text){
   clue.replaceChildren(text.slice(0,at.index),button,text.slice(at.index+at[0].length));
 }
 $('#strength').oninput=e=>{u=+e.target.value/100;dirty=true};
-const startingTime=()=>playing||compare?0:Number(momentIn(topic.row[1])?.[1]||0);
+const startingTime=()=>compare?0:Number(momentIn(topic.row[1])?.[1]||topic.spec?.start||0);
 function resetExample(){
+  camera.yaw=camera.tilt=0;
   $('#strength').value=startingValue(topic);u=startingValue(topic)/100;
   if(peer)$('#peerStrength').value=startingValue(peer);
   t=startingTime();
@@ -355,6 +371,8 @@ function photoStudy(topic,engine){
   return {paths,labels,watch,note};
 }
 function show(){
+  if(compare||engine)freeViews();
+  if(!peer)space?.release(focusViews[1]);
   const still=compare||engine!=='', s=sets[study];
   if(!compare)$('#def').textContent=peer?comparisonClue(topic,peer):topic.row[0];
   $('#adjust').classList.toggle('no-slider',!!peer&&fixedExample(topic));
@@ -366,9 +384,9 @@ function show(){
   if(peer){
     labels=[topic,peer].map(item=>item.row[2+exampleSide(item)]);
     watch='';
-    $('#tabs').innerHTML='<strong>'+ico('orbit')+'Two illustrations</strong>';
+    $('#tabs').innerHTML='<strong>'+ico('orbit')+(topic.spec?'Two 3D scenes':'Two illustrations')+'</strong>';
     $('#adjust span').textContent='A · '+(topic.row[4]||'Intensity');
-    note='Each picture shows the example from its own lesson. If both are moving, they use the same clock.';
+    note=topic.spec?'Each scene shows its own lesson. Both use a shared clock and camera controls.':'Each picture shows the example from its own lesson. If both are moving, they use the same clock.';
   }else if(compare){
     paths=[a+'-'+shot,b+'-'+shot];labels=[renderer[a],renderer[b]];
     const tips={
@@ -385,17 +403,18 @@ function show(){
     $('#tabs').innerHTML='<strong>Courtyard</strong>';
   }else{
     const available=enginesFor(topic);
-    $('#tabs').innerHTML=available.length?[...available,''].map(k=>'<button data-engine="'+k+'" aria-pressed="'+(engine===k)+'">'+(k?'<i class="'+k+'"></i>':ico('orbit'))+(renderer[k]||'Illustration')+'</button>').join(''):'<strong>'+ico('orbit')+'Interactive illustration</strong>';
+    $('#tabs').innerHTML=available.length?(topic.spec?['',...available]:[...available,'']).map(k=>'<button data-engine="'+k+'" aria-pressed="'+(engine===k)+'">'+(k?'<i class="'+k+'"></i>':ico('orbit'))+(renderer[k]||(topic.spec?'Live 3D':'Illustration'))+'</button>').join(''):'<strong>'+ico('orbit')+(topic.spec?'Interactive 3D':'Interactive illustration')+'</strong>';
     if(still){
       ({paths,labels,watch,note}=photoStudy(topic,engine));
     }else{
       $('#adjust span').textContent=topic.row[4];
-      if(topic.c===16)note='The timings and amounts of work are examples. They aren’t measurements of your computer.';
-      if(topic.c===10)note=upscaling(topic)?
+      if(topic.spec)note=topic.spec.note||'This live Three.js scene demonstrates the idea with a simplified model.';
+      else if(topic.c===16)note='The timings and amounts of work are examples. They aren’t measurements of your computer.';
+      if(!topic.spec&&topic.c===10)note=upscaling(topic)?
         'The upscaling lessons share one illustration. B draws the ship with more pixels to show the goal. These pictures cannot tell you which tool works best.':
         'The ship and the magnified wing use simplified examples of how a game draws individual pixels or whole pictures.';
-      if(topic.c===1&&topic.i>=14&&topic.i<=16)note='All three examples use the same contact shade. The marks by the gold point show different ways of checking the scene. The slider changes the checks in the diagram.';
-      if(topic.id==='4-1')note='The moving dots illustrate the idea. Their speeds are illustrative and don’t measure real hardware.';
+      if(!topic.spec&&topic.c===1&&topic.i>=14&&topic.i<=16)note='All three examples use the same contact shade. The marks by the gold point show different ways of checking the scene. The slider changes the checks in the diagram.';
+      if(!topic.spec&&topic.id==='4-1')note='The moving dots illustrate the idea. Their speeds are illustrative and don’t measure real hardware.';
     }
   }
   all('.pane label').forEach((e,j)=>{e.innerHTML='<b>'+('AB'[j])+'</b>'+labels[j]});
@@ -416,11 +435,15 @@ function show(){
   }
   $('#strength').setAttribute('aria-label',$('#adjust span').textContent);
   $('#detail').innerHTML=note?'<details><summary>How this view was made</summary><p>'+note+'</p></details>':'';
+  if(!compare&&!peer&&!engine&&topic.spec&&topic.c===1&&topic.i>=14&&topic.i<=16){
+    $('#detail').innerHTML+='<button id="sampleGuide" aria-pressed="'+camera.guide+'">'+ico('eye')+['Sample dots','Horizon checks','Angle slices'][topic.i-14]+'</button>';
+  }
   if(!compare&&!peer){
     $('#detail').innerHTML+='<button id="topicsCompare">'+ico('columns-2')+'Compare topics</button>';
     $('#topicsCompare').onclick=()=>changePeer(suggestedTopic(topic));
   }
   if(study&&!compare&&!peer)$('#detail').innerHTML+='<button id="cross">'+ico('layers-3')+'Compare engines'+ico('arrow-right')+'</button>';
+  if($('#sampleGuide'))$('#sampleGuide').onclick=()=>{camera.guide=!camera.guide;$('#sampleGuide').setAttribute('aria-pressed',String(camera.guide));dirty=true};
   if($('#cross'))$('#cross').onclick=()=>{shot=standard.includes(study)?s[1]:'gi';a=engine||'blender';b=a==='three'?'cpp':'three';navTo('engines')};
   dirty=true;
 }
@@ -431,7 +454,7 @@ $('#tabs').onclick=e=>{
 const gallery=Atlas.library({groups,flat,saved,bookmark,openLive,ico,pad,studies,renderer,photoStudy,enginesFor,firstStudy,staticScene,startingValue,momentIn,navTo});
 history.scrollRestoration='manual';
 function route(){
-  stop();
+  stop();freeViews();camera.guide=false;
   peer=null;const id=location.hash.slice(1);
   if(!id||id==='all'||/^section-\d+$/.test(id)){
     compare=false;
@@ -467,8 +490,15 @@ function frame(now){
     $('#time').value=t;$('#seconds').textContent=t.toFixed(playing?1:2).replace(/(\.\d)0$/,'$1')+'s';
     for(let j=0;j<2;j++){
       if((mode==='a'&&j)||(mode==='b'&&!j))continue;
-      const c=canv[j];c.save();c.clearRect(0,0,960,540);
+      const c=canv[j];
       const o=(peer&&j)?peer:topic;
+      if(o.spec){
+        // A/B share one model, projection and camera. Different topics have
+        // independent worlds so both sets of controls remain live.
+        space.draw(focusViews[peer?j:0],o,c.canvas,peer?!!exampleSide(o):!!j,t,peer&&j?$('#peerStrength').value/100:u,camera);
+        continue;
+      }
+      c.save();c.clearRect(0,0,960,540);
       try{Atlas.groups[o.c].draw(c,o.i,peer?!!exampleSide(o):!!j,t,peer&&j?$('#peerStrength').value/100:u)}finally{c.restore()}
     }
   }
@@ -476,7 +506,7 @@ function frame(now){
 }
 document.addEventListener('keydown',e=>{
   if(gallery.active)return;
-  if(e.target.matches('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey||$('#how').open||$('#explore').open)return;
+  if(e.target.matches('input,select,textarea,canvas')||e.metaKey||e.ctrlKey||e.altKey||$('#how').open||$('#explore').open)return;
   if(e.key==='/'){e.preventDefault();openNav(true);query.focus();query.select()}
   if(e.key==='Escape'){if(mobile())openNav(false);studio.classList.remove('expanded')}
   if($('main').inert)return;

@@ -2,6 +2,8 @@
 ;Atlas.library=function({groups,flat,saved,bookmark,openLive,ico,pad,studies,renderer,photoStudy,
   enginesFor,firstStudy,staticScene,startingValue,momentIn,navTo}){
   const root=document.querySelector('#atlas'),$=s=>root.querySelector(s);
+  const space=window.Atlas3D;
+  let previews;
   const lessons=new Map(),near=new Set(),sections=[],tabs=[];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const title=document.title;
@@ -23,7 +25,7 @@
       '<div class="chapter-title">'+ico(categoryIcons[c])+'<h2>'+g.title+'</h2><span></span></div>'+
       '<div class="lesson-grid">'+g.lessons.map(item=>{
         const engine=firstStudy(item)?'blender':'';
-        const entry={item,engine,moving:!staticScene(item),search:(item.name+' '+g.title+' '+item.row[0]).toLowerCase()};
+        const entry={item,engine,view:{},camera:{yaw:0,tilt:0},moving:!staticScene(item),search:(item.name+' '+g.title+' '+item.row[0]).toLowerCase()};
         lessons.set(item.id,entry);
         return '<div role="article" aria-labelledby="name-'+item.id+'" class="tile" data-lesson="'+item.id+'">'+
           '<div class="tile-heading"><h3 id="name-'+item.id+'"><a href="#'+item.id+'">'+item.name+'</a></h3>'+
@@ -36,12 +38,14 @@
       }).join('')+'</div></section>';
   }
   function build(){
+    root.classList.toggle('spatial',!!space?.active);
     root.innerHTML='<div class="mast wrap">'+
-      '<div><a class="brand" href="#all">'+document.querySelector('#logo svg').outerHTML+'<span role="heading" aria-level="1">Render Atlas</span></a>'+
-      '<p>Explore '+flat.length+' graphics and game development concepts through interactive examples.</p></div>'+
-      '<div class="mast-links"><button id="browse3d">'+ico('orbit')+'<span>Live 3D scene</span></button>'+
-      '<a href="#engines">'+ico('layers-3')+'Compare engines</a>'+
-      '<a href="https://github.com/ShriKaranHanda/render-atlas" target="_blank" rel="noopener noreferrer" aria-label="Source on GitHub">'+ico('code-xml')+'GitHub</a></div></div>'+
+      '<a class="brand" href="#all">'+document.querySelector('#logo svg').outerHTML+'Render Atlas</a>'+
+      '<div class="mast-links"><a class="source-link" href="https://github.com/ShriKaranHanda/render-atlas" target="_blank" rel="noopener noreferrer" aria-label="Source on GitHub">'+ico('code-xml')+'<span>GitHub</span></a>'+
+      '<a class="all-link" href="#section-1">All '+flat.length+' lessons '+ico('arrow-right')+'</a></div></div>'+
+      (space?.introduction(ico)||'')+
+      '<div class="wrap atlas-index"><h2>All lessons</h2><div><button id="browse3d">'+ico('orbit')+'<span>3D courtyard</span></button>'+
+      '<a href="#engines">'+ico('layers-3')+'Compare engines</a></div></div>'+
       '<div class="browse-toolbar"><div class="wrap toolbar-row">'+
       '<label class="chapter-picker" title="Jump to a section">'+ico('grid-2x2')+'<select id="jump" aria-label="Jump to a section">'+
         '<option value="">All sections</option>'+groups.map((g,c)=>'<option value="'+(c+1)+'">'+pad(c+1)+' · '+g.title+'</option>').join('')+'</select>'+ico('chevron-down')+'</label>'+
@@ -51,6 +55,7 @@
       '<div class="wrap feed"><div class="filter-status" hidden><span role="status"></span><button id="clearFeed">'+ico('x')+'Clear filters</button></div>'+
       '<p id="noResults" hidden></p>'+groups.map(renderCards).join('')+
       '<a class="return-top" href="#all">Back to top '+ico('arrow-right')+'</a></div>';
+    previews=space?.spotlights(root,ico);
     filter=$('#findLesson');rail=$('#chapterNav');bar=$('.browse-toolbar');jump=$('#jump');
     for(const [i,section] of root.querySelectorAll('.chapter').entries()){
       sections.push(section);tabs.push(rail.children[i]);
@@ -88,8 +93,9 @@
     const {item,engine,moving}=lesson;
     lesson.value=startingValue(item);
     lesson.playing=moving&&!reduced.matches;
-    lesson.time=Number(momentIn(item.row[1])?.[1]||1.06);
-    lesson.pair=!engine&&item.id!=='1-2';
+    lesson.time=Number(momentIn(item.row[1])?.[1]||item.spec?.start||1.06);
+    lesson.camera.yaw=lesson.camera.tilt=0;lesson.which=1;lesson.wipe=false;
+    lesson.pair=!engine&&!item.spec&&item.id!=='1-2';
     lesson.split=engine&&['gi','tone','film'].includes(studies[item.id])?28:50;
     lesson.dirty=true;
   }
@@ -103,21 +109,27 @@
     const {card,stage,item,engine,tools,pair,moving,playing}=lesson;
     const image=engine?photoStudy(item,engine):null;
     const labels=image?.labels||item.row.slice(2,4);
-    stage.querySelector('.names').innerHTML=labels.map((s,j)=>'<span><b>'+('AB'[j])+'</b>'+s+'</span>').join('');
+    const orbitable=!!item.spec&&!image&&!lesson.wipe;
+    stage.classList.toggle('orbit-view',orbitable);
+    stage.classList.toggle('show-b',lesson.which===1);
+    for(const [i,canvas] of stage.querySelectorAll('canvas').entries())canvas.tabIndex=orbitable&&lesson.which===i?0:-1;
+    stage.querySelector('.names').innerHTML=labels.map((s,j)=>orbitable?
+      '<button data-action="side" data-select="'+j+'" aria-pressed="'+(j===lesson.which)+'"><b>'+('AB'[j])+'</b>'+s+'</button>':
+      '<span><b>'+('AB'[j])+'</b>'+s+'</span>').join('');
     stage.classList.toggle('pair-view',pair);
-    stage.querySelector('.split-point').disabled=pair;
+    stage.querySelector('.split-point').disabled=pair||orbitable;
     stage.querySelector('.split-point').value=lesson.split;
     stage.style.setProperty('--cut',lesson.split+'%');
     let content='';
     if(studies[item.id]){
-      content+='<div class="engine-select">'+[...enginesFor(item),''].map(k=>'<button data-action="engine" data-render="'+k+'" aria-pressed="'+(engine===k)+'">'+(renderer[k]||'Illustration')+'</button>').join('')+'</div>';
+      content+='<div class="engine-select">'+(item.spec?['',...enginesFor(item)]:[...enginesFor(item),'']).map(k=>'<button data-action="engine" data-render="'+k+'" aria-pressed="'+(engine===k)+'">'+(renderer[k]||(item.spec?'Live 3D':'Illustration'))+'</button>').join('')+'</div>';
     }
     if(!image){
       content+='<div class="lesson-adjust">'+(moving?label(playing?'Pause':'Play',playing?'pause':'play','play'):'')+
         '<label>'+item.row[4]+'<input class="adjust-value" type="range" min="0" max="100" value="'+lesson.value+'"></label>'+
         label('Reset scene','rotate-ccw','reset')+'</div>';
     }
-    content+=label(pair?'Drag to compare':'Side by side',pair?'split':'columns-2','mode');
+    content+=item.spec&&!image?label(orbitable?'Drag to compare':'Return to 3D orbit',orbitable?'split':'orbit','mode'):label(pair?'Drag to compare':'Side by side',pair?'split':'columns-2','mode');
     if(item.c===14)content+='<div class="listen-buttons">'+labels.map((str,i)=>'<button data-action="audio" data-side="'+i+'">'+ico('play')+'Listen '+('AB'[i])+'</button>').join('')+'<small>4 s each</small></div>';
     tools.innerHTML=content;
     const text=image?.watch||item.row[1],clue=card.querySelector('.clue p');
@@ -149,7 +161,11 @@
     }
     if(action==='audio'){startSound(lesson,button);return}
     if(sound?.lesson===lesson)silence();
-    if(action==='mode')lesson.pair=!lesson.pair;
+    if(action==='mode'){
+      if(item.spec&&!lesson.engine)lesson.wipe=!lesson.wipe;
+      else lesson.pair=!lesson.pair;
+    }
+    if(action==='side')lesson.which=+button.dataset.select;
     if(action==='time'){lesson.playing=false;lesson.time=+button.dataset.time}
     if(action==='play')lesson.playing=!lesson.playing;
     if(action==='engine'){
@@ -160,7 +176,7 @@
     const focused=button.matches(':focus-visible');
     controls(lesson);
     if(focused){
-      const selector=action==='engine'?'[data-render="'+lesson.engine+'"]':'[data-action="'+action+'"]';
+      const selector=action==='side'?'[data-select="'+lesson.which+'"]':action==='engine'?'[data-render="'+lesson.engine+'"]':'[data-action="'+action+'"]';
       lesson.card.querySelector(selector)?.focus({preventScroll:true});
     }
     lesson.dirty=true;schedule();
@@ -198,6 +214,7 @@
   }
   function mount(lesson){
     const {pictures,item,engine}=lesson;
+    space?.release(lesson.view);
     pictures.replaceChildren();
     lesson.contexts=[];
     if(engine){
@@ -207,8 +224,13 @@
       });
     }else{
       for(let j=0;j<2;j++){
-        const canvas=document.createElement('canvas');canvas.width=960;canvas.height=540;
-        canvas.setAttribute('aria-label',item.row[j+2]);pictures.append(canvas);
+        const canvas=document.createElement('canvas');canvas.width=item.spec?704:960;canvas.height=canvas.width*9/16;
+        canvas.setAttribute('aria-label',item.row[j+2]+(item.spec?'. Drag or use arrow keys to rotate.':''));
+        if(item.spec){
+          space.orbit(canvas,lesson.camera,()=>{lesson.dirty=true;schedule()});
+          canvas.tabIndex=!lesson.wipe&&j===lesson.which?0:-1;
+        }
+        pictures.append(canvas);
         lesson.contexts.push(canvas.getContext('2d',{alpha:false}));
       }
       lesson.dirty=true;
@@ -217,7 +239,7 @@
   function release(lesson){
     if(!near.delete(lesson))return;
     if(sound?.lesson===lesson)silence();
-    lesson.pictures.replaceChildren();lesson.contexts=null;
+    space?.release(lesson.view);lesson.pictures.replaceChildren();lesson.contexts=null;
   }
   function updateCount(){
     $('#onlySaved small').textContent=saved.size;
@@ -250,7 +272,8 @@
     $('.return-top').hidden=!count;
     if(rewind){
       if(location.hash.startsWith('#section-'))history.replaceState(null,'','#all');
-      window.scrollTo(0,0);
+      bar.scrollIntoView({block:'start'});
+      if(scrollY<$('#section-1').offsetTop-bar.offsetHeight-110)window.scrollTo(0,$('.atlas-index').offsetTop+$('.atlas-index').offsetHeight);
     }
     schedule();
   }
@@ -294,6 +317,10 @@
       if(lesson.engine||!lesson.dirty)continue;
       const {item,time,value}=lesson;
       lesson.contexts.forEach((ctx,j)=>{
+        if(item.spec){
+          if(lesson.wipe||lesson.which===j)space.draw(lesson.view,item,ctx.canvas,!!j,time,value/100,lesson.camera);
+          return;
+        }
         ctx.save();ctx.clearRect(0,0,960,540);
         try{Atlas.groups[item.c].draw(ctx,item.i,!!j,time,value/100)}finally{ctx.restore()}
       });
@@ -309,7 +336,7 @@
     if(!built)build();
     const justOpened=!active;
     active=true;document.title=title;
-    root.hidden=false;document.body.classList.add('browsing');
+    root.hidden=false;document.body.classList.add('browsing');previews?.refresh();
     if(justOpened){
       for(const lesson of lessons.values()){mark(lesson);if(!lesson.card.hidden)observer.observe(lesson.card)}
       applyFilter(false);
@@ -329,7 +356,7 @@
     active=false;fromEngines=location.hash==='#engines';
     const anchor=[...near].find(lesson=>lesson.card.getBoundingClientRect().bottom>bar.offsetHeight);
     returning={y:scrollY,width:innerWidth,anchor:anchor?.card};
-    observer.disconnect();silence();
+    observer.disconnect();silence();previews?.hide();
     for(const lesson of near)release(lesson);
     root.hidden=true;document.body.classList.remove('browsing');
   }
