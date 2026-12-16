@@ -4,80 +4,80 @@
 // https://dev.epicgames.com/documentation/unreal-engine/pivot-painter-tool-2.0-in-unreal-engine
 ;(() => {
 Atlas.add(4, [
- ['PBR uses physical rules to divide incoming light between reflection and scattering.','Compare the fixed highlight with the studio reflections. Roughness spreads the reflected light over a wider area.','Simple shading','PBR model','Roughness'],
- ['Two controls tell the shader whether a surface is metal and how smooth it is.','Copper colors its own reflections. The plastic keeps white highlights. Raise roughness to blur both.','Plastic','Copper','Roughness'],
- ['Base color describes a surface before lighting. For matte paint it records how much of each color bounces back.','The disk shows the color an artist supplies. Light and shadow make the same paint look three-dimensional.','Base color','Lit','Hue'],
- ['A normal map stores surface directions that change the lighting across an otherwise smooth shape.','Watch the little ridges catch the light. The circular outline stays smooth.','Smooth','Normal mapped','Bump strength'],
- ['A second set of tiny direction changes adds close-up texture to a larger pattern.','Inspect the bright side for fine grain between the large grooves.','Main normals','With detail','Grain'],
- ['A grayscale texture can vary the sharpness of reflections across one object.','The same light appears crisp on polished patches and cloudy on rough ones.','Uniform','Roughness map','Contrast'],
- ['A height map stores elevation at each point. Here, lighter pixels represent higher places.','Compare the bright islands in the map with the raised pattern in the shaded relief.','Height data','Shaded relief','Relief'],
- ['Parallax occlusion mapping samples a height map along the viewing direction to fake depth.','Change the angle. Raised edges hide parts of the grooves while the outside edge stays flat.','Flat texture','Parallax','View angle'],
- ['Displacement moves the actual surface using heights, changing the outline and shadows.','Look along the top edge. The ridges interrupt the outline only on the displaced side.','Shading only','Displaced','Height'],
- ['Tessellation splits broad faces into smaller triangles. Extra vertices let the surface follow fine curves.','The finer mesh can bend at many more points along the same wave.','Coarse','Tessellated','Subdivisions'],
- ['Micro-displacement moves very small patches of geometry to create fine relief.','Fine teeth break the outline even where the broad hill looks smooth.','Broad shape','Fine relief','Height'],
- ['Triplanar mapping blends projections from three axes to keep textures readable on steep faces.','Follow the squares to the edge. A single projector stretches them across the curve.','One axis','Three axes','Tile density'],
- ['A layered material combines ordered coats, such as paint over metal, each with its own shading.','Move the coverage control to expose the reflective metal beneath the blue paint.','Bare metal','Paint layer','Coverage'],
- ['Blending uses a weight to mix the properties of two materials.','The narrow join between brass and blue widens into a smooth transition.','Hard join','Blended','Blend width'],
- ['Artists can paint weights onto mesh vertices. The surface interpolates between those points.','The dots mark sample points. Change the center weight and watch the blend spread to its neighbors.','Vertex weights','Material mix','Center weight'],
- ['Height-based blending uses relief to decide which material appears first.','Instead of a uniform fade, the second material settles into the low grooves.','Linear blend','Height blend','Fill'],
- ['A clear coat is a smooth transparent finish over a rougher base.','Find the small sharp reflection sitting over a broad soft highlight.','Satin paint','Clear coat','Coat strength'],
- ['Anisotropic materials scatter light differently along two axes, like brushed metal.','The bright reflection stretches in one direction as the brushing gets stronger.','Isotropic','Brushed','Directionality'],
- ['Sheen models the soft grazing reflection from tiny fibers on cloth.','Look for a velvety halo just inside the silhouette.','Matte cloth','Sheen','Fiber response'],
- ['Reflections from both sides of a thin film interfere, boosting different colors at different angles.','Change film thickness and follow the colored bands from the center to the rim.','Bare','Thin film','Thickness'],
- ['Some light travels inside a material and exits nearby, as in wax or skin.','The boundary between light and shadow softens and the shadow gains a warm glow.','Opaque','Wax-like','Scatter radius'],
- ['A screen-space approximation spreads light between neighboring pixels of the visible material.','Inspect the dark stripe. Light bleeds across its edges but stops at the silhouette in this masked blur.','Sharp shading','Screen blur','Blur radius'],
- ['Translucent materials pass light through while scattering it, obscuring what lies behind.','Light from behind fills the thin shell with color. No sharp background image survives.','Opaque','Translucent','Backlight'],
- ['A leaf can shade both faces of a thin sheet, often passing light through the back.','The left leaf faces us. Its reversed neighbor disappears with backface culling and glows with two-sided shading.','One-sided','Two-sided','Backlight'],
- ['Transmission lets light cross a surface. Clear glass can bend the background into a recognizable image.','Follow the stripes behind the sphere. Through the glass they bend around its curved surface.','Opaque','Glass','Bending'],
- ['Rough microfacets can bounce light onto one another before it escapes. Compensation restores this lost brightness.','Compare the rough metal at high roughness, where a single reflection loses the most light.','Single bounce','Compensated','Roughness'],
- ['A BRDF describes how incoming light scatters toward the viewer. GGX models a spread of tiny mirror angles.','The GGX highlight has a bright center and a long soft tail. Adjust roughness to widen it.','Diffuse','GGX lobe','Roughness'],
- ['A fine texture repeats over a large map so details remain visible up close.','Inspect the flecks inside the broad color patches. They add detail without changing the outline.','Base texture','Fine texture','Frequency'],
- ['A texture atlas packs several images into one sheet. Each object reads a different rectangle.','Match each colored swatch with the object using its region of the sheet.','Separate maps','One atlas','Spacing'],
- ['A trim sheet stores reusable strips of detail that artists wrap along beams, frames or borders.','Trace the striped band from the sheet onto the long edges of the panel.','Plain panel','Trim applied','Band width'],
- ['A tileable pattern matches at opposite edges so copies join seamlessly.','Follow the wavy lines across tile boundaries. Misaligned ends reveal a grid.','Visible seams','Seamless','Repeats'],
- ['Texture bombing scatters many small, varied stamps to break up obvious repetition.','Compare the regular rows of pebbles with the rotated and offset stamps.','Repeated','Scattered','Variation'],
- ['Stochastic texturing blends randomized samples from a texture to disguise repeated features.','The straight rows of dark knots dissolve into a less predictable grain.','Grid','Random blend','Variation'],
- ['A decal adds a local graphic without replacing the surface beneath it.','Look for the small white marking over the painted panel.','Bare surface','Marking','Size'],
- ['A deferred decal edits surface data in screen buffers before the lighting pass.','The projected stripe crosses two panels. Each panel keeps its own lighting.','No projection','Projected','Width'],
- ['A mesh decal puts markings on thin geometry that follows the model.','The stripe follows the bend. The mint guide traces the added strip.','Bare corner','Fitted strip','Width'],
- ['Exposed edges often lose paint first, revealing the material below.','Change the wear amount and inspect the bright metal along the rim.','New','Worn edges','Wear'],
- ['Weathering recreates changes from prolonged exposure, such as oxidation.','Blue-green patina spreads unevenly over the copper.','Polished','Oxidized','Age'],
- ['A mask controls where dirt darkens a material or changes its roughness.','Dust gathers in the recessed lines while most raised faces stay clean.','Clean','Dirt mask','Dirt amount'],
- ['A curvature map measures where a shape bends inward or outward. Artists use it to locate ridges and creases.','Bright bands mark convex crests and dark bands show concave grooves.','Shaded','Curvature','Frequency'],
- ['Wet materials often darken under a smooth reflective film. Water collects in depressions.','Bright sky reflections form first in the low patches.','Dry','Puddles','Water level'],
- ['A snow mask favors upward-facing surfaces and can include wind and local surface variation.','A jagged white cap grows over the top before reaching the steep sides.','Bare rock','Snow','Depth'],
- ['Moss layers tint and roughen patches selected by moisture, slope or noise.','Green growth follows the mottled surface instead of covering it uniformly.','Stone','Moss','Growth'],
- ['Procedural materials compute patterns from coordinates and math.','Change the scale. The marble veins are generated from waves distorted by noise.','Plain stone','Marble','Scale']
+ ["PBR uses rules about how light behaves to make surfaces look believable. A glossy toy should reflect the room as well as its lamp.","Change the roughness. A keeps the same small white spot. In B the bright patch changes shape and you can see light along the side.","Simple shading","Light and reflections","Roughness"],
+ ["Two choices go a long way. Is the surface metal, like copper, or something else, like plastic? Is it polished or rough?","Look at the bright spot. It’s white on the plastic in A and tinted by the copper in B. Increase roughness to spread it out.","Plastic","Copper","Roughness"],
+ ["Base color is the paint color before light and shadows change how it looks. Imagine choosing paint from a flat color card.","Pick a color. A shows the color by itself. In B that same color looks lighter on top and darker underneath.","Color alone","Color under lights","Paint color"],
+ ["A normal map makes a smooth surface catch light as if it had bumps. Think of a flat game wall that looks like brick.","Turn up the bumps. The light breaks into little spots on B, but the outside edge of the ball stays perfectly round.","Smooth ball","Bumps made by light","Bump strength"],
+ ["A second normal map adds tiny bumps over larger ones. Picture the fine grain on a leather bag that already has big folds.","Look inside the bright patches on B. Increase the grain to add little flecks while the larger pattern stays in place.","Large bumps","Fine grain on top","Grain strength"],
+ ["A roughness map says which patches shine and which look dull. Fingerprints can leave both on one piece of glass.","Increase the difference between patches. The bright spot on A stays smooth. In B parts of it sharpen while others spread out.","One roughness","Mixed roughness","Patch contrast"],
+ ["A height map uses shades of gray to store height. Imagine a map where white means hilltop and black means valley.","Match a white patch in A to a raised spot in B. Increase the height to see what those light and dark patches mean.","Height in gray","Light on the bumps","Bump height"],
+ ["Parallax occlusion mapping fakes depth by shifting the pattern as you look across it. A raised tile can appear to hide part of a groove.","Slide the viewing angle. In B one side of each dip disappears behind its rim. The outside edges of the sheet stay straight.","Flat pattern","Apparent depth","View angle"],
+ ["Displacement actually moves points on a surface. A flat sheet can become a rolling hillside.","Raise the height and look along the front edge. A stays straight. The outline in B rises and falls with the hills.","Painted hills","Raised hills","Hill height"],
+ ["Tessellation divides large triangles into smaller ones. More triangles let a surface follow a rounded hill more closely.","Increase the divisions. The six broad steps across A stay angular. The little triangles in B form a smoother ridge.","Large triangles","Smaller triangles","Divisions"],
+ ["Micro-displacement adds real, tiny changes in height. A rough stone can have little chips along its edge as well as big bumps.","Turn up the height. Compare the edges of the hills. Look for the fine, uneven ridges on top of B’s broad curves.","Big hills","Tiny ridges added","Height"],
+ ["Triplanar mapping puts a pattern on from three directions. Think of covering the front, top and sides of a rock with one checker pattern.","Look around the rim of B. The checks change direction to wrap the sides. A projects them straight from the front.","From the front","From three directions","Check count"],
+ ["Build a surface in layers, like blue paint over bare metal. A gap in the top coat reveals what’s underneath.","Increase the paint coverage. Blue patches spread across B and leave small islands of shiny metal showing through.","Bare metal","Paint over metal","Paint coverage"],
+ ["Material blending mixes two surfaces across a border. Think of a sandy path gradually turning into soil.","Widen the border in B. The hard line between gold and blue becomes a gradual change in color and shine.","Sharp border","Soft border","Blend width"],
+ ["An artist can paint colors on the points of a model to tell two materials where to mix, like painting mud onto a boot.","The dots mark points on the model. Change the middle of the color map in A and see how much blue material covers B.","Painted guide","Materials mixed","Blue at center"],
+ ["A height-based mix fills the low spots first. Think of rain collecting in the gaps between cobblestones.","Add the blue layer slowly. A mixes it everywhere at once. In B blue fills the dips while gold still shows on top.","Even mix","Fill dips first","Fill level"],
+ ["A clear coat is a glossy, transparent layer over another finish, like the top layer on car paint.","Increase the coating. In B a small, sharp reflection appears over the wider, soft glow of the paint.","Paint alone","Glossy coat","Coat strength"],
+ ["Fine scratches running one way stretch a reflection. Think of the long streaks of light on a brushed metal pan.","Increase the brushing. The bright spot in A stays round. On B it stretches sideways into a streak.","Round highlight","Brushed metal","Brushing"],
+ ["Fine fabric fibers catch light along the edges. That soft glow is why velvet can look pale around a fold.","Raise the sheen. The red fabric in B gains a soft pink rim, especially along the bottom edge.","Matte cloth","Soft sheen","Sheen strength"],
+ ["A very thin coating can make rainbows. Light bouncing from the two sides of a soap film brings out different colors.","Change the coating thickness. Watch the bands of color move across B while the shape of the ball stays fixed.","Bare surface","Thin coating","Film thickness"],
+ ["Light can enter a material and come back out nearby. Hold a finger in front of a lamp and its edges glow warm red.","Look where the bright side meets the shadow. Increase the spread. In B that boundary becomes soft and warm, like wax.","Hard boundary","Light spreads inside","Spread"],
+ ["A game can imitate the soft look of skin by spreading some light between nearby pixels in the picture.","Widen the blur. In B the edge of the dark stripe softens while the ball’s outline stays round and sharp.","Sharp stripe","Light spreads across it","Blur width"],
+ ["A translucent object lets light through but scatters it. A paper lampshade glows even when you can’t see the bulb clearly.","Turn up the light behind the ball. The thinner edges glow in B while the center stays darker.","Blocks light","Lets light through","Backlight"],
+ ["A thin leaf has two visible sides. Drawing and lighting the back keeps it visible when it turns away from you.","Compare the leaf count. B also shows the back of a leaf. Raise the backlight to see its veins against the bright green.","Front only","Front and back","Backlight"],
+ ["Transmission is light passing through a material. Clear glass lets you see objects behind it and can bend their image.","Look for the orange stripes. The solid ball hides them. Increase the bending in B and the stripes curve through the glass.","Solid ball","Glass ball","Light bending"],
+ ["Light can bounce between tiny ridges on rough metal before it escapes. Counting those extra bounces keeps the metal from looking too dark.","Increase the roughness. A loses brightness as more light gets left out. Look at how much light B keeps on the shaded side.","One bounce","Extra bounces","Roughness"],
+ ["GGX predicts how millions of tiny mirror-like faces reflect a light. Smooth metal gives a tight spot and rough metal spreads it out.","Move the roughness slider slowly. Compare the size and brightness of the white reflection in B with the plain color in A.","No shiny reflection","GGX reflection","Roughness"],
+ ["A detail texture adds a second, finer pattern for close views, like tiny grains over the broad patches of a stone wall.","Find a large gray patch in A, then look at the same place in B. Change the grain size to see a finer pattern over it.","Base pattern","Fine pattern added","Grain size"],
+ ["A texture atlas packs several pictures into one sheet, like stickers on a page. Each object uses just its own part.","Pull the four pictures apart in A. In B they share one sheet. The four colored balls below still use the same colors.","Separate pictures","One sheet","Gap in A"],
+ ["A trim sheet is a page of reusable strips, like a roll of decorative edging you can cut to fit many doors.","Find the gold strips on the left. B reuses them along a blue panel. Widen the bands and follow the repeating studs.","Plain panel","Strips applied","Band width"],
+ ["A tileable picture repeats without a visible join, like wallpaper whose pattern lines up at the edges.","Follow a thick gold wave across the panel. It jumps at the joins in A. In B it flows straight into the next tile.","Broken joins","Matching edges","Repeats"],
+ ["Repeated stamps can make a ground pattern look too neat. Shift and turn each stone so the rows are harder to spot.","Increase the variation. A keeps its tidy rows. In B the stones change position and angle like pebbles on a path.","Regular stamps","Shifted and turned","Variation"],
+ ["Stochastic texturing mixes small patches taken from different places in a texture. It helps one dirt image cover a whole field.","Look for a repeating dark spot in A. Increase the mix. In B the borders and regular rows fade into uneven soil.","Same patch repeated","Patches mixed","Mix strength"],
+ ["A decal is a marking placed on top of a surface, like a sticker on a suitcase or a painted arrow on the road.","Resize the white arrows in B. The arrows cover the panels, but the panels and bolts underneath stay in place.","Bare panels","White marking","Mark size"],
+ ["A deferred decal adds a mark after the game has drawn the surfaces. One stripe can land across two separate doors.","Widen the yellow stripe. It crosses the middle seam in B and looks darker on the shaded door.","Bare doors","Stripe across doors","Stripe width"],
+ ["A mesh decal is a thin patch shaped to fit the object, like tape folded around the corner of a box.","Follow the yellow strip in B. It bends at the corner. Change its width and the green borders follow both faces.","Bare corner","Strip fits corner","Strip width"],
+ ["Exposed edges often lose paint first. Think of the silver corners of an old blue toolbox.","Increase the wear. Look around the outline of B for patches of metal showing through the blue paint.","Fresh paint","Worn edges","Wear"],
+ ["Weathering changes a material over time. Copper roofs can turn from shiny orange to dull green after years outdoors.","Make the copper older. In B blue-green patches spread across the surface and break up the bright reflection.","New copper","Old copper","Age"],
+ ["A dirt mask tells the game where grime should collect. The grooves of a floor tile can stay dirty after the top is wiped clean.","Add dirt to B. Look for the dark patches spreading through the low parts of the pattern first.","Clean surface","Dirty grooves","Dirt amount"],
+ ["A curvature map marks where a surface bends. It can help an artist put scratches on ridges and dirt in creases.","Match the bumps in A to the map in B. Bright lines mark ridges, dark lines mark grooves and gray areas are flatter.","Shaded surface","Map of bends","Ridge count"],
+ ["Water can darken a surface and make it more reflective. Think of a wet road after a shower.","Raise the water level. Dark, smooth patches appear in the low areas of B while higher stone stays dry.","Dry stone","Wet patches","Water level"],
+ ["Snow piles up more easily on top of a rock than on its steep sides.","Increase the snowfall. A white cap grows down from the top of B. Look for bare stone showing through along its lower edge.","Bare rock","Snow-covered rock","Snow depth"],
+ ["Moss can make a stone look old. A game can use an uneven pattern to decide which spots stay bare and which turn green.","Increase the growth. Green patches spread across B at different rates. Notice the rougher texture where the moss appears.","Bare stone","Moss growing","Growth"],
+ ["A procedural material draws a pattern from rules. For example, wavy lines with irregular bends can make marble veins.","Change the spacing. Watch the dark veins in B move and split while the color of the stone underneath stays the same.","Plain stone","Generated marble","Vein spacing"]
 ], materials)
 
 Atlas.add(5, [
- ['Level of detail swaps in simpler models as an object gets smaller on screen.','Increase distance and watch the triangle count fall at each switch.','Full mesh','Distance LOD','Distance'],
- ['Hierarchical LOD can replace a whole group of distant objects with one cheaper proxy.','The separate buildings become a single skyline when seen from far enough away.','Buildings','Group proxy','Distance'],
- ['Virtual geometry streams and selects small mesh regions to match the detail the camera can see.','Move the camera marker. Fine triangles concentrate near the camera while distant patches use larger faces.','Uniform detail','Adaptive','Camera position'],
- ['A meshlet is a small group of triangles. The renderer can skip a whole group outside the view.','The outline marks the view. Only clusters touching it remain active.','All clusters','Visible clusters','View position'],
- ['GPU-driven rendering moves work like deciding what to draw onto the graphics processor.','Follow the highlighted selection stage as it moves from CPU to GPU. The resulting objects stay the same.','CPU selection','GPU selection','Objects'],
- ['An indirect draw lets the GPU read drawing instructions such as an instance count from a buffer.','Change the count. The GPU can use the number in memory without waiting for a new CPU instruction.','Direct draw','Buffer count','Instances'],
- ['Instancing draws many copies using one shared model plus a placement for each copy.','The trees look identical. The diagram counts separate draw calls versus one instanced batch.','Separate draws','One batch','Copies'],
- ['Hierarchical instancing groups repeated meshes into regions that can be tested together.','Move the view and watch entire groups get rejected before testing their trees individually.','Individual tests','Group tests','View position'],
- ['An impostor replaces complex geometry with a picture of the object on a simple surface.','The frame reveals a flat card that preserves the silhouette from one angle.','Model','Image card','View angle'],
- ['An octahedral impostor stores views sampled around an object in a folded directional layout.','Rotate the view. The marker selects an image with a matching angle instead of keeping a single pose.','One picture','View atlas','View angle'],
- ['A billboard is a plane that turns toward the camera to keep an image visible.','Turn the camera. The fixed card becomes edge-on while the billboard stays wide.','Fixed card','Facing camera','View angle'],
- ['Mesh simplification removes vertices and faces while trying to preserve the overall shape.','The silhouette becomes more angular as the triangle count drops.','Original','Simplified','Reduction'],
- ['A bevel replaces a sharp corner with a narrow sloping or rounded face.','The strip along the corner catches light that the razor edge misses.','Sharp corner','Beveled','Width'],
- ['Weighted normals let large faces influence shading more than small bevels.','The same outline remains. The broad face looks flatter when its normals dominate.','Equal weights','Face weighted','Weight'],
- ['Smoothing groups control which neighboring faces share shading directions.','Vertical seams disappear where faces share normals. The polygon outline stays unchanged.','Hard normals','Shared normals','Sides'],
- ['Silhouette detail is geometry visible along the outside contour.','The extra ridges extend beyond the outline. A painted detail would stop at its edge.','Simple','Detailed','Ridge size'],
- ['Kitbashing combines pieces from existing models to make a new design.','Find the vents, antenna and tank on the assembled building.','Parts','Assembled','Assembly'],
- ['Modular assets are interchangeable pieces built to fit a common grid.','Watch one bay repeat to make a longer façade.','One module','Repeated bays','Bays'],
- ['Frustum culling skips objects outside the camera’s field of view.','The cone marks the camera view from above. Trees outside it fade in this diagnostic.','All objects','In view','Direction'],
- ['Occlusion culling skips objects that a nearer opaque surface completely hides.','The wall blocks a wedge behind it. Hidden trees dim even inside the field of view.','Frustum only','Visible only','Wall position'],
- ['Hi-Z uses a pyramid of coarser depth images to test large screen regions for hidden objects.','Blue marks nearby walls in a depth image. Dark blocks are fully covered. Orange blocks straddle an edge and need finer tests.','Depth samples','Coarse tests','Block size'],
- ['Distance culling stops drawing a model beyond a chosen range.','The ring marks the cutoff. Trees past it fade from the active set.','Unlimited','Within range','Range'],
- ['Streaming brings data into memory as needed and can release unused regions.','Move the camera marker. Nearby tiles gain detail as older ones leave the loaded set.','Whole map','Loaded cells','Position'],
- ['Virtual texturing splits a large texture into pages and keeps the required pieces available.','Only pages touching the outlined sample area need their fine pattern.','Full texture','Paged texture','Position'],
- ['Runtime virtual texturing creates and caches surface tiles while the scene runs.','The floating road layer combines with the ground inside active pages for later reuse.','Separate layers','Cached tiles','Position'],
- ['Mipmaps are progressively smaller, prefiltered copies of a texture.','Watch the distant checks as they move. Averaged colors reduce the flickering bands.','Point samples','Filtered levels','Frequency'],
- ['Texture streaming changes which image resolutions are in memory as the camera moves.','Come closer to load sharper detail on the same surface.','Low resolution','Streaming','Distance']
+ ["A distant vase needs fewer triangles than one in your hand. A game can switch to a simpler model as it gets smaller on screen.","Move the vase farther away. Watch the count below B drop in steps. A keeps every triangle, even when you can barely see them.","Full detail","Simpler at a distance","Distance"],
+ ["An entire city block can turn into one simple skyline when you’re far away. HLOD simplifies a group together.","Move away from the buildings. A still draws eight buildings. B swaps them for one shape that keeps their roof heights.","Eight buildings","One distant skyline","Distance"],
+ ["A game can choose detail for small parts of a large model. A cliff near your feet gets tiny triangles while distant rock uses big ones.","Move the camera marker. In B the finest triangles follow it across the bottom of the surface. A has the same detail everywhere.","Even detail","More detail nearby","Camera position"],
+ ["A meshlet is a small group of triangles. If a whole group sits outside the view, the game can skip it in one go.","Move the gold frame. In B the blocks that touch it stay bright, even when only part of a block peeks inside.","All blocks","Blocks in view","View position"],
+ ["The CPU runs the game. The GPU draws the picture. In GPU-driven rendering, the GPU can also choose which trees to draw.","Look at the labels above the trees. A asks the CPU to choose. In B the GPU makes the choice. Both draw the same forest.","CPU chooses","GPU chooses","Tree count"],
+ ["A draw instruction can say “read the count from memory.” That lets the graphics chip change how many trees to draw without a new instruction.","Add trees and read the boxes above them. A changes the instruction itself. In B the instruction stays the same and the saved count changes.","Count in instruction","Count in memory","Tree count"],
+ ["Instancing reuses one model in many places. A forest can be one tree design and a list of places to plant it.","Add trees. In A each tree needs its own drawing instruction. In B one instruction draws all the copies.","Separate instructions","One set of copies","Tree count"],
+ ["Group copies of a tree into sections of forest. If a whole section is out of sight, the game can skip all its trees together.","Move the gold frame. In B a whole blue group goes dark when it falls outside. Groups touching the frame stay active.","Check every tree","Check groups first","View position"],
+ ["An impostor is a flat picture that stands in for a 3D model, like a tree painted on scenery at the back of a stage.","Change the angle. In A the small tree moves behind the big one. B keeps the same flat picture inside the green border.","3D view","One flat picture","View angle"],
+ ["Keep pictures of a tree from many directions. As you walk around, choose the closest view. An octahedron helps organize those directions.","Change the angle. Follow the selected thumbnail in B. The smaller tree switches sides as B picks a new picture. A stays fixed.","One picture","Pick a view","View angle"],
+ ["A billboard is a flat picture that always turns toward the camera. A tree can look full even as you walk around it.","Turn the view sideways. A shrinks to a sliver. B keeps its full width because it turns to face you.","Fixed card","Faces you","View angle"],
+ ["Mesh simplification removes triangles while trying to keep the original shape. Imagine drawing the same curve with fewer straight lines.","Reduce the triangle count in B. The vase stays the same size. Watch for the point where its curved sides become angular.","Original model","Fewer triangles","Amount removed"],
+ ["A bevel rounds a corner. A chamfer cuts a flat strip across it. Both give light a place to catch along a box edge.","Widen the corner strip in B. A bright band appears where the front of the box meets the side.","Sharp corner","Cut corner","Edge width"],
+ ["Small beveled edges can make a large flat panel look bowed. Weighted normals give the big face more say in how the light falls.","Increase the weight in B. The front face looks flatter while the bright strip along the corner stays narrow.","Equal influence","Favor the large face","Face weight"],
+ ["A model can have flat sides but look round. A smoothing group lets neighboring faces share the way they catch light.","Use fewer sides on the vase. A shows bands where faces meet. In B the light flows smoothly across them.","Separate faces","Smooth shading","Number of sides"],
+ ["An object’s silhouette is its outer edge. A ribbed vase can be recognized by its outline even in shadow.","Look where the vase meets the dark background. Increase the ridges in B. The outline itself becomes jagged.","Smooth outline","Ribbed outline","Ridge size"],
+ ["Kitbashing means combining ready-made parts into something new. A few roof units and antennas can give plain buildings different looks.","Look above the rooftops. A shows the separate pieces floating in place. B shows where they fit on the buildings.","Parts laid out","Parts assembled","Gap above roofs"],
+ ["Modular assets are pieces designed to fit together. Repeat one section of windows to make a building as long as you need.","Add sections to B. Count the identical strips of windows and compare each one with the single piece in A.","One section","Joined sections","Section count"],
+ ["A camera can only see inside a limited area called its frustum. The game can skip trees outside that view.","Turn the camera at the bottom of the map. In B the bright trees stay between the two white lines. Dark trees are skipped.","Draw everything","Only inside the view","View direction"],
+ ["Something can be in front of you but hidden behind a wall. Occlusion culling lets the game skip drawing it.","Move the orange wall. In B trees behind it go dark, even inside the white camera lines. A keeps drawing them.","Inside the view","Also skip hidden trees","Wall position"],
+ ["A map of distances can tell the game that an entire block of pixels is hidden. Hi-Z checks big blocks before looking at smaller ones.","Increase the block size. In B dark blocks are fully covered. Orange ones cross an edge and need a closer check.","One pixel at a time","Check blocks","Block size"],
+ ["A game can stop drawing small objects after a chosen distance. You might see flowers near the path but none on a faraway hill.","Shrink the yellow arc in B. The trees beyond it go dark. The nearby trees stay bright.","All distances","Within range","Maximum distance"],
+ ["Streaming brings in parts of a world as you need them. Think of opening a map that fills in as you scroll.","Move the gold frame. A keeps the entire forest loaded. In B bright squares load ahead and dim ones drop away behind you.","Whole forest","Nearby pieces","Position"],
+ ["Virtual texturing splits one huge picture into tiles. If you’re looking at one part of a field, only that part needs full detail.","Move the gold frame over the field. B loads small patches of green under it. A keeps the full picture ready.","Entire picture","Needed tiles","View position"],
+ ["A game can combine a road and the ground beneath it into one picture as you play. It saves the result in reusable tiles.","A lifts the road above the grass so you can see both layers. Move the frame and find the road painted into the green tiles in B.","Two layers","Combined tiles","View position"],
+ ["Mipmaps are ready-made smaller versions of a picture. A distant checkerboard needs a softer copy so its tiny squares don’t flicker.","Watch the far end of the moving floor. Add more checks. The lines shimmer in A and settle into a smoother shade in B.","Full-size pattern","Smaller copies","Check count"],
+ ["Texture streaming loads a sharper version of an object’s surface as you approach, like a photo becoming clear after a blurry preview.","Move closer by reducing the distance. B gains finer patches of color in steps. A keeps the same large blocks.","Blurry copy","Detail as needed","Distance"]
 ], geometry)
 
 Atlas.add(6, [
@@ -161,7 +161,7 @@ function path(c,s,p,width){
   if(width){c.strokeStyle=s;c.lineWidth=width;c.stroke()}
   else {c.closePath();c.fillStyle=s;c.fill()}
 }
-function txt(c,x,y,s,color=white,size=19){c.font='500 '+size+'px system-ui,sans-serif';c.textAlign='center';c.fillStyle=color;c.fillText(s,x,y)}
+function txt(c,x,y,s,color=white,size=23){c.font='500 '+size+'px system-ui,sans-serif';c.textAlign='center';c.fillStyle=color;c.fillText(s,x,y)}
 function studio(c){
   rect(c,0,0,960,540,glow(c,370,145,620,'#425466','#293745','#101926','#0b1118'))
   rect(c,0,350,960,190,grad(c,350,190,'#36506000','#4160714d','#0e1624'))
@@ -203,7 +203,8 @@ function sphere(c,i,b,u){
     if(r2>1)continue
     let z=sqrt(1-r2),nx=x,ny=y,nz=z
     let p=Math.asin(x),q=Math.asin(y),v=rock(p*3+4,q*3),grain=hash(k+13)-.5
-    let l=10+u*10, A=p*l+sin(q*5),B=q*l+sin(p*4),height=.5+.5*sin(A)*sin(B)
+    // Changing the amount of dirt, grain or relief should not move the pattern.
+    let l=i===11||i===39?10+u*10:14, A=p*l+sin(q*5),B=q*l+sin(p*4),height=.5+.5*sin(A)*sin(B)
     let bump=0,detail=0,rough=.49,metal=0,show=1,base=[211,91,52],raw=false,coat=0,sheen=0,warm=0
     if(i===0){rough=u;show=+b}
     if(i===1||i===17||i===25||i===26){
@@ -219,7 +220,12 @@ function sphere(c,i,b,u){
     if(i===3||i===4||i===6||i===38||i===39)bump=(i===3&&!b)?0:i===4||i>=38?.48:u
     if(i===4&&b)detail=.6*u
     if(i===5)rough=b?sat(.54+(v-.5)*4*u):.54
-    if(i===6&&!b||i===39&&b){base=Array(3).fill(24+212*height);raw=true}
+    if(i===6&&!b){base=Array(3).fill(24+212*height);raw=true}
+    if(i===39&&b){
+      // Signed curvature of a sinusoidal ridge in a cross section.
+      const bend=sin(A)/pow(1+4*cos(A)**2,1.5)
+      base=Array(3).fill(128+121*bend);raw=true
+    }
     if(i===11){
       // Blend three axis-aligned checkers according to the surface normal.
       const checker=(x,y)=>sin(x*l*1.6)*sin(y*l*1.6)>0?1:0
@@ -232,7 +238,7 @@ function sphere(c,i,b,u){
       if(i===13)f=sat((x+.25*y)/(b?.01+u*1.6:.01)+.5)
       if(i===14){
         f=sat(abs(x)*.6+y*.47+u*(1-abs(x))*(1-abs(y)))
-        if(!b){base=[255*f,60,240*(1-f)];raw=true}
+        if(!b){base=[231-192*f,165-35*f,65+158*f];raw=true}
       }
       if(i===15){f=b?sat((u-height)*4+.5):u;bump=.46}
       if(!raw)base=[218-179*f,154-41*f,65+98*f]
@@ -257,7 +263,11 @@ function sphere(c,i,b,u){
       const grit=grain*.13, pat=v+grit
       rough=.8; detail=.14
       base=[151,140,129].map(n=>n*(.53+v))
-      if(i===27){detail=b?.27:0;if(b)base=base.map(n=>n*(.8+.38*noise(x*200*u,y*200*u)))}
+      if(i===27){
+        const scale=193-167*u
+        detail=b?.27:0
+        if(b)base=base.map(n=>n*(.73+.54*noise(x*scale,y*scale)))
+      }
       if(i===36){
         let f=b?sat((.6*u+pat*.56-z-.13)*10):0
         base=[42+152*f,101+102*f,149+61*f];metal=f;rough=.59-.39*f
@@ -271,7 +281,7 @@ function sphere(c,i,b,u){
       if(i===42&&b&&pat<u){base=[77+grain*63,117+grain*74,39+grain*39];detail=.56}
       if(i===43){
         base=[198,181,161]
-        if(b){const f=abs(sin((q+.38*p+v*2.5)*(2+10*u)))
+        if(b){const f=abs(sin((q+.38*p+v*2.5)*(12-10*u)))
           base=base.map(n=>n*(.66+.44*sqrt(f))*(f<.07?.68:1))}
         detail=.025;rough=.32
       }
@@ -279,6 +289,7 @@ function sphere(c,i,b,u){
     if(i===38&&b){let f=sat((u-height)*5)*.79;base=base.map((n,j)=>mix(n,67-22*j,f));rough+=.45*f}
     if(bump||detail){
       let dx=-cos(A)*sin(B)*bump+grain*detail,dy=-sin(A)*cos(B)*bump+(hash(k+7)-.5)*detail
+      if(i===39){dx=-.9*cos(A);dy=dx*5*cos(q*5)/l}
       nx+=dx*z; ny+=dy*z; nz-=dx*x+dy*y
       const len=hypot(nx,ny,nz);nx/=len;ny/=len;nz/=len
     }
@@ -501,7 +512,7 @@ function drawGeometry(c,i,b,t,u){
       else house(c,x,Y-3,26,j%2?25:13,false)
     }
     c.restore()
-    if(i===1)txt(c,480,482,proxy?'1 proxy':'8 models',mint)
+    if(i===1)txt(c,480,482,proxy?'1 skyline':'8 buildings',mint)
     return
   }
   if(i===2||i===3){
@@ -538,12 +549,23 @@ function drawGeometry(c,i,b,t,u){
   }
   if(i===4||i===5||i===6){
     let N=floor(4+u*28)
-    for(let j=0;j<N;j++){
-      let x=141+(j%8)*96,y=226+76*floor(j/8)
-      shadow(c,x,y,61,12);pine(c,x,y,87+hash(j+17)*35)
+    // The forest should look identical. Make the change in work visible above it.
+    const steps=i===4
+      ? b?['CPU sends rules','GPU picks '+N,'Draw '+N]:['CPU picks '+N,'Send list','GPU draws '+N]
+      : i===5
+      ? b?['Read count','Memory = '+N,'Draw '+N]:['Draw '+N+' trees','Count = '+N,'Draw '+N]
+      : b?['One tree','1 instruction',N+' copies']:['One tree',N+' instructions',N+' trees']
+    for(let k=0;k<3;k++){
+      let x=194+k*286
+      rect(c,x-123,94,246,63,k===1?'#365361':'#142534')
+      txt(c,x,134,steps[k],k===1?mint:white,24)
+      if(k<2)txt(c,x+143,134,'→',amber,27)
     }
-    let msg=i===4?b?'CPU    →    GPU selects '+N+'    →    Draw':'CPU selects '+N+'    →    GPU    →    Draw':i===5?b?'GPU buffer   [ '+N+' ]    →    Draw':'CPU    →    Draw ( '+N+' )':b?'1 draw    ×    '+N+' placements':N+' draws    ×    1 tree'
-    txt(c,480,96,msg,mint,24);return
+    for(let j=0;j<N;j++){
+      let x=141+(j%8)*96,y=274+70*floor(j/8)
+      shadow(c,x,y,61,12);pine(c,x,y,73+hash(j+17)*30)
+    }
+    return
   }
   if(i===25){
     const surface=canvas(960,371), pixels=surface.createImageData(960,371)
