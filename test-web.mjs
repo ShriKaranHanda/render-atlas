@@ -76,6 +76,8 @@ try{
   await page.waitForSelector('[data-lesson="1-1"] canvas:visible');
   const first=page.locator('[data-lesson="1-1"]');
   assert.equal(await page.locator('.tile').count(),345);
+  assert.equal(await page.locator('.tile .split-point').count(),0,'No sliders for unopened comparisons');
+  assert.equal(await first.locator('[data-symbol]').count(),0,'Nearby controls have icons');
   assert.equal(await page.locator('.chapter').count(),17);
   assert.equal(await page.locator('#chapterNav a').count(),17);
   assert.equal(await first.locator('h3').textContent(),'Global Illumination (GI)');
@@ -161,7 +163,11 @@ try{
         await frame();await frame();
         const mounted=document.querySelectorAll('.pictures canvas,.pictures img');
         peak=Math.max(peak,mounted.length);
-        for(const el of mounted)seen.add(el.closest('.tile').dataset.lesson);
+        for(const el of mounted){
+          const card=el.closest('.tile');
+          if(card.querySelector('[data-symbol]'))throw Error('Missing icon at '+card.dataset.lesson);
+          seen.add(card.dataset.lesson);
+        }
       }
       return {seen:seen.size,peak};
     });

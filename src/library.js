@@ -9,7 +9,15 @@
   const title=document.title;
   let active=false,built=false,savedOnly=false,fromEngines=false,filter,rail,bar,jump;
   let returning=null,sound=null,animation=0,previous=0,activeSection=-1;
-  const label=(name,icon,action)=>'<button data-action="'+action+'" title="'+name+'" aria-label="'+name+'">'+ico(icon)+'</button>';
+  // These buttons already have fixed dimensions and accessible names. Keep
+  // all labels searchable, but only instantiate the SVGs as cards approach.
+  const label=(name,icon,action)=>'<button data-action="'+action+'" title="'+name+'" aria-label="'+name+'" data-symbol="'+icon+'"></button>';
+  function fillIcons(card){
+    for(const node of card.querySelectorAll('[data-symbol]')){
+      node.innerHTML=ico(node.dataset.symbol);
+      delete node.dataset.symbol;
+    }
+  }
   const observer=new IntersectionObserver(entries=>{
     for(const {target,isIntersecting} of entries){
       const lesson=lessons.get(target.dataset.lesson);
@@ -29,11 +37,9 @@
         lessons.set(item.id,entry);
         return '<div role="article" aria-labelledby="name-'+item.id+'" class="tile" data-lesson="'+item.id+'">'+
           '<div class="tile-heading"><h3 id="name-'+item.id+'"><a href="#'+item.id+'">'+item.name+'</a></h3>'+
-          label('Save topic','bookmark','save')+'<a class="expand-lesson" href="#'+item.id+'" title="Open lesson" aria-label="Open '+item.name+'">'+ico('maximize')+'</a></div>'+
+          label('Save topic','bookmark','save')+'<a class="expand-lesson" href="#'+item.id+'" title="Open lesson" aria-label="Open '+item.name+'" data-symbol="maximize"></a></div>'+
           '<p class="definition">'+item.row[0]+'</p>'+
-          '<div class="tile-stage"><div class="pictures"></div><div class="names"></div>'+
-          '<div class="handle" aria-hidden="true">'+ico('chevrons-left-right')+'</div>'+
-          '<input class="split-point" type="range" min="0" max="100" aria-label="Comparison split for '+item.name+'"></div>'+
+          '<div class="tile-stage"><div class="pictures"></div><div class="names"></div></div>'+
           '<div class="tile-tools"></div><div class="clue">'+ico(item.c===14?'volume-2':'eye')+'<p></p></div></div>';
       }).join('')+'</div></section>';
   }
@@ -102,6 +108,11 @@
     });
     root.addEventListener('click',handleClicks);
     root.addEventListener('input',handleSliders);
+    root.addEventListener('focusin',e=>{
+      const card=e.target.closest('.tile');
+      if(card&&!near.has(lessons.get(card.dataset.lesson)))fillIcons(card);
+    });
+    window.addEventListener('beforeprint',()=>fillIcons(root));
     window.addEventListener('scroll',schedule,{passive:true});
     window.addEventListener('resize',schedule);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else schedule()});
@@ -136,9 +147,17 @@
       '<button data-action="side" data-select="'+j+'" aria-pressed="'+(j===lesson.which)+'"><b>'+('AB'[j])+'</b>'+s+'</button>':
       '<span><b>'+('AB'[j])+'</b>'+s+'</span>').join('');
     stage.classList.toggle('pair-view',pair);
-    stage.querySelector('.split-point').disabled=pair||orbitable;
-    stage.querySelector('.split-point').value=lesson.split;
-    stage.style.setProperty('--cut',lesson.split+'%');
+    // A split slider has no role in orbit or side-by-side mode.
+    if(!pair&&!orbitable){
+      if(!lesson.divider){
+        stage.insertAdjacentHTML('beforeend','<div class="handle" aria-hidden="true">'+ico('chevrons-left-right')+'</div>'+
+          '<input class="split-point" type="range" min="0" max="100" aria-label="Comparison split for '+item.name+'">');
+        lesson.divider=stage.querySelector('.split-point');
+      }
+      lesson.divider.disabled=false;
+      lesson.divider.value=lesson.split;
+      stage.style.setProperty('--cut',lesson.split+'%');
+    }else if(lesson.divider)lesson.divider.disabled=true;
     let content='';
     if(studies[item.id]){
       content+='<div class="engine-select">'+(item.spec?['',...enginesFor(item)]:[...enginesFor(item),'']).map(k=>'<button data-action="engine" data-render="'+k+'" aria-pressed="'+(engine===k)+'">'+(renderer[k]||(item.spec?'Live 3D':'Illustration'))+'</button>').join('')+'</div>';
@@ -151,6 +170,7 @@
     content+=item.spec&&!image?label(orbitable?'Drag to compare':'Return to 3D orbit',orbitable?'split':'orbit','mode'):label(pair?'Drag to compare':'Side by side',pair?'split':'columns-2','mode');
     if(item.c===14)content+='<div class="listen-buttons">'+labels.map((str,i)=>'<button data-action="audio" data-side="'+i+'">'+ico('play')+'Listen '+('AB'[i])+'</button>').join('')+'<small>4 s each</small></div>';
     tools.innerHTML=content;
+    if(near.has(lesson))fillIcons(tools);
     const text=image?.watch||item.row[1],clue=card.querySelector('.clue p');
     const at=!image&&moving&&momentIn(text);
     clue.textContent=text;
@@ -240,6 +260,7 @@
   }
   function mount(lesson){
     const {pictures,item,engine}=lesson;
+    fillIcons(lesson.card);
     space?.release(lesson.view);
     pictures.replaceChildren();
     lesson.contexts=[];
