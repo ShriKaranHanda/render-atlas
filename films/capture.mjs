@@ -7,7 +7,7 @@ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swi
 try {
  const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'})
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
- await page.goto(pathToFileURL('Render Atlas.html').href)
+ await page.goto(pathToFileURL('Render Atlas.html').href+'#1-1')
  await page.addStyleTag({content:'*{transition:none!important;caret-color:transparent!important}'})
  const catalog=await page.evaluate(async()=>{
    await document.fonts.ready
