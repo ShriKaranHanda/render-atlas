@@ -33,7 +33,11 @@ function composite(f,alpha){
         '[left][right]overlay=x='+edge+':format=rgb[bg]');
     }
   }else{
-    for(const n of ['blender','three','cpp'])images.push(base+'/dolly-'+n+'/'+fmt(test?Math.min(299,Math.round((f-1080)*.4)):f-1080)+'.jpg');
+    for(const n of ['blender','three','cpp']){
+      const i=f-1080,sample=i<75?0:i<225?150:299;
+      const full=base+'/dolly-'+n+'/'+fmt(i)+'.jpg';
+      images.push(!test||existsSync(full)?full:base+'/draft-'+n+'/'+fmt(sample)+'.jpg');
+    }
     filters.push('[0:v][1:v][2:v]hstack=inputs=3,format=rgba[bg]');
   }
   if(!images.every(existsSync))return false;

@@ -1,6 +1,7 @@
 """Original instrumental cues & interface foley. Run with NumPy and SciPy."""
 from pathlib import Path
 import json
+import sys
 import numpy as np
 from scipy import signal
 from scipy.io.wavfile import write
@@ -250,5 +251,6 @@ def speedrun():
     m.finish()
 
 if __name__=='__main__':
-    for score in (reveal,slider,speedrun):
+    ROOT.mkdir(parents=True, exist_ok=True)
+    for score in ((reveal,) if '--reveal' in sys.argv else (reveal, slider, speedrun)):
         score()
