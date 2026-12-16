@@ -9,6 +9,16 @@ let gpu;
 // Only choose a lesson format once. Give a cold GPU a chance to recover
 // before the library builds all 345 cards from their scene descriptions.
 async function start(){
+  // On a warm visit both bundles can run before the browser has drawn the
+  // homepage. Let that frame reach the screen before creating a GL context.
+  if(document.body.classList.contains('browsing')&&!document.hidden&&
+    !performance.getEntriesByName('first-contentful-paint').length){
+    await new Promise(resolve=>{
+      const finish=()=>{document.removeEventListener('visibilitychange',finish);resolve()};
+      document.addEventListener('visibilitychange',finish,{once:true});
+      requestAnimationFrame(()=>setTimeout(finish,0));
+    });
+  }
   let failure;
   // A fresh canvas for each attempt. Drop MSAA only as a last resort.
   for(const [delay,antialias] of [[0,true],[90,true],[350,false]]){
