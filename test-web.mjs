@@ -188,9 +188,18 @@ try{
   await page.click('#sampleGuide');
   assert.equal(await page.locator('#sampleGuide').getAttribute('aria-pressed'),'true');
   await page.click('#topicsCompare');
+  assert.equal(await page.locator('#sampleGuide').getAttribute('aria-pressed'),'false');
+  await page.click('#sampleGuide');
+  assert.equal(await page.locator('#sampleGuide').getAttribute('aria-pressed'),'true');
+  await page.selectOption('#other','2-14');
+  assert.equal(await page.locator('#sampleGuide').count(),0);
   await page.selectOption('#other','2-17');
   assert.match(await page.locator('#watch').textContent(),/GTAO/);
+  assert.equal(await page.locator('#sampleGuide').getAttribute('aria-pressed'),'false');
+  await page.click('#sampleGuide');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.click('#backPair');
+  assert.equal(await page.locator('#sampleGuide').getAttribute('aria-pressed'),'false');
   await go('14-8');await page.click('#watch .moment');
   await page.waitForFunction(()=>document.querySelector('#time').value==='1.4');
   await page.click('#mark');await page.reload();await page.waitForSelector('#mark.selected');

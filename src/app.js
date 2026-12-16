@@ -71,10 +71,11 @@ const exampleSide=item=>item.spec?1:['5-7','5-29','6-17'].includes(item.id)?0:1;
 // For these examples the slider only affects the panel we leave out.
 const fixedExample=item=>!item.spec&&['5-7','6-9','6-11','14-7','14-10'].includes(item.id);
 const upscaling=item=>item.c===10&&item.i>=1&&item.i<=4;
+const aoMethod=item=>item.c===1&&item.i>=14&&item.i<=16;
 function comparisonClue(item,other){
   if(item.spec&&other.spec){
     if(upscaling(item)&&upscaling(other))return 'Both show the goal of upscaling a low-resolution picture. These models do not measure the quality of the actual products.';
-    if(['2-15','2-16','2-17'].includes(item.id)&&['2-15','2-16','2-17'].includes(other.id))
+    if(aoMethod(item)&&aoMethod(other))
       return 'Compare the grain under the orange ball and the dark seams along the steps. Drag either view to rotate both.';
     const group=pairFor(item);
     if(group?.ids.includes(other.id)){
@@ -351,6 +352,7 @@ function comparison(){
 }
 function changePeer(item){
   stop();if(!peer)previousEngine=engine;peer=item;
+  camera.guide=false;
   engine=peer?'':previousEngine;
   t=startingTime();setMode(peer||!engine?'pair':'wipe');resetSplit();show();audio();
 }
@@ -449,9 +451,10 @@ function show(){
   }
   $('#strength').setAttribute('aria-label',$('#adjust span').textContent);
   $('#detail').innerHTML=note?'<details><summary>How this view was made</summary><p>'+note+'</p></details>':'';
-  if(!compare&&!peer&&!engine&&topic.spec&&topic.c===1&&topic.i>=14&&topic.i<=16){
+  if(!compare&&!engine&&topic.spec&&aoMethod(topic)&&(!peer||aoMethod(peer))){
+    const guideName=peer?'Sample guides':['Sample dots','Horizon checks','Angle slices'][topic.i-14];
     $('#detail').innerHTML+='<button id="compareAO">Compare all three '+ico('arrow-right')+'</button>';
-    $('#detail').innerHTML+='<button id="sampleGuide" aria-pressed="'+camera.guide+'">'+ico('eye')+['Sample dots','Horizon checks','Angle slices'][topic.i-14]+'</button>';
+    $('#detail').innerHTML+='<button id="sampleGuide" aria-pressed="'+camera.guide+'">'+ico('eye')+guideName+'</button>';
   }
   if(!compare&&!peer){
     $('#detail').innerHTML+='<button id="topicsCompare">'+ico('columns-2')+'Compare topics</button>';
