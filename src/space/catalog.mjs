@@ -9,4 +9,5 @@ import {water} from './water.mjs';
 import {nature} from './nature.mjs';
 import {camera} from './camera.mjs';
 import {sampling} from './sampling.mjs';
-export const chapters={11:sampling,10:camera,9:nature,8:water,7:atmosphere,6:geometry,5:materials,4:rays,3:reflections,1:lighting,2:shadows};
+import {characters} from './characters.mjs';
+export const chapters={12:characters,11:sampling,10:camera,9:nature,8:water,7:atmosphere,6:geometry,5:materials,4:rays,3:reflections,1:lighting,2:shadows};
