@@ -316,13 +316,14 @@ function printing(i){
   const w=studio(i===28?0x3c243b:0x39396e,{pitch:.49,dist:9.27,target:[0,.98,0],yaw:.31});
   const r=w.root,rnd=rand(934);
   if(i===28){
-    const cloth=mat(0x8941b1,{roughness:.71});
+    w.dist=7.13;w.pitch=.733;w.target.y=1.309;
+    const cloth=mat(0x9b50ce,{roughness:.49});
     const g=new T.TorusGeometry(1.39,.623,38,84,TAU);
-    const tube=mesh(r,g,cloth,0,1.29,0);tube.rotation.x=1.14;
+    const tube=mesh(r,g,cloth,0,1.29,0);tube.rotation.x=.43;
     cloth.normalMap=normalTexture(1,.68,184);
     w.update=(t,u,b)=>{
-      cloth.normalScale.setScalar(b?1.37:0);
-      cloth.normalMap.repeat.set(7-5*u,7-5*u);
+      cloth.normalScale.setScalar(b?1.82:0);
+      cloth.normalMap.repeat.set(6-4.9*u,5-4*u);
     };
   }else if(i===29){
     const labels=[];
@@ -534,7 +535,7 @@ export const materials=chapter(
     ['Watch the window reflection on the knot. Increasing roughness spreads it over more of the metal.',false,27,'Diffuse shading','GGX highlights']
   ],
   [printing,
-    ['Zoom in by opening the lesson. A fine woven texture sits on top of the base color.'],
+    ['Orbit the purple ring. A second texture adds a fine weave that catches the light.'],
     ['Arrange six designs on one sheet. Narrow the gaps to waste less space between them.',false,68,'Loose tiles','Packed sheet','Tile spacing'],
     ['The decorative trim is used over and over on the same panel. Look at the gold bands along the top.'],
     ['Watch the rings where neighboring copies meet. Matching the edges hides the joins.'],

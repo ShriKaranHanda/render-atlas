@@ -163,6 +163,7 @@ function contact(i){
 function plaza(i){
   const w=studio(0xffc86a,{pitch:.58,yaw:.26,dist:11.75,target:[.36,.67,-.21]},{shadows:false,power:3.3,fill:1.15,pos:[-7,6,-4]});
   const {root}=w;
+  if(i===2||i===3){w.pitch=.827;w.dist=10.973;w.yaw=.108;w.target.set(.218,.426,.453)}
   const bases=[[-1.86,1.36,2.17],[-1.86,-1.47,2.66]];
   const motif=({1:0,2:1,3:1,4:2,5:3,6:3,7:4,8:2,12:5,13:0})[i];
   const [left,right,paving,shadow]=[
@@ -227,23 +228,23 @@ function plaza(i){
       vec2 q=p.xz;
       float fine=.245-.237*u;
       float f=.008,blur=.007;
-      if(which==1||which==2)f=b>.5&&(which==1||q.y>1.)?fine:.315;
+      if(which==1||which==2)f=b>.5&&(which==1||q.y>1.)?fine:.447;
       if(which==4)f=b>.5&&max(abs(q.x+2.56-u*5.42),abs(q.y-.36))<1.41?.017:.289;
       if(which==5||which==6)blur=b>.5||which==6?.045+.72*u:.006;
       float oc=shade(q,f,blur);
       if(which==3){
         float transition=b>.5?u*2.41+.04:.004;
-        oc=mix(shade(q,.57,.01),shade(q,.018,.02),smoothstep(-transition,transition,q.x-.24));
+        oc=mix(shade(q,.871,.01),shade(q,.018,.02),smoothstep(-transition,transition,q.x-.413));
       }
       if(which==7){
         oc=shade(q,.05,.49)*.63;
-        if(b>.5)oc=max(oc,max(exp(-2.6*length(q-vec2(-1.86,1.36))),exp(-2.6*length(q-vec2(-1.86,-1.47))))*6.5*u);
+        if(b>.5)oc=max(oc,max(exp(-2.6*length(q-vec2(-1.86,1.36))),exp(-2.6*length(q-vec2(-1.86,-1.47))))*9.75*u);
       }
       if(which==8&&b>.5)oc*=smoothstep(.41,.47,u);
       if(which==13)oc=max(oc,step(.5,fract((q.x+q.y*.5)*5.))*.63*(1.-smoothstep(.04,.48,b*u)));
       if(which==12&&b>.5)oc=max(oc,u*(1.-smoothstep(.32,2.,length(q*vec2(.75,1.)-vec2(2.3*sin(t*1.82),.8))+.24*sin(q.x*2.+.5)*sin(q.y*3.))));
       vec3 c=mix(paving,shadowColor,clamp(oc,0.,1.)*.9);
-      if(which==3&&abs(q.x-.24)<.025&&fract(q.y*2.)>.36)c=vec3(1.);
+      if(which==3&&abs(q.x-.413)<.03&&fract(q.y*2.)>.36)c=vec3(.71,.152,.025);
       if(which==4&&b>.5&&abs(max(abs(q.x+2.56-u*5.42),abs(q.y-.36))-1.41)<.029)c=vec3(.02,.76,.46);
       if(which==8&&abs(abs(q.x)-(.57+2.87*u))<.035)c=vec3(1.);
       gl_FragColor=vec4(c,1.);
@@ -354,7 +355,7 @@ export const shadows=chapter(
   [plaza,
     ['Inspect the red column’s shadow. Finer cells make its edge smoother.',false,92],
     ['The near tower gets a finer shadow. The far one can still get away with big steps.',false,89],
-    ['A dashed line marks the change in detail. Widen the blend to hide the seam.'],
+    ['The dashed orange line marks the change in detail. Widen the blend to hide the seam.'],
     ['Slide the green square along the shadow. Only the cells inside get sharper.'],
     ['The same filter softens the shadow near the base and out at the tip.'],
     ['Follow the edge from the column to its tip. A wider light spreads it out more at the far end.'],

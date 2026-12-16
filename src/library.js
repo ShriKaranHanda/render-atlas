@@ -350,7 +350,10 @@
     }else if(id==='all'&&!filter.value&&!savedOnly)applyFilter(false);
     const target=id.startsWith('section-')?sections[Number(id.slice(8))-1]:null;
     if(target?.hidden){reset();applyFilter(false)}
-    if(justOpened&&returning){
+    if(id==='occlusion'){
+      returning=null;
+      if(previews)previews.occlusion();else sections[1].scrollIntoView({block:'start'});
+    }else if(justOpened&&returning){
       const {y,card=innerWidth!==returning.width?returning.anchor:null}=returning;
       if(card&&!card.hidden)card.scrollIntoView({block:'start'});else window.scrollTo(0,y);
       returning=null;

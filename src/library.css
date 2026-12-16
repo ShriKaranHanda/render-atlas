@@ -314,3 +314,28 @@ body.browsing{background:radial-gradient(ellipse 55% 430px at 78% 255px,#4019549
   .mast .mast-links .all-link{padding-inline:9px;gap:5px}
   .highlights button{padding:7px 9px}
 }
+
+/* Shared camera for the three contact-shadow estimators. */
+.ao-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.ao-controls p,.ao-controls:not([hidden])+.samples p{color:var(--muted);line-height:1.5;font-size:14px;max-width:46ch}
+.ao-controls:not([hidden])+.samples p{padding:0 20px 19px}
+.ao-controls:not([hidden])+.samples .sample-title{padding-bottom:6px}
+.ao-controls>div,.ao-controls label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+.ao-controls button{border:1px solid var(--border);color:#d1cce6;border-radius:22px;padding:9px 14px}
+.ao-controls button[aria-pressed=true]{background:#332750;border-color:#66538b;color:#f2efff}
+.ao-controls label{margin-left:8px;color:#d1cce6}
+.ao-controls input{max-width:134px}
+.ao-controls .icon{height:17px;width:17px}
+#detail{flex-wrap:wrap}
+@media(max-width:935px){
+  .highlights{flex-wrap:wrap}
+  .highlights>div{gap:2px}
+  .highlights button{padding-inline:10px}
+  .ao-controls label{margin-left:0}
+}
+@media(max-width:455px){
+  .highlights button{font-size:11.5px;padding-inline:7px}
+  .ao-controls>div{gap:8px}
+  .ao-controls button{padding:8px 11px}
+  .ao-controls input{max-width:100px}
+}

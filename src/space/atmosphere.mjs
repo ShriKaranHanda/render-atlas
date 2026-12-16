@@ -237,6 +237,7 @@ export function valley(i){
     hemi.color.set(night?0x7589ea:storm&&b?0x8091d7:0xfffaf6);hemi.intensity=night?.83:1.76;
     if(starsAtNight){starsAtNight.visible=i===15||b;starsAtNight.geometry.setDrawRange(0,i===14?Math.floor(6350*u):1350);starsAtNight.rotation.y=t*.011}
     if(i===7){key.intensity=1.01;hemi.intensity=.71;fog.density=.062;bg.glow.value.set(0x491463)}
+    if(i===19&&b){fog.density=.034+.059*u;fog.color.set(0xf8b25c)}
     if(i===16&&b){fog.density=.037+.053*u;bg.low.value.set(0xc1d9f9);bg.high.value.set(0x333866)}
     w.clouds?.(t,u,b);w.shafts?.(t,u,b);w.mist?.(t,u,b);w.storm?.(t,u,b);
   };

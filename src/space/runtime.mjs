@@ -29,10 +29,15 @@ const demos={
   building:[construct,'6-18','Modular assets','Spacing',55],
   hills:[terrain,'16-6','Landscape sculpting','Relief',47]
 };
+const occlusion=[
+  ['SSAO','Scattered samples leave grain beneath the orange ball.','The dots are individual checks for nearby surfaces.'],
+  ['HBAO+','The shadow follows the line where the steps meet the wall.','Each spoke searches outward for the highest obstacle.'],
+  ['GTAO','Look for a smoother patch of shade between the balls.','Each slice checks both sides to estimate how much sky stays open.']
+];
 const sets=[['island','waves','particles'],['material','fabric','building'],['waves','particles','fabric'],['hills','island','waves']];
 function introduction(ico){
   if(!gpu)return '';
-  const sections=['Highlights','Surfaces','Motion','Worlds'];
+  const sections=['Highlights','Surfaces','Motion','Worlds','Occlusion'];
   return '<div class="prism-lead">'+
     '<div class="wrap"><div class="showcase-hero"><div class="hero-text">'+
     '<div class="headline" role="heading" aria-level="1">Graphics<br>in <em>motion.</em></div>'+
@@ -44,7 +49,7 @@ function introduction(ico){
     '<button id="turntable" aria-label="Pause rotation"></button></div></div></div>'+
     '<div id="spotlight"><div class="highlights"><h2>Explore in 3D</h2><div role="group" aria-label="Featured scenes">'+
     sections.map((label,i)=>'<button data-feature="'+i+'" aria-pressed="'+!i+'">'+label+'</button>').join('')+
-    '</div></div><div class="samples"></div></div></div></div>';
+    '</div></div><div class="ao-controls" hidden></div><div class="samples"></div></div></div></div>';
 }
 function spotlights(root,ico){
   if(!gpu)return;
@@ -77,6 +82,7 @@ function spotlights(root,ico){
       }
       if(!v.world)v.world=v.make();
       if(v.hero)v.world.finish=v.finish;
+      if(v.shared)v.world.showGuide=!!state.guide;
       if(v.playing)state.time+=Math.min(.085,(now-v.prev)*.001);
       v.prev=now;v.dirty=false;
       gpu.draw(v.world,canvas,state);
@@ -108,11 +114,47 @@ function spotlights(root,ico){
       node.querySelectorAll('[data-finish]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
     });
   }
+  function showOcclusion(){
+    const controls=$('.ao-controls');
+    const state={yaw:0,tilt:0,time:0,value:.63,on:true,guide:false};
+    controls.innerHTML='<p>Drag any scene to rotate all three. These simplified models use the same camera and lights.</p>'+
+      '<div><button data-shade aria-pressed="true">Shading on</button><button data-guide aria-pressed="false">'+ico('eye')+'Show samples</button>'+
+      '<label>Search radius <input aria-label="Occlusion search radius" type="range" min="0" max="100" value="63"></label>'+
+      '<button data-zero aria-label="Reset occlusion comparison" title="Reset">'+ico('rotate-ccw')+'</button></div>';
+    shelf.innerHTML=occlusion.map(([name,caption],j)=>
+      '<div class="sample" data-sample="'+name+'"><div class="sample-view"><canvas tabindex="0" aria-label="Orbit all three views from '+name+'"></canvas></div>'+
+      '<a class="sample-title" href="#2-'+(j+15)+'">'+name+ico('arrow-right')+'</a><p>'+caption+'</p></div>').join('');
+    const slider=controls.querySelector('input'),guide=$('[data-guide]'),shade=$('[data-shade]');
+    const sync=()=>{
+      slider.value=Math.round(state.value*100);
+      shade.textContent=state.on?'Shading on':'Shading off';
+      shade.setAttribute('aria-pressed',String(state.on));guide.setAttribute('aria-pressed',String(state.guide));
+      guide.innerHTML=ico('eye')+(state.guide?'Hide samples':'Show samples');
+      for(const [j,card] of Array.from(shelf.children).entries()){
+        card.querySelector('p').textContent=state.on?occlusion[j][state.guide?2:1]:'Shading is off. Look at how the balls appear to float.';
+      }
+      refresh();
+    };
+    for(const [j,node] of Array.from(shelf.children).entries()){
+      const canvas=node.querySelector('canvas'),make=chapters[2][14+j].make;
+      views.set(node,{node,make,canvas,state,shared:true,prev:0,dirty:true,playing:false});
+      observer.observe(node);orbit(canvas,state,refresh);
+    }
+    shade.onclick=()=>{state.on=!state.on;state.guide=false;sync()};
+    guide.onclick=()=>{state.guide=!state.guide;state.on=true;sync()};
+    slider.oninput=()=>{state.value=+slider.value/100;state.on=true;sync()};
+    $('[data-zero]').onclick=()=>{Object.assign(state,{yaw:0,tilt:0,guide:false,on:true,value:.63});sync()};
+  }
+  let active=0;
   function choose(n){
+    active=n;
     for(const v of views.values())if(!v.hero){
       observer.unobserve(v.node);visible.delete(v);views.delete(v.node);dispose(v.world);
     }
     root.querySelectorAll('[data-feature]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.feature===n)));
+    $('.ao-controls').hidden=n!==4;
+    if(n===4)return showOcclusion();
+    $('.ao-controls').replaceChildren();
     shelf.innerHTML=sets[n].map(d=>{
       const [,id,name,param,start]=demos[d];
       return '<div class="sample" data-sample="'+d+'"><div class="sample-view"><canvas tabindex="0" aria-label="Orbit '+name+'"></canvas>'+
@@ -124,12 +166,21 @@ function spotlights(root,ico){
     for(const el of shelf.children)mount(el,el.dataset.sample);
   }
   mount(hero,'material',true);choose(0);
-  root.querySelectorAll('[data-feature]').forEach(b=>b.onclick=()=>choose(+b.dataset.feature));
+  root.querySelectorAll('[data-feature]').forEach(b=>b.onclick=()=>{
+    const n=+b.dataset.feature;
+    if(active===n)return;
+    choose(n);
+    if(n===4||location.hash==='#occlusion')history.replaceState(null,'',n===4?'#occlusion':'#all');
+    if(n===4)$('#spotlight').scrollIntoView({block:'start'});
+  });
   $('#tryScenes').onclick=()=>$('#spotlight').scrollIntoView({behavior:still.matches?'instant':'smooth'});
   function refresh(){for(const v of views.values())v.dirty=true;request()}
   addEventListener('resize',refresh);
   document.addEventListener('visibilitychange',refresh);
   document.querySelector('#explore').addEventListener('close',refresh);
-  return {refresh,hide(){for(const v of views.values()){dispose(v.world);v.world=null;v.dirty=true}}};
+  return {refresh,occlusion(){
+    if(active!==4)choose(4);
+    $('#spotlight').scrollIntoView({block:'start'});
+  },hide(){for(const v of views.values()){dispose(v.world);v.world=null;v.dirty=true}}};
 }
 window.Atlas3D={spec,orbit,release,draw,introduction,spotlights,active:!!gpu};

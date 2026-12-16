@@ -76,6 +76,19 @@ function comparisonClue(item,other){
     if(upscaling(item)&&upscaling(other))return 'Both show the goal of upscaling a low-resolution picture. These models do not measure the quality of the actual products.';
     if(['2-15','2-16','2-17'].includes(item.id)&&['2-15','2-16','2-17'].includes(other.id))
       return 'Compare the grain under the orange ball and the dark seams along the steps. Drag either view to rotate both.';
+    const group=pairFor(item);
+    if(group?.ids.includes(other.id)){
+      const cues={
+        '4-11':'Cleaning up a single frame smooths noise. Combining frames also requires tracking the moving ball.',
+        '5-13':'Paint covers metal on one object. On the other, a wider blend softens the change between materials.',
+        '6-6':'The chip stores a tree count. Instancing uses one tree shape over and over.',
+        '9-2':'The grass points move as the blades bend. Each leaf rotates around its own pivot.',
+        '10-16':'Does the scenery behind the ball blur too?',
+        '11-1':'Temporal AA combines samples across frames. MSAA takes several samples in the same frame.',
+        '12-6':'Pause and change the speed. The ring picks one move. The bars mix nearby moves.'
+      };
+      return cues[group.ids[0]]||group.hint;
+    }
     return 'Drag either scene to rotate both. Each slider changes just the example above it.';
   }
   if(upscaling(item)&&upscaling(other))return 'Both use the same ship to show how upscaling works. The sliders change the starting resolution. This example cannot show quality differences between products.';
@@ -223,7 +236,7 @@ function updateMark(){
   $('#mark').title=saved.has(topic.id)?'Remove from saved':'Save topic';$('#mark').setAttribute('aria-label',$('#mark').title)
 }
 $('#help').onclick=()=>{stop();$('#how').showModal()};$('#dismiss').onclick=()=>$('#how').close();
-// The offline edition already embeds Three.js. On the web, load it only on demand.
+// The main bundle registers the courtyard. Allow retrying a failed network load.
 $('#closeLive').onclick=()=>$('#explore').close();
 async function openLive(btn,label){
   stop();
@@ -437,6 +450,7 @@ function show(){
   $('#strength').setAttribute('aria-label',$('#adjust span').textContent);
   $('#detail').innerHTML=note?'<details><summary>How this view was made</summary><p>'+note+'</p></details>':'';
   if(!compare&&!peer&&!engine&&topic.spec&&topic.c===1&&topic.i>=14&&topic.i<=16){
+    $('#detail').innerHTML+='<button id="compareAO">Compare all three '+ico('arrow-right')+'</button>';
     $('#detail').innerHTML+='<button id="sampleGuide" aria-pressed="'+camera.guide+'">'+ico('eye')+['Sample dots','Horizon checks','Angle slices'][topic.i-14]+'</button>';
   }
   if(!compare&&!peer){
@@ -444,6 +458,7 @@ function show(){
     $('#topicsCompare').onclick=()=>changePeer(suggestedTopic(topic));
   }
   if(study&&!compare&&!peer)$('#detail').innerHTML+='<button id="cross">'+ico('layers-3')+'Compare engines'+ico('arrow-right')+'</button>';
+  if($('#compareAO'))$('#compareAO').onclick=()=>navTo('occlusion');
   if($('#sampleGuide'))$('#sampleGuide').onclick=()=>{camera.guide=!camera.guide;$('#sampleGuide').setAttribute('aria-pressed',String(camera.guide));dirty=true};
   if($('#cross'))$('#cross').onclick=()=>{shot=standard.includes(study)?s[1]:'gi';a=engine||'blender';b=a==='three'?'cpp':'three';navTo('engines')};
   dirty=true;
@@ -457,7 +472,7 @@ history.scrollRestoration='manual';
 function route(){
   stop();freeViews();camera.guide=false;
   peer=null;const id=location.hash.slice(1);
-  if(!id||id==='all'||/^section-\d+$/.test(id)){
+  if(!id||id==='all'||id==='occlusion'||/^section-\d+$/.test(id)){
     compare=false;
     document.body.classList.remove('open','comparing');
     gallery.show(id);return;

@@ -69,4 +69,11 @@ try{
   console.log(Object.keys(report).length+' lesson pairs, '+errors.length+' errors. Small visual changes to review:',warnings.length);
   for(const row of warnings)console.log(row[0],JSON.stringify(row[1]));
   assert.ok(Object.keys(report).length);
+  for(const [id,row] of Object.entries(report)){
+    assert.ok(row.meshes>0,id+' has no 3D geometry');
+    for(const key of ['AB','slider','angle','animation']){
+      if(key in row)assert.ok(row[key]>.01,id+' has no observable '+key+' change');
+    }
+  }
+  if(!only.length&&!process.argv.includes('--partial'))assert.equal(Object.keys(report).length,345);
 }finally{await browser.close()}

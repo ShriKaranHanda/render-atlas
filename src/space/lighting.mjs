@@ -12,8 +12,14 @@ function atrium(i){
   const left=box(root,0xca1c36,.2,4.28,5,-3.12,2.1,0);
   const right=box(root,0x01895a,.2,4.28,5,3.12,2.1,0);
   box(root,0xd8bda8,6.26,4.24,.2,0,2.1,-2.43);
-  const warm=lamp(root,0xff442f,0,-2.63,1.14,.58);
-  const cool=lamp(root,0x00ffba,0,2.56,1.39,.5);
+  // Put two broad emitters against the side walls to mimic diffuse bounce.
+  // Their extent keeps a nearby surface from blowing out at a single point.
+  RectAreaLightUniformsLib.init();
+  function panel(hex,x){
+    const light=put(root,new T.RectAreaLight(hex,0,4.9,4.14),x,2.11,0);
+    light.lookAt(0,2.11,0);return light;
+  }
+  const warm=panel(0xff523e,-3.01),cool=panel(0x32ffc3,3.01);
   if(i===1||i===13){
     for(let j=0;j<6;j++)box(root,0xf3d6c0,.68,.52*(j+1),1.35,2.7-j*.557,.26*(j+1),-1.62,.025);
     cyl(root,0xffefe0,1.06,.55,-.54,.275,.36);
@@ -27,8 +33,8 @@ function atrium(i){
     w.update=(t,u,b)=>{
       lines.visible=i===13&&b;
       const first=i===13||b;
-      warm.intensity=first?22*u:0;cool.intensity=b?26*u:0;
-      w.hemi.intensity=.32+(b?.85*u:0);
+      warm.intensity=first?2.38*u:0;cool.intensity=b?1.92*u:0;
+      w.hemi.intensity=.27+(b?.61*u:0);
     };
   }else{
     ball(root,0xfffbee,1.08,0,1.08,.37,64);
@@ -47,7 +53,7 @@ function atrium(i){
       const sat=i===14?u:1;
       left.material.color.copy(col(0xe4ded6)).lerp(col(0xd31731),sat);
       right.material.color.copy(col(0xe4ded6)).lerp(col(0x099865),sat);
-      warm.intensity=visible?22:0;cool.intensity=visible?22:0;
+      warm.intensity=visible?1.86:0;cool.intensity=visible?1.86:0;
       const transfer=i!==14||b?sat:0;
       warm.color.copy(col(0xfff5e3)).lerp(col(0xff3214),transfer);
       cool.color.copy(col(0xfff5e3)).lerp(col(0x13ffa4),transfer);
