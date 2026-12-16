@@ -143,6 +143,71 @@ async function check(browser,mode){
   }finally{await page.close()}
 }
 
+async function deferredScenes(browser){
+  const page=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'reduce'});
+  const errors=[],requests=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  const chapter=request=>request.url().match(/\/chapters-(3-11|12-17)-/)?.[1];
+  page.on('request',request=>{const id=chapter(request);if(id)requests.push(id)});
+  let release,failLast=true;
+  const hold=new Promise(resolve=>{release=resolve});
+  await page.route('**/*',async route=>{
+    const id=chapter(route.request());
+    if(id==='3-11')await hold;
+    if(id==='12-17'&&failLast){failLast=false;return route.abort()}
+    return serve(route);
+  });
+  try{
+    await page.goto(home);
+    await page.locator('#atlas .sculpture canvas').waitFor();
+    assert.deepEqual(requests,[],'No late scenes required on the homepage');
+    assert.ok(await page.evaluate(()=>{
+      const downloads=performance.getEntriesByType('resource').map(r=>r.name);
+      const late=document.getElementById('scene-imports').content.querySelectorAll('link');
+      return [...late].every(link=>!downloads.includes(new URL(link.getAttribute('href'),location.href).href));
+    }),'Shared chapter dependencies also stay deferred');
+    assert.equal(await page.locator('.tile').count(),345);
+    const approaching=page.waitForRequest(/\/chapters-3-11-/);
+    await page.evaluate(()=>{
+      const section=document.querySelector('#section-3');
+      scrollBy(0,section.getBoundingClientRect().top-innerHeight-850);
+    });
+    await approaching;
+    assert.deepEqual(requests,['3-11']);
+    assert.equal(await page.locator('#section-3 canvas').count(),0,'Prepare before mounting');
+    await page.selectOption('#jump','8');
+    const water=page.locator('[data-lesson="8-1"]');
+    await water.locator('.scene-status').waitFor({state:'visible'});
+    if(process.env.PAINT_SCREENSHOTS)await page.screenshot({path:'.work/paint/'+browser.browserType().name()+'-chapter.png'});
+    await water.locator('.adjust-value').fill('42');
+    await water.locator('h3 a').click();
+    await page.locator('#stage .scene-status').waitFor({state:'visible'});
+    await page.goto(home+'#1-1');
+    await page.locator('#stage .scene-status').waitFor({state:'detached'});
+    release();
+    await page.waitForFunction(()=>!!Atlas3D.spec(7,0).make);
+    assert.equal(await page.locator('h1').textContent(),'Global Illumination (GI)');
+    assert.equal(await page.locator('#atlas .tile canvas').count(),0,'No stale cards after navigation');
+    await page.click('#backAtlas');
+    await water.locator('canvas:visible').waitFor();
+    assert.equal(await water.locator('.adjust-value').inputValue(),'42');
+    assert.deepEqual(requests,['3-11'],'Cards and focused lessons share one request');
+    await page.goto(home+'#14-8');
+    const reload=page.locator('#stage .scene-status button');
+    await reload.waitFor({state:'visible'});
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('[data-mode=wipe]').click();
+    if(process.env.PAINT_SCREENSHOTS)await page.screenshot({path:'.work/paint/'+browser.browserType().name()+'-retry.png'});
+    await reload.click();
+    await page.waitForFunction(()=>window.Atlas3D?.spec(13,7)?.make&&
+      !document.querySelector('#stage .scene-status')&&document.querySelector('#stage canvas').toDataURL('image/jpeg').length>10000);
+    assert.equal(await page.locator('h1').textContent(),await page.evaluate(()=>terms[13][8]));
+    assert.deepEqual(requests,['3-11','12-17','12-17'],'Retry a direct lesson without earlier chapters');
+    assert.deepEqual(errors,[]);
+    console.log(browser.browserType().name(),'chapter prefetch, slow jump, navigation and retry passed');
+  }finally{release();await page.close()}
+}
+
 async function scrolling(browser){
   const page=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'no-preference'});
   if(!process.env.ATLAS_URL)await page.route('**/*',serve);
@@ -196,6 +261,7 @@ for(const type of [webkit,chromium]){
     await firstPaint(browser,390);
     await firstPaint(browser,1280,'#1-2');
     await scrolling(browser);
+    if(!process.env.ATLAS_URL)await deferredScenes(browser);
     if(!process.env.ATLAS_URL)for(const mode of ['normal','cold','reduced','unavailable'])await check(browser,mode);
   }finally{await browser.close()}
 }

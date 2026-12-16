@@ -1,5 +1,5 @@
 import {display,dispose,orbit} from './core.mjs';
-import {chapters} from './catalog.mjs';
+import {chapters,prepareChapter} from './catalog.mjs';
 import {pearl,construct,terrain} from './sculptures.mjs';
 import {cloth,waves,sparks} from './weather.mjs';
 import {island} from './island.mjs';
@@ -35,6 +35,7 @@ async function start(){
 }
 const ready=start();
 const spec=(c,i)=>gpu?chapters[c+1]?.[i]:null;
+const prepare=c=>gpu?prepareChapter(c+1):null;
 
 function release(view){
   dispose(view.world);view.world=null;view.key=null;
@@ -209,4 +210,4 @@ function spotlights(root,ico){
     $('#spotlight').scrollIntoView({block:'start'});
   },hide(){scrolling=false;for(const v of views.values()){dispose(v.world);v.world=null;v.dirty=true}}};
 }
-window.Atlas3D={spec,orbit,release,draw,spotlights,ready,get active(){return !!gpu}};
+window.Atlas3D={spec,prepare,orbit,release,draw,spotlights,ready,get active(){return !!gpu}};

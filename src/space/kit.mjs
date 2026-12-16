@@ -4,14 +4,14 @@ export * from './core.mjs';
 
 // A chapter is keyed by the same one-based lesson numbers as the public URLs.
 // Omitted captions keep their existing wording, including the accessible definition.
+export const captions=([cue,a,b,slider])=>row=>[row[0],cue||row[1],a||row[2],b||row[3],slider||row[4]];
 export function chapter(...sets){
   const entries=[];
   for(const [factory,...lessons] of sets){
     for(const lesson of lessons){
       const n=entries.length+1;
       const [cue,auto=false,value=65,a,b,slider,start=1.25,note]=lesson;
-      entries.push({make:()=>factory(n),auto,value,start,note,
-        text:row=>[row[0],cue||row[1],a||row[2],b||row[3],slider||row[4]]});
+      entries.push({make:()=>factory(n),auto,value,start,note,text:captions([cue,a,b,slider])});
     }
   }
   return entries;

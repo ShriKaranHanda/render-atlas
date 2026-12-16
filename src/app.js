@@ -249,7 +249,9 @@ async function openLive(btn,label){
     try{
       await new Promise((resolve,reject)=>{
         const script=document.createElement('script');
-        script.src=document.querySelector('script[src*="assets/live.js"]')?.src||Atlas.assetRoot+'live.js';
+        const original=document.querySelector('script[src*="assets/live.js"]');
+        if(original?.type)script.type=original.type;
+        script.src=original?.src||Atlas.assetRoot+'live.js';
         script.onload=resolve;script.onerror=reject;
         document.head.append(script);
       });
@@ -283,7 +285,7 @@ function resetSplit(){
   setSplit(engine&&['gi','tone','film'].includes(study)?28:50);
 }
 function drag(e){const box=stage.getBoundingClientRect();setSplit(100*(e.clientX-box.left)/box.width)}
-stage.onpointerdown=e=>{if(mode==='wipe'){stage.setPointerCapture(e.pointerId);drag(e)}};
+stage.onpointerdown=e=>{if(mode==='wipe'&&!e.target.closest('.scene-status')){stage.setPointerCapture(e.pointerId);drag(e)}};
 stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)};
 $('#grip').onkeydown=e=>{if(e.key.startsWith('Arrow')){e.stopPropagation();e.preventDefault();setSplit(split+(['ArrowRight','ArrowUp'].includes(e.key)?3:-3))}};
 async function full(){
@@ -392,6 +394,7 @@ function show(){
   if(compare||engine)freeViews();
   if(!peer)space?.release(focusViews[1]);
   const still=compare||engine!=='', s=sets[study];
+  Atlas.waitForScene(stage,!still&&topic.spec&&!topic.spec.make?space.prepare(topic.c):null,redraw);
   if(!compare)$('#def').textContent=peer?comparisonClue(topic,peer):topic.row[0];
   $('#adjust').classList.toggle('no-slider',!!peer&&fixedExample(topic));
   studio.classList.toggle('still',still);studio.classList.toggle('lab',compare);
@@ -479,6 +482,7 @@ function route(){
   peer=null;const id=location.hash.slice(1);
   if(!id||id==='all'||id==='occlusion'||/^section-\d+$/.test(id)){
     compare=false;
+    stage.querySelector('.scene-status')?.remove();
     $('#lessonViewer').hidden=true;
     document.body.classList.remove('open','comparing');
     gallery.show(id);return;
@@ -515,6 +519,7 @@ function redraw(){
 function frame(now){
   pending=0;
   if(gallery.active||document.hidden||courtyard.open)return;
+  if(!engine&&!compare&&topic.spec&&!topic.spec.make)return;
   const running=animated&&playing&&!engine&&!compare;
   if(running)requestLesson();
   const dt=(now-last)/1000;

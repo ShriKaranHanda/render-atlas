@@ -28,6 +28,17 @@
     }
     schedule();
   },{rootMargin:'320px 0px'});
+  // Start fetching before a card needs its canvases. A direct jump or a
+  // search can skip this margin, so mount() also checks readiness.
+  const approaching=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(!active||!isIntersecting||target.hidden)continue;
+      const c=sections.indexOf(target);
+      const request=space.prepare(c);
+      if(request)request.then(()=>approaching.unobserve(target),()=>{});
+      else approaching.unobserve(target);
+    }
+  },{rootMargin:'1600px 0px'});
 
   function renderCards(g,c){
     return '<section id="section-'+(c+1)+'" class="chapter">'+
@@ -265,6 +276,10 @@
     space?.release(lesson.view);
     pictures.replaceChildren();
     lesson.contexts=[];
+    if(!engine&&item.spec&&!item.spec.make){
+      Atlas.waitForScene(pictures,space.prepare(item.c),()=>{mount(lesson);schedule()});
+      return;
+    }
     if(engine){
       const {paths,labels}=photoStudy(item,engine);
       paths.forEach((id,i)=>{
@@ -361,7 +376,7 @@
     highlight(height);
     const moving=[];
     for(const lesson of near){
-      if(lesson.engine||lesson.card.hidden||(scrollTimer&&sound?.lesson!==lesson))continue;
+      if(!lesson.contexts.length||lesson.card.hidden||(scrollTimer&&sound?.lesson!==lesson))continue;
       const rect=lesson.stage.getBoundingClientRect();
       const visible=rect.top<innerHeight&&rect.bottom>height;
       if(!visible&&sound?.lesson===lesson)silence();
@@ -376,7 +391,7 @@
       previous=now;
     }
     for(const lesson of near){
-      if(lesson.engine||!lesson.dirty)continue;
+      if(!lesson.contexts.length||!lesson.dirty)continue;
       const {item,time,value}=lesson;
       lesson.contexts.forEach((ctx,j)=>{
         if(item.spec){
@@ -401,6 +416,9 @@
     root.hidden=false;document.body.classList.add('browsing');previews?.refresh();
     if(justOpened){
       for(const lesson of lessons.values()){mark(lesson);if(!lesson.card.hidden)observer.observe(lesson.card)}
+      if(space?.active)sections.forEach((section,c)=>{
+        if(!space.spec(c,0)?.make)approaching.observe(section);
+      });
       applyFilter(false);
     }else if(id==='all'&&!filter.value&&!savedOnly)applyFilter(false);
     const target=id.startsWith('section-')?sections[Number(id.slice(8))-1]:null;
@@ -425,7 +443,7 @@
     clearTimeout(scrollTimer);scrollTimer=0;
     const anchor=[...near].find(lesson=>lesson.card.getBoundingClientRect().bottom>bar.offsetHeight);
     returning={y:scrollY,width:innerWidth,anchor:anchor?.card};
-    observer.disconnect();silence();previews?.hide();
+    observer.disconnect();approaching.disconnect();silence();previews?.hide();
     for(const lesson of near)release(lesson);
     root.hidden=true;document.body.classList.remove('browsing');
   }

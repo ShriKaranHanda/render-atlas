@@ -2,6 +2,7 @@ import {chromium} from 'playwright';
 import {readdirSync,readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {chapters} from './src/space/catalog.mjs';
 
 // Exercise the exact production entry point, on its own origin.
 // By default Playwright serves only known files from the web export.
@@ -87,6 +88,16 @@ try{
   assert.equal([...fetched].filter(f=>f.endsWith('.jpg')).length,0);
   assert.equal(await page.evaluate(()=>Atlas3D.active),true);
   assert.equal(await page.locator('.tile .orbit-view').count(),345);
+  assert.ok(![...fetched].some(path=>path.includes('/chapters-')),'Later scenes have not downloaded');
+  // The web catalog is ready even while the 280 later scenes are on demand.
+  // Compare every caption, time, play state and slider against the offline edition.
+  const raw=['Definition','Cue','Before','After','Slider'];
+  const expected=Object.values(chapters).flatMap(group=>group.map(s=>[s.text(raw),s.auto,s.start,s.value,s.note]));
+  const actual=await page.evaluate(raw=>terms.flatMap(([, ...names],c)=>names.map((_,i)=>{
+    const s=Atlas3D.spec(c,i);
+    return [s.text(raw),s.auto,s.start,s.value,s.note];
+  })),raw);
+  assert.deepEqual(actual,expected);
   console.log('First page',home.href,'defaults to interactive 3D.');
   const canvas=first.locator('canvas:visible');
   const initial=await pixel(canvas);

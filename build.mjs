@@ -1,4 +1,5 @@
-import {readFileSync as read,writeFileSync as save,readdirSync,copyFileSync,mkdirSync} from 'node:fs';
+import {readFileSync as read,writeFileSync as save,readdirSync,copyFileSync,mkdirSync,unlinkSync} from 'node:fs';
+import {resolve,relative} from 'node:path';
 import {build,transformSync} from 'esbuild';
 import {packAreaLights} from './engines/pack-area-lights.mjs';
 import {createHash} from 'node:crypto';
@@ -41,7 +42,40 @@ save('Render Atlas.html', file
 const root='assets/',out='dist/web/'+root;
 mkdirSync(out+'media',{recursive:true});
 for(const name of Object.keys(images))copyFileSync('media/'+name+'.jpg',out+'media/'+name+'.jpg');
-for(const name of ['inter.woff2','live.js'])copyFileSync('assets/'+name,out+name);
+copyFileSync('assets/inter.woff2',out+'inter.woff2');
+// Extract only the overrides from each scene so the web catalog never needs
+// to wait for a chapter download to show the correct labels or controls.
+const {chapters}=await import('./src/space/catalog.mjs');
+const later={};
+for(const [n,lessons] of Object.entries(chapters)){
+  if(n>2)later[n]=lessons.map(s=>[s.auto,s.value,s.start,s.note,...s.text([]).slice(1)]);
+}
+const {metafile:{outputs}}=await build({
+  entryPoints:{live:'src/explore.mjs'},outdir:out,format:'esm',splitting:true,
+  chunkNames:'chapters/[name]-[hash]',bundle:true,minify:true,legalComments:'inline',metafile:true,
+  define:{LATER_LESSONS:JSON.stringify(later)},
+  plugins:[packAreaLights,{name:'web-catalog',setup(build){
+    build.onResolve({filter:/^\.\/catalog\.mjs$/},()=>({path:resolve('src/space/web-catalog.mjs')}));
+  }}]
+});
+// Remove only stale, generated modules left by a previous web build.
+for(const name of readdirSync(out+'chapters')){
+  const path=out+'chapters/'+name;
+  if(/^[\w-]+-[A-Z0-9]{8}\.js$/.test(name)&&!outputs[path])unlinkSync(path);
+}
+// Fetch a module's dependencies alongside it, even on a direct chapter jump.
+function dependencies(path,files=new Set()){
+  for(const item of outputs[path].imports){
+    if(item.kind!=='import-statement'||files.has(item.path))continue;
+    files.add(item.path);dependencies(item.path,files);
+  }
+  return files;
+}
+const preload=dependencies(out+'live.js');
+const bundles=outputs[out+'live.js'].imports.filter(i=>i.kind==='dynamic-import');
+const shared=bundles.map(i=>dependencies(i.path)).reduce((a,b)=>new Set([...a].filter(x=>b.has(x))));
+const hint=path=>'<link rel="modulepreload" href="'+relative('dist/web',path)+'">';
+const deferred=[...shared].filter(path=>!preload.has(path)).map(hint).join('');
 copyFileSync('Prism.jpg',out+'prism.jpg');
 save(out+'licenses.txt',read('LICENSE','utf8')+'\n'+notices);
 const logo=file.match(/<svg width="33"[^]*?<\/svg>/)[0].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
@@ -56,7 +90,7 @@ save(out+'style.css',transformSync(styles,{minify:true,loader:'css'}).code);
 const asset=name=>root+name+'?v='+revision(name);
 // Only assets referenced with a content revision are cached across visits.
 // The homepage always revalidates so a new release is immediately visible.
-save('dist/web/_headers',['style.css','app.js','live.js','icon.svg','media/*']
+save('dist/web/_headers',['style.css','app.js','live.js','icon.svg','media/*','chapters/*']
   .map(name=>'/'+root+name+'\n  Cache-Control: public, max-age=604800, immutable\n').join(''));
 const home=JSON.parse(read('package.json','utf8')).homepage;
 save('dist/web/index.html',file
@@ -74,7 +108,14 @@ save('dist/web/index.html',file
     '<meta property="og:image:alt" content="Render Atlas. Graphics in motion. An iridescent metal knot beside the title of the interactive 3D guide.">',
     '<meta name="twitter:card" content="summary_large_image">',
     '<link rel="stylesheet" href="'+asset('style.css')+'">',
-    '<script defer src="'+asset('live.js')+'"></script>',
-    '<script defer data-root="'+root+'" src="'+asset('app.js')+'"></script>'
+    '<script type="module" src="'+asset('live.js')+'"></script>'
   ].join('\n'))
-  .replace(/<script src="(.*?)"><\/script>\n/g,''));
+  .replace(/<script src="(.*?)"><\/script>\n/g,'')
+  // Let the stylesheet and small entry point start first. As soon as the
+  // opening render arrives, fetch the larger modules and app in parallel.
+  .replace('</body>',[
+    ...Array.from(preload,hint),
+    '<template id="scene-imports">'+deferred+'</template>',
+    '<script defer data-root="'+root+'" src="'+asset('app.js')+'"></script>',
+    '</body>'
+  ].join('\n')));

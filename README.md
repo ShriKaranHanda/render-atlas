@@ -53,6 +53,10 @@ The build creates **Render Atlas.html**, a single portable file with everything 
 
 The hosted page checks for a new release on each visit. Its scripts, stylesheet, icon and engine images use content hashes in their URLs. Hosts that support `_headers` let the browser reuse these files for a week. On other hosts, keep the homepage revalidating and apply the cache rules only to the listed asset paths.
 
+The homepage includes all 345 lesson descriptions and the first two chapters’ 3D scenes. The web edition fetches the scenes for chapters 3–11 and 12–17 as you approach each group. Search, saved lessons and direct links work before the download finishes. The portable file includes every scene.
+
+Moving previews hold their current frame while you scroll. They resume after a short pause unless you stopped them yourself. A preview playing a sound stays in sync with its audio.
+
 The startup tests delay scripts and external fonts to catch flashes of the empty lesson viewer and changes in the headline’s width. They check desktop and phone layouts, open a direct lesson link and verify that a paused scene sleeps until the next input. They also simulate a lost WebGL context, a device without antialiasing and a browser with WebGL disabled. Set `ATLAS_URL` to run the loading checks against a deployment.
 
 The initial page contains a render of the sculpture’s opening pose. It stays visible until the first live frame is drawn. If you change the model, material or camera, run `node engines/first-frame.mjs` before building to refresh `assets/prism-first.webp`.

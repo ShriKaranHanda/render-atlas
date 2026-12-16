@@ -244,6 +244,8 @@ body.browsing{min-height:100vh;background:radial-gradient(ellipse 55% 430px at 7
 .orbit-view .pictures{position:relative;aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:radial-gradient(ellipse at 48% 52%,#3a2c5d,#100c19 84%);isolation:isolate}
 .orbit-view .pictures>:first-child{clip-path:none}
 .orbit-view.show-b .pictures>:first-child,.orbit-view:not(.show-b) .pictures>:last-child,.orbit-view .handle,.orbit-view .split-point{display:none}
+#stage>.scene-status,.tile-stage .pictures>.scene-status:only-child{position:absolute;inset:0;z-index:6;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;align-content:center;clip-path:none;border-radius:11px;background:radial-gradient(ellipse at 50% 48%,#332859,#141026 80%);color:#e1d9fa;font-size:14px}
+.scene-status button{background:#d0bfff;color:#19132c;padding:8px 14px;border-radius:8px}
 .orbit-view .names{position:static;padding:0;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:7px}
 .orbit-view .names button{background:#1e1d2b;color:#c0bed2;padding:7px 9px;font-size:12px;gap:8px;border-radius:9px;text-align:left;line-height:1.35;justify-content:flex-start;font-weight:500}
 .orbit-view .names button:hover{color:white;background:#2b293b}
