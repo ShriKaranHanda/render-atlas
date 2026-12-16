@@ -12,7 +12,7 @@ const url=pathToFileURL('index.html').href;
 const shot=async name=>{await page.waitForTimeout(220);await page.screenshot({path:'.work/'+name+'.png',fullPage:true})};
 async function go(id){await page.goto(url+'#'+id);await page.waitForTimeout(100)}
 try{
- await page.goto(url);await shot('desktop');
+ await go('1-1');await shot('desktop');
  assert.equal(await page.locator('#grip').getAttribute('aria-valuenow'),'28');
  await page.click('#openLive');await page.waitForSelector('#viewport canvas',{timeout:6000});
  await shot('live');
@@ -84,6 +84,9 @@ try{
  await page.waitForFunction(()=>document.querySelector('#sidebar').inert);
  await page.click('#toggle');await page.fill('#query','doppler');
  await page.click('#logo');
+ await page.waitForSelector('#atlas');
+ assert.equal(await page.locator('.tile').count(),345);
+ await go('1-1');
  assert.equal(await page.locator('#list [data-cat]').count(),17);
  assert.equal(await page.locator('#toggle').getAttribute('aria-expanded'),'false');
  await page.keyboard.press('/');await page.keyboard.type('hbao');
@@ -138,7 +141,7 @@ try{
  writeFileSync('.work/camera.jpg',Buffer.from(results.preview,'base64'));delete results.preview;console.log(JSON.stringify(results));
  assert.equal(results.total,345);assert.deepEqual(results.mismatches,[]);
  assert.equal(results.definitions,345);assert.equal(results.tips,345);assert.deepEqual(results.noControl,{});
- await page.goto(pathToFileURL('Render Atlas.html').href);
+ await page.goto(pathToFileURL('Render Atlas.html').href+'#1-1');
  await page.waitForSelector('h1');
  assert.equal(await page.locator('h1').textContent(),'Global Illumination (GI)');
  const stats=await page.evaluate(async()=>{
@@ -151,6 +154,7 @@ try{
  // Navigate the portable file as a reader would, including the short actions
  // that should open on a useful frame with reduced motion enabled.
  await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto(pathToFileURL('Render Atlas.html').href+'#1-2');
  const lessons=await page.evaluate(async()=>{
    const $=s=>document.querySelector(s),bad=[];
    let count=0,moments=0;

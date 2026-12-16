@@ -1,8 +1,10 @@
 # Render Atlas
 
-[Explore Render Atlas](https://shrikaranhanda.com/render-atlas) · [Browse the 345 topics](terms.txt)
+[Explore Render Atlas](https://ratlas.shrikaranhanda.com) · [Browse the 345 topics](terms.txt)
 
 Learn graphics and game development by changing one thing in a scene. Compare light bouncing around a room, the timing of a jump, or a siren passing you. Each example includes a short explanation and one detail to look or listen for.
+
+Scroll through all 17 sections or use the section menu to [jump straight to Water](https://ratlas.shrikaranhanda.com/#section-8). Drag a divider or move a slider right on the page. Open a lesson by its title for a larger view and more comparison tools. **All lessons** returns to your spot. Bookmarks stay in this browser.
 
 To use it offline, clone or download this repository and open `index.html` in a desktop browser. The scene files are included. The live courtyard needs WebGL 2. Audio only starts when you press one of the sound buttons.
 
@@ -15,7 +17,7 @@ To use it offline, clone or download this repository and open `index.html` in a 
 5. **Coyote Time** — Tap **1.65 s** to see which ball made the jump. Move **How late you press** all the way right to make both miss.
 6. **Doppler Effect** — Play the two clips with headphones. Listen for the pitch change as the sound passes you.
 
-Press `/` to search all 345 entries from [terms.txt](terms.txt) by name or example. Try `gem` to find **Juice**. Use the arrow keys for previous and next, Space for playback, and F for full screen. The category name above the title opens its topic list. With reduced motion enabled, lessons with a highlighted time open paused at that moment.
+Press `/` to search all 345 entries from [terms.txt](terms.txt) by name or example. Try `gem` to find **Juice**. Inside a lesson, use the arrow keys for previous and next, Space for playback, and F for full screen. The category name above the title opens its topic list. With reduced motion enabled, lessons with a highlighted time open paused at that moment.
 
 ## What the comparisons show
 
@@ -42,7 +44,7 @@ npm test
 npm run test:web
 ```
 
-The build creates **Render Atlas.html**, a single portable file with everything embedded. It also writes a smaller web entry point and on-demand assets to `dist/`. To serve the web edition, publish the contents of `dist/` at the site root. Map `/render-atlas` to `render-atlas.html` and keep the adjacent `render-atlas/` asset folder intact.
+The build creates **Render Atlas.html**, a single portable file with everything embedded. To host the web edition, publish the contents of `dist/web/` at the site root. Serve `index.html` and the adjacent `assets/` directory together. Lessons use hash links, so the server needs no rewrite rules.
 
 The browser checks sample every illustration pair and its slider, exercise search, audio, the live viewport and comparisons, and decode all 30 renders. They open every lesson in the standalone file at phone width and check the linked pause times. Screenshots go to `.work/`. The web tests use the local export by default. Set `ATLAS_URL` to check a deployment instead.
 

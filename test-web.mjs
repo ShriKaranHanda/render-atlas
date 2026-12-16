@@ -2,10 +2,10 @@ import {chromium} from 'playwright';
 import {readdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
-// Exercise the exact production entry point, including its extensionless path.
+// Exercise the exact production entry point, on its own origin.
 // By default Playwright serves only known files from the web export.
 const remote=process.env.ATLAS_URL;
-const home=new URL(remote||'https://atlas.test/render-atlas');
+const home=new URL(remote||'https://atlas.test/');
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
 const page=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'reduce'});
 const errors=[],fetched=new Set();
@@ -14,12 +14,12 @@ page.on('response',r=>{
   if(r.status()>=400)errors.push(r.status()+' '+r.url());
   fetched.add(new URL(r.url()).pathname);
 });
-const entry='render-atlas.html';
-const paths=new Set(readdirSync('dist',{recursive:true}).filter(name=>name.includes('.')));
+const entry='index.html';
+const paths=new Set(readdirSync('dist/web',{recursive:true}).filter(name=>name.includes('.')));
 if(!remote)await page.route('**/*',route=>{
   const url=new URL(route.request().url());
   const path=url.pathname===home.pathname?entry:url.pathname.slice(1);
-  if(url.origin===home.origin&&paths.has(path))return route.fulfill({path:'dist/'+path});
+  if(url.origin===home.origin&&paths.has(path))return route.fulfill({path:'dist/web/'+path});
   return route.abort();
 });
 const go=async id=>{
@@ -35,19 +35,92 @@ const images=()=>page.locator('#stage img').evaluateAll(els=>Promise.all(els.map
 try{
   const response=await page.goto(home.href,{waitUntil:'load'});
   assert.equal(response.status(),200);
-  assert.equal(new URL(page.url()).pathname,'/render-atlas');
-  assert.equal(await page.locator('h1').textContent(),'Global Illumination (GI)');
-  assert.deepEqual(await images(),['blender-direct.jpg','blender-gi.jpg']);
+  assert.equal(new URL(page.url()).pathname,'/');
+  await page.waitForSelector('#atlas .pictures img');
+  const first=page.locator('[data-lesson="1-1"]');
+  assert.equal(await page.locator('.tile').count(),345);
+  assert.equal(await page.locator('.chapter').count(),17);
+  assert.equal(await page.locator('#chapterNav a').count(),17);
+  assert.equal(await first.locator('h3').textContent(),'Global Illumination (GI)');
   assert.equal(await page.locator('footer a').getAttribute('href'),'https://github.com/ShriKaranHanda/render-atlas');
   assert.ok(await page.evaluate(async()=>{await document.fonts.ready;return document.fonts.check('14px Inter')}));
-  assert.equal(fetched.has('/render-atlas/live.js'),false);
+  await first.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(el=>el.decode())));
+  assert.equal(fetched.has('/assets/live.js'),false);
   assert.equal([...fetched].filter(f=>f.endsWith('.jpg')).length,2);
   console.log('First page',home.href,'loaded only the two comparison renders');
-  await page.click('#openLive');
+  const split=first.locator('.split-point'),box=await split.boundingBox();
+  await page.mouse.click(box.x+box.width*.72,box.y+box.height*.5);
+  assert.ok(Math.abs(Number(await split.inputValue())-72)<2);
+  await first.locator('[data-render=three]').click();
+  await first.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(el=>el.decode())));
+  assert.match(await first.locator('img').first().getAttribute('src'),/three-direct/);
+  await first.locator('[data-render=""]').click();
+  assert.equal(await first.locator('canvas').count(),2);
+  await first.locator('.adjust-value').fill('82');
+  await first.locator('[data-action=mode]').click();
+  assert.ok(await split.isEnabled());
+  await first.locator('[data-action=save]').click();
+  await page.click('#onlySaved');
+  assert.equal(await page.locator('.tile:visible').count(),1);
+  await page.click('#onlySaved');
+  await page.click('#browse3d');
   await page.waitForSelector('#viewport canvas',{timeout:15000});
   await page.waitForFunction(()=>document.querySelector('#viewport canvas').toDataURL('image/jpeg').length>10000);
-  assert.ok(fetched.has('/render-atlas/live.js'));
+  assert.ok(fetched.has('/assets/live.js'));
   await page.click('#closeLive');
+  await page.selectOption('#jump','8');
+  await page.waitForSelector('[data-lesson="8-1"] canvas');
+  assert.equal(await page.locator('#chapterNav [aria-current]').textContent(),'Water');
+  const y=await page.evaluate(()=>scrollY);
+  assert.ok(y>10000);
+  assert.equal(await first.locator('canvas').count(),0);
+  await page.click('[data-lesson="8-1"] h3 a');
+  await page.waitForSelector('#studio');
+  assert.equal(await page.locator('h1').textContent(),'FFT Ocean');
+  await page.click('#backAtlas');
+  await page.waitForSelector('#atlas');
+  assert.ok(Math.abs(y-await page.evaluate(()=>scrollY))<3);
+  await page.keyboard.press('/');
+  await page.keyboard.type('juice');
+  await page.waitForSelector('[data-lesson="14-8"] canvas');
+  const juice=page.locator('[data-lesson="14-8"]');
+  await juice.locator('[data-action=time]').click();
+  assert.equal(await juice.locator('[data-action=play]').getAttribute('aria-label'),'Play');
+  await page.click('#clearFeed');
+  await page.waitForSelector('[data-lesson="1-1"] canvas');
+  assert.equal(await first.locator('.adjust-value').inputValue(),'82');
+  await page.selectOption('#jump','15');
+  await page.click('[data-lesson="15-1"] [data-side="1"]');
+  assert.equal(await page.locator('.listen-buttons [aria-pressed=true]').count(),1);
+  await page.selectOption('#jump','1');
+  await page.waitForSelector('[data-lesson="1-1"] canvas');
+  assert.equal(await page.locator('.listen-buttons [aria-pressed=true]').count(),0);
+  for(const width of [320,350,375,390,414,768,810,861,1024,1440]){
+    await page.setViewportSize({width,height:812});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&
+      document.querySelector('#chapterNav').getBoundingClientRect().bottom<=document.querySelector('.browse-toolbar').getBoundingClientRect().bottom),'overflow at '+width);
+  }
+  if(!remote){
+    // Visit every row, including offscreen canvases. A long page must not
+    // allocate a separate pair of permanent graphics buffers for every lesson.
+    const report=await page.evaluate(async()=>{
+      const frame=()=>new Promise(requestAnimationFrame),seen=new Set();
+      const cards=[...document.querySelectorAll('.tile')];
+      let peak=0;
+      for(let j=0;j<cards.length;j+=2){
+        cards[j].scrollIntoView({block:'start'});
+        await frame();await frame();
+        const mounted=document.querySelectorAll('.pictures canvas,.pictures img');
+        peak=Math.max(peak,mounted.length);
+        for(const el of mounted)seen.add(el.closest('.tile').dataset.lesson);
+      }
+      return {seen:seen.size,peak};
+    });
+    console.log('Scrolling coverage',report);
+    assert.equal(report.seen,345);assert.ok(report.peak<32);
+  }
+  await go('1-1');
+  assert.deepEqual(await images(),['blender-direct.jpg','blender-gi.jpg']);
   await go('engines');
   const all=await page.locator('#scene option').evaluateAll(options=>options.map(o=>o.value));
   assert.equal(all.length,8);

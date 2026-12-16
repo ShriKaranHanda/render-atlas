@@ -7,12 +7,13 @@
 <meta name="theme-color" content="#101113">
 <title>Render Atlas · Interactive graphics and game development</title>
 <link rel="stylesheet" href="src/style.css">
+<link rel="stylesheet" href="src/library.css">
 </head>
 <body>
 <div id="sprite" hidden></div>
 <div id="veil"></div>
 <aside id="sidebar" aria-label="Library">
-  <a id="logo" href="#1-1">
+  <a id="logo" href="#all">
     <svg width="33" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
       <path d="m18 1 16 9-16 9-16-9z" fill="#a7f5cd"/><path d="M2 14l16 9 16-9v6l-16 9-16-9z" fill="#67d6a9"/><path d="m2 24 16 9 16-9-16 6z" fill="#3e967d"/>
     </svg>Render Atlas
@@ -27,6 +28,7 @@
 <main>
   <header>
     <button id="toggle" data-ico="panel-left" title="Toggle library" aria-label="Toggle library" aria-controls="sidebar"></button>
+    <button id="backAtlas" title="Back to all lessons" aria-label="Back to all lessons"><span data-ico="grid-2x2"></span><span>All lessons</span></button>
     <div class="divider"></div>
     <button id="crumb" title="Browse this category"></button>
     <div class="grow"></div>
@@ -65,6 +67,7 @@
     <footer><a href="https://github.com/ShriKaranHanda/render-atlas" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a><div id="foot"></div></footer>
   </article>
 </main>
+<div id="atlas" hidden></div>
 <dialog id="how" aria-labelledby="howTitle">
   <button data-ico="x" aria-label="Close guide" id="dismiss"></button>
   <h2 id="howTitle">Using Render Atlas</h2>
@@ -88,6 +91,7 @@
 <script src="src/motion.js"></script>
 <script src="src/world.js"></script>
 <script src="src/performance.js"></script>
+<script src="src/library.js"></script>
 <script src="src/app.js"></script>
 <script src="assets/live.js"></script>
 </body>

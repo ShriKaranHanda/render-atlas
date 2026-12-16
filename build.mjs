@@ -16,7 +16,8 @@ let notices=['node_modules/@fontsource-variable/inter/LICENSE',dir+'LICENSE','no
 save('assets/licenses.txt',notices);
 save('src/data.js','const terms='+JSON.stringify(terms,null,1)+';\nconst categoryIcons='+JSON.stringify(categories)+';\nconst symbols='+JSON.stringify(svg)+';\n');
 
-const file=read('index.html','utf8');
+const file=read('index.html','utf8').replace('<link rel="stylesheet" href="src/library.css">','');
+const styles=read('src/style.css','utf8')+'\n'+read('src/library.css','utf8');
 const images=Object.fromEntries(readdirSync('media').filter(f=>f.endsWith('.jpg')).map(f=>[f.slice(0,-4),'data:image/jpeg;base64,'+read('media/'+f).toString('base64')]));
 // file:// gives each sibling JPEG an opaque origin. Inline the three plates
 // that the camera lessons need to read back from a canvas.
@@ -24,14 +25,13 @@ save('src/plates.js','window.photos='+JSON.stringify(Object.fromEntries(['gi','d
 if(process.argv.includes('--assets-only'))process.exit(0);
 save('Render Atlas.html', file
   .replace('<script src="src/plates.js"></script>','')
-  .replace('<link rel="stylesheet" href="src/style.css">',()=>'<style>'+read('src/style.css','utf8').replace('../assets/inter.woff2','data:font/woff2;base64,'+read('assets/inter.woff2').toString('base64'))+'</style>')
+  .replace('<link rel="stylesheet" href="src/style.css">',()=>'<style>'+styles.replace('../assets/inter.woff2','data:font/woff2;base64,'+read('assets/inter.woff2').toString('base64'))+'</style>')
   .replace('<body>',()=>'<body><script>window.photos='+JSON.stringify(images)+'</script>')
   .replace(/<script src="(.*?)"><\/script>/g,(_,src)=>'<script>'+read(src,'utf8')+'</script>')
   .replace('</body>',()=>'<!--\n'+read('LICENSE','utf8')+'\n'+notices.replaceAll('--','- -')+'\n--></body>'));
 
-// A separate web export keeps the first visit small. The server maps the clean
-// URL /render-atlas to render-atlas.html and serves its assets alongside it.
-const root='render-atlas/',out='dist/'+root;
+// Keep the root-domain build separate from any previous subpath exports.
+const root='assets/',out='dist/web/'+root;
 mkdirSync(out+'media',{recursive:true});
 for(const name of Object.keys(images))copyFileSync('media/'+name+'.jpg',out+'media/'+name+'.jpg');
 for(const name of ['inter.woff2','live.js'])copyFileSync('assets/'+name,out+name);
@@ -42,10 +42,10 @@ const scripts=Array.from(file.matchAll(/<script src="(.*?)"><\/script>/g),m=>m[1
   .filter(src=>!['src/plates.js','assets/live.js'].includes(src));
 const js=scripts.map(path=>read(path,'utf8')).join('\n;\n');
 save(out+'app.js',transformSync(js,{minify:true,target:'es2022',charset:'utf8'}).code);
-const css=read('src/style.css','utf8').replace('../assets/inter.woff2','inter.woff2');
+const css=styles.replace('../assets/inter.woff2','inter.woff2');
 save(out+'style.css',transformSync(css,{minify:true,loader:'css'}).code);
 const home=JSON.parse(read('package.json','utf8')).homepage;
-save('dist/render-atlas.html',file
+save('dist/web/index.html',file
   .replace('<link rel="stylesheet" href="src/style.css">',[
     '<link rel="canonical" href="'+home+'">',
     '<link rel="icon" href="'+root+'icon.svg" type="image/svg+xml">',
@@ -54,7 +54,7 @@ save('dist/render-atlas.html',file
     '<meta property="og:description" content="See how 345 graphics and game development concepts work by changing one thing at a time.">',
     '<meta property="og:type" content="website">',
     '<meta property="og:url" content="'+home+'">',
-    '<meta property="og:image" content="'+home+'/media/blender-gi.jpg">',
+    '<meta property="og:image" content="'+home+'/assets/media/blender-gi.jpg">',
     '<link rel="stylesheet" href="'+root+'style.css">',
     '<script defer data-root="'+root+'" src="'+root+'app.js"></script>'
   ].join('\n'))

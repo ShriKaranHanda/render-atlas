@@ -94,6 +94,7 @@ const sets={
   ev:['gi','bright','Starting exposure','Brighter by 1.5 stops','The camera brightens the whole picture in B. Even the shadows brighten, but they stay in the same place.']
 };
 const studies={'1-1':'gi','1-13':'bounce','1-22':'sun','2-11':'shadow','3-7':'metal','3-10':'gloss','4-5':'gi','4-6':'metal','4-7':'shadow','4-10':'gi','4-11':'noise','5-2':'metal','5-27':'gloss','10-2':'tone','10-4':'film','10-5':'tone','10-9':'ev','10-14':'focus'};
+const firstStudy=item=>!['3-7','4-6','4-10','5-2','5-27','10-2','10-9'].includes(item.id)&&studies[item.id];
 const standard=['gi','sun','shadow','metal','gloss','bounce'];
 const views={gi:'Full lighting',direct:'Direct lighting',once:'Single bounce',sky:'Sky light',hard:'Hard shadows',soft:'Soft shadows',matte:'Pale nonmetal',rough:'Rough metal'};
 const narrow=matchMedia('(max-width: 860px)');
@@ -184,8 +185,9 @@ $('#crumb').onclick=()=>showGroup(topic.c);
 $('#logo').onclick=e=>{
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   e.preventDefault();lib='home';query.value='';if(mobile())openNav(false);
-  navTo('1-1');
+  gallery.reset();navTo('all');
 };
+$('#backAtlas').onclick=()=>gallery.back(topic);
 query.oninput=()=>renderList(true);
 query.onkeydown=e=>{
   if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#list button')?.click()}
@@ -197,11 +199,12 @@ query.onkeydown=e=>{
 $('#engines').onclick=()=>{navTo('engines');if(mobile())openNav(false)};
 $('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);
 $('#random').onclick=()=>move(1+Math.floor(Math.random()*(flat.length-1)));
-$('#mark').onclick=()=>{
-  if(saved.has(topic.id))saved.delete(topic.id);else saved.add(topic.id);
+function bookmark(item){
+  if(saved.has(item.id))saved.delete(item.id);else saved.add(item.id);
   try{localStorage.setItem('atlasSaved',JSON.stringify([...saved]))}catch{}
-  updateMark();renderList();
-};
+  if(!gallery.active){updateMark();renderList()}
+}
+$('#mark').onclick=()=>bookmark(topic);
 function updateMark(){
   $('#mark').classList.toggle('selected',saved.has(topic.id));
   $('#mark').title=saved.has(topic.id)?'Remove from saved':'Save topic';$('#mark').setAttribute('aria-label',$('#mark').title)
@@ -209,9 +212,8 @@ function updateMark(){
 $('#help').onclick=()=>{stop();$('#how').showModal()};$('#dismiss').onclick=()=>$('#how').close();
 // The offline edition already embeds Three.js. On the web, load it only on demand.
 $('#closeLive').onclick=()=>$('#explore').close();
-$('#openLive').onclick=async()=>{
+async function openLive(btn,label){
   stop();
-  const btn=$('#openLive'),label=$('#liveText');
   if(!Atlas.openLive){
     if(btn.getAttribute('aria-busy')==='true')return;
     btn.setAttribute('aria-busy','true');label.textContent='Loading 3D…';
@@ -230,7 +232,8 @@ $('#openLive').onclick=async()=>{
     label.textContent='Live 3D scene';
   }
   Atlas.openLive();
-};
+}
+$('#openLive').onclick=()=>openLive($('#openLive'),$('#liveText'));
 const modeList={wipe:['split','Slider'],pair:['columns-2','Side by side'],a:['','A'],b:['','B']};
 $('#modes').innerHTML=Object.entries(modeList).map(([id,[icon,label]])=>'<button data-mode="'+id+'" title="'+label+'" aria-label="'+label+'">'+(icon?ico(icon):'')+'<span>'+label+'</span></button>').join('');
 $('#modes').onclick=e=>{let m=e.target.closest('button')?.dataset.mode;if(m)setMode(m)};
@@ -327,6 +330,30 @@ function topicChoice(){
   $('#other').onchange=e=>changePeer(flat.find(x=>x.id===e.target.value));
   $('#backPair').onclick=()=>changePeer(null);
 }
+function enginesFor(topic){
+  const study=studies[topic.id];
+  return study?(topic.id==='4-10'?['blender','cpp']:standard.includes(study)?['blender','three','cpp']:['blender']):[];
+}
+function photoStudy(topic,engine){
+  const study=studies[topic.id],s=sets[study];
+  let paths,labels,watch,note;
+  paths=s.slice(0,2).map(v=>engine+'-'+v);labels=s.slice(2,4);watch=s[4];note=info[engine];
+  if(engine==='three'&&(study==='gi'||study==='bounce')){
+    labels=study==='gi'?['No warm light','Warm light added']:['Less warm light','More warm light'];
+    watch='Look at the steps in B. This Three.js scene uses extra warm lights to imitate the color that bounces off the walls.';
+  }
+  if(engine==='three'&&study==='shadow'){
+    labels=['Sharp edge','Soft edge'];
+    watch='Look at the shadows crossing the floor. This Three.js scene softens their edges by mixing nearby shadow readings.';
+  }
+  if(engine==='three'&&study==='sun')labels=['Sky light','Sky and sun'];
+  if(topic.id==='4-10')watch='Both pictures use path tracing. In B, longer paths pick up more warm color from the walls. Look under the knot.';
+  if(['3-7','4-6'].includes(topic.id)){
+    watch=engine==='three'?'Find the window in the metal ball. Three.js uses a saved view of the room for this reflection.':
+      'In B the ball is metal. Look for the window in its surface. Rays bounce off the ball to find what it reflects.';
+  }
+  return {paths,labels,watch,note};
+}
 function show(){
   const still=compare||engine!=='', s=sets[study];
   if(!compare)$('#def').textContent=peer?comparisonClue(topic,peer):topic.row[0];
@@ -357,24 +384,10 @@ function show(){
     watch=tips[shot];note=info[a]+' '+info[b];
     $('#tabs').innerHTML='<strong>Courtyard</strong>';
   }else{
-    const available=study?(topic.id==='4-10'?['blender','cpp']:standard.includes(study)?['blender','three','cpp']:['blender']):[];
+    const available=enginesFor(topic);
     $('#tabs').innerHTML=available.length?[...available,''].map(k=>'<button data-engine="'+k+'" aria-pressed="'+(engine===k)+'">'+(k?'<i class="'+k+'"></i>':ico('orbit'))+(renderer[k]||'Illustration')+'</button>').join(''):'<strong>'+ico('orbit')+'Interactive illustration</strong>';
     if(still){
-      paths=s.slice(0,2).map(v=>engine+'-'+v);labels=s.slice(2,4);watch=s[4];note=info[engine];
-      if(engine==='three'&&(study==='gi'||study==='bounce')){
-        labels=study==='gi'?['No warm light','Warm light added']:['Less warm light','More warm light'];
-        watch='Look at the steps in B. This Three.js scene uses extra warm lights to imitate the color that bounces off the walls.';
-      }
-      if(engine==='three'&&study==='shadow'){
-        labels=['Sharp edge','Soft edge'];
-        watch='Look at the shadows crossing the floor. This Three.js scene softens their edges by mixing nearby shadow readings.';
-      }
-      if(engine==='three'&&study==='sun')labels=['Sky light','Sky and sun'];
-      if(topic.id==='4-10')watch='Both pictures use path tracing. In B, longer paths pick up more warm color from the walls. Look under the knot.';
-      if(['3-7','4-6'].includes(topic.id)){
-        watch=engine==='three'?'Find the window in the metal ball. Three.js uses a saved view of the room for this reflection.':
-          'In B the ball is metal. Look for the window in its surface. Rays bounce off the ball to find what it reflects.';
-      }
+      ({paths,labels,watch,note}=photoStudy(topic,engine));
     }else{
       $('#adjust span').textContent=topic.row[4];
       if(topic.c===16)note='The timings and amounts of work are examples. They aren’t measurements of your computer.';
@@ -415,13 +428,21 @@ $('#tabs').onclick=e=>{
   const el=e.target.closest('[data-engine]');if(!el)return;
   engine=el.dataset.engine;setMode(engine?'wipe':'pair');resetSplit();show()
 };
+const gallery=Atlas.library({groups,flat,saved,bookmark,openLive,ico,pad,studies,renderer,photoStudy,enginesFor,firstStudy,staticScene,startingValue,momentIn,navTo});
+history.scrollRestoration='manual';
 function route(){
   stop();
   peer=null;const id=location.hash.slice(1);
+  if(!id||id==='all'||/^section-\d+$/.test(id)){
+    compare=false;
+    document.body.classList.remove('open','comparing');
+    gallery.show(id);return;
+  }
+  gallery.hide();syncNav();
   compare=id==='engines';
   if(!compare)topic=flat.find(item=>item.id===id)||flat[0];
   topic=topic||flat[0];study=compare?null:studies[topic.id];
-  engine=study&&!['3-7','4-6','4-10','5-2','5-27','10-2','10-9'].includes(topic.id)?'blender':'';
+  engine=firstStudy(topic)&&study?'blender':'';
   const g=groups[topic.c];
   if(typeof lib==='number')lib=topic.c;
   document.body.classList.toggle('comparing',compare);
@@ -429,7 +450,7 @@ function route(){
   $('h1').textContent=title;document.title=title+' · Render Atlas';
   $('#def').textContent=compare?'Three programs drew the same courtyard from the same spot. Pick a scene, then compare any two pictures.':topic.row[0];
   $('#crumb').innerHTML=compare?ico('arrow-left')+'Back to lessons':'<strong>'+g.title+'</strong>'+ico('chevron-right')+'<span>'+pad(topic.i+1)+' of '+pad(g.lessons.length)+'</span>'+ico('chevron-down');
-  $('#crumb').onclick=()=>compare?navTo(topic.id):showGroup(topic.c);
+  $('#crumb').onclick=()=>compare?(gallery.fromEngines?gallery.back(topic):navTo(topic.id)):showGroup(topic.c);
   $('#foot').innerHTML=compare?'':'<button>'+ico('arrow-right')+'Next topic <strong>'+flat[(flat.indexOf(topic)+1)%flat.length].name+'</strong></button>';
   if($('#foot button'))$('#foot button').onclick=()=>move(1);
   setPlay(!matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -438,6 +459,7 @@ function route(){
 }
 function frame(now){
   requestAnimationFrame(frame);
+  if(gallery.active)return;
   const dt=(now-last)/1000;
   if($('#explore').open||!dirty&&(!animated||!playing||document.hidden||dt<.032))return;
   if(!engine&&!compare){
@@ -453,6 +475,7 @@ function frame(now){
   dirty=false;last=now;
 }
 document.addEventListener('keydown',e=>{
+  if(gallery.active)return;
   if(e.target.matches('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey||$('#how').open||$('#explore').open)return;
   if(e.key==='/'){e.preventDefault();openNav(true);query.focus();query.select()}
   if(e.key==='Escape'){if(mobile())openNav(false);studio.classList.remove('expanded')}
@@ -461,7 +484,7 @@ document.addEventListener('keydown',e=>{
   if(e.key===' '&&animated&&!e.target.closest('button,summary,a')){e.preventDefault();$('#play').click()}
   if(e.key.toLowerCase()==='f')full();
 });
-Atlas.invalidate=()=>dirty=true;
+Atlas.invalidate=()=>{dirty=true;gallery.invalidate()};
 window.addEventListener('hashchange',route);
 route();requestAnimationFrame(frame);
 })();
