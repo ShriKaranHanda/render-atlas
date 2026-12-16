@@ -272,8 +272,8 @@
     $('.return-top').hidden=!count;
     if(rewind){
       if(location.hash.startsWith('#section-'))history.replaceState(null,'','#all');
-      bar.scrollIntoView({block:'start'});
-      if(scrollY<$('#section-1').offsetTop-bar.offsetHeight-110)window.scrollTo(0,$('.atlas-index').offsetTop+$('.atlas-index').offsetHeight);
+      const index=$('.atlas-index');
+      window.scrollTo(0,index.offsetTop+index.offsetHeight);
     }
     schedule();
   }

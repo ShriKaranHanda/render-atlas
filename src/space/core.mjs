@@ -102,10 +102,16 @@ export function orbit(canvas,state,invalidate){
   let drag;
   canvas.onpointerdown=e=>{
     if(e.button!==0)return;canvas.setPointerCapture(e.pointerId);
-    drag={x:e.clientX,y:e.clientY,yaw:state.yaw,tilt:state.tilt};canvas.classList.add('grabbing');
+    drag={x:e.clientX,y:e.clientY,yaw:state.yaw,tilt:state.tilt,touch:e.pointerType==='touch'};
+    canvas.classList.add('grabbing');
   };
   canvas.onpointermove=e=>{
     if(!drag||!canvas.hasPointerCapture(e.pointerId))return;
+    if(drag.touch){
+      const dx=abs(e.clientX-drag.x),dy=abs(e.clientY-drag.y);
+      if(dx<7||dy>dx)return;
+      drag.touch=false;
+    }
     state.yaw=drag.yaw-(e.clientX-drag.x)*4/canvas.clientWidth;
     state.tilt=clamp(drag.tilt+(e.clientY-drag.y)*2.3/canvas.clientHeight,-1.45,1.45);
     invalidate();
