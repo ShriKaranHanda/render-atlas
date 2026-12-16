@@ -51,7 +51,7 @@ npm run test:web
 
 The build creates **Render Atlas.html**, a single portable file with everything embedded. To host the web edition, publish the contents of `dist/web/` at the site root. Serve `index.html` and the adjacent `assets/` directory together. Lessons use hash links, so the server needs no rewrite rules.
 
-The startup tests hold back both scripts to catch flashes of the empty lesson viewer. They check the first frames on desktop and phone layouts and open a direct lesson link. They also simulate a lost WebGL context, a device without antialiasing and a browser with WebGL disabled. Set `ATLAS_URL` to run the loading checks against a deployment.
+The startup tests delay scripts and external fonts to catch flashes of the empty lesson viewer and changes in the headline’s width. They check desktop and phone layouts and open a direct lesson link. They also simulate a lost WebGL context, a device without antialiasing and a browser with WebGL disabled. Set `ATLAS_URL` to run the loading checks against a deployment.
 
 The initial page contains a render of the sculpture’s opening pose. It stays visible until the first live frame is drawn. If you change the model, material or camera, run `node engines/first-frame.mjs` before building to refresh `assets/prism-first.webp`.
 

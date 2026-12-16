@@ -22,7 +22,7 @@ async function firstPaint(browser,width,hash=''){
   let release;
   const gate=new Promise(resolve=>{release=resolve});
   await page.route('**/*',async route=>{
-    if(/\/assets\/(app|live)\.js$/.test(new URL(route.request().url()).pathname))await gate;
+    if(/\/assets\/(?:(app|live)\.js|inter\.woff2)$/.test(new URL(route.request().url()).pathname))await gate;
     return process.env.ATLAS_URL?route.continue():serve(route);
   });
   try{
@@ -32,16 +32,18 @@ async function firstPaint(browser,width,hash=''){
     assert.equal(await page.locator('.headline').isVisible(),!hash);
     if(!hash){
       await page.locator('.prism-still img').evaluate(el=>el.decode());
-      // WebKit can defer fonts.ready until the very scripts held back here
-      // run. The heading uses this one face, so wait specifically for it.
-      await page.waitForFunction(()=>document.fonts.check('630 120px Inter'),null,{timeout:12000});
       await page.evaluate(()=>{
         window.paint={count:0,errors:[]};
         const title=document.querySelector('.headline');
         const position=title.getBoundingClientRect();
+        // A webfont swap can change the lettering without moving the block.
+        const word=document.createRange();
+        word.selectNodeContents(title.firstChild);
+        const width=word.getBoundingClientRect().width;
         function watch(){
           const current=title.getBoundingClientRect();
           if(!title.isConnected||current.y!==position.y||current.x!==position.x)paint.errors.push('title moved');
+          if(Math.abs(word.getBoundingClientRect().width-width)>.5)paint.errors.push('title font changed');
           if(document.querySelector('#sidebar').getClientRects().length||document.querySelector('main').getClientRects().length)paint.errors.push('lesson viewer visible');
           if(!document.querySelector('.prism-still')&&!document.querySelector('.sculpture canvas'))paint.errors.push('missing sculpture');
           paint.count++;
@@ -50,6 +52,7 @@ async function firstPaint(browser,width,hash=''){
         watch();
       });
       await page.waitForFunction(()=>paint.count>=4);
+      assert.ok(await page.evaluate(()=>document.fonts.check('630 60px Inter','Graphics')),'headline font available on first paint');
       if(process.env.PAINT_SCREENSHOTS)await page.screenshot({path:prefix+'-initial.png',timeout:5000});
     }
     release();
