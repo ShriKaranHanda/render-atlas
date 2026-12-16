@@ -11,6 +11,8 @@ const [video,audio]=streams;
 assert.equal(streams.length,2);
 assert.deepEqual([video.codec_name,video.width,video.height,video.pix_fmt,video.r_frame_rate,Number(video.nb_frames)],
   ['h264',1920,1080,'yuv420p','60/1',1680]);
+assert.deepEqual([video.color_range,video.color_space,video.color_transfer,video.color_primaries],
+  ['tv','bt709','bt709','bt709']);
 assert.deepEqual([audio.codec_name,+audio.sample_rate,audio.channels],['aac',48000,2]);
 for(const duration of [format.duration,video.duration,audio.duration])assert.ok(Math.abs(Number(duration)-28)<.002);
 const fingerprint=path=>createHash('sha256').update(readFileSync(path)).digest('hex');

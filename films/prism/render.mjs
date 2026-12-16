@@ -79,8 +79,14 @@ else{
   for(let i=0;i<1680;i++)if(!existsSync(out(i)))throw Error('Missing frame '+i);
   const temp=base+'/reveal-temp.mp4',file='Showcase/Render-Atlas-The-Reveal-Prism.mp4';
   mkdirSync('Showcase',{recursive:true});
+  // Do not let a JPEG's embedded display profile replace the video color tags.
+  const grade=[
+    'scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709',
+    'format=yuv420p','sidedata=mode=delete:type=ICC_PROFILE',
+    'setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709'
+  ].join(',');
   ffmpeg('-framerate','60','-i',path+'/%04d.jpg','-i','.work/film/v1.wav','-map','0:v','-map','1:a',
-    '-vf','scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p',
+    '-vf',grade,
     '-c:v','libx264','-threads','6','-preset','slow','-g','90','-crf','16','-color_primaries','bt709',
     '-color_trc','bt709','-colorspace','bt709','-c:a','aac','-b:a','256k','-t','28',
     '-metadata','title=Render Atlas · The Reveal · Prism','-metadata','artist=Karan Handa',
