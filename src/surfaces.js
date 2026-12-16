@@ -191,7 +191,7 @@ function materials(c,i,b,t,u){
 }
 
 // Analytic orthographic sphere with two soft boxes and a warm floor in its reflected environment.
-function sphere(c,i,b,u){
+function sphere(c,i,b,u,applied=false){
   const R=191, X=480, Y=263, d=2*R, img=c.createImageData(d,d), data=img.data
   const bg=x=>sin(x*18)>.18?[234,157,92]:[28,56,77]
   if(i===24)for(let j=-330;j<=330;j++){
@@ -213,13 +213,23 @@ function sphere(c,i,b,u){
     }
     if(i===2){
       base=[140+91*sin(u*tau),139+92*sin(u*tau+2.1),140+90*sin(u*tau+4.2)]
-      raw=!b
+      if(applied&&!b)base=[164,158,144]
+      raw=!b&&!applied
     }
     if([3,4,5,6,11,16,24,38,39].includes(i))base=[67,155,168]
     if(i===3||i===4||i===6||i===38||i===39)bump=(i===3&&!b)?0:i===4||i>=38?.48:u
     if(i===4&&b)detail=.6*u
     if(i===5)rough=b?sat(.54+(v-.5)*4*u):.54
-    if(i===6&&!b||i===39&&b){base=Array(3).fill(24+212*height);raw=true}
+    if(!applied&&(i===6&&!b||i===39&&b)){base=Array(3).fill(24+212*height);raw=true}
+    if(applied&&i===6){
+      base=base.map(n=>n*(.74+height*.44))
+      if(!b)bump=0
+    }
+    if(applied&&i===39&&b){
+      let exposed=sat((height-.76)*9)
+      base=base.map((n,j)=>mix(n,[219,147,73][j],exposed))
+      rough=.52-.32*exposed;metal=exposed
+    }
     if(i===11){
       // Blend three axis-aligned checkers according to the surface normal.
       const checker=(x,y)=>sin(x*l*1.6)*sin(y*l*1.6)>0?1:0
@@ -232,7 +242,8 @@ function sphere(c,i,b,u){
       if(i===13)f=sat((x+.25*y)/(b?.01+u*1.6:.01)+.5)
       if(i===14){
         f=sat(abs(x)*.6+y*.47+u*(1-abs(x))*(1-abs(y)))
-        if(!b){base=[255*f,60,240*(1-f)];raw=true}
+        if(!b&&applied)f=0
+        else if(!b){base=[255*f,60,240*(1-f)];raw=true}
       }
       if(i===15){f=b?sat((u-height)*4+.5):u;bump=.46}
       if(!raw)base=[218-179*f,154-41*f,65+98*f]
@@ -314,12 +325,12 @@ function sphere(c,i,b,u){
     data[k+3]=255*sat((1-r2)*R*.5)
   }
   const temp=canvas(d,d);temp.putImageData(img,0,0);c.drawImage(temp.canvas,X-R,Y-R)
-  if(i===14)for(let j=-1;j<2;j++)for(let h=-1;h<2;h++){
+  if(i===14&&!applied)for(let j=-1;j<2;j++)for(let h=-1;h<2;h++){
     oval(c,X+j*123,Y+h*123,8,8,'#222c35');oval(c,X+j*123,Y+h*123,5,5,h>0?amber:h<0?sky:mint)
   }
 }
 
-function relief(c,i,b,u){
+function relief(c,i,b,u,applied=false){
   const grid=i===9,N=grid?(b?14+floor(41*u):6):130
   for(let j=0;j<(grid?N:96);j++){
     let y=j/(grid?N:96)
@@ -341,12 +352,12 @@ function relief(c,i,b,u){
       }
       else if(i===10)L+=(q[1]-p[1])*.024
       const color='hsl('+(186-16*L)+' 43% '+(43+23*L)+'%)'
-      path(c,color,[...p,...q,...r,...s]);path(c,grid?'#092739':color,[...p,...q,...r,...s,...p,...r],grid?1.45:1)
+      path(c,color,[...p,...q,...r,...s]);path(c,grid&&!applied?'#092739':color,[...p,...q,...r,...s,...p,...r],grid&&!applied?1.45:1)
     }
   }
 }
 
-function panels(c,i,b,u){
+function panels(c,i,b,u,applied=false){
   let N=3+floor(u*5),w=648/N
   shadow(c,480,445,411,55)
   if(i===28){
@@ -412,7 +423,7 @@ function panels(c,i,b,u){
       let h=38+104*u
       rect(c,0,148-h/2,300,h,'#fac16e')
       for(let x=0;x<290;x+=60)path(c,'#463528',[x+5,155,x+24,136,x+47,136,x+28,155])
-      if(i===35)for(let y of [148-h/2-6,148+h/2+6])rect(c,0,y,300,3,mint)
+      if(i===35&&!applied)for(let y of [148-h/2-6,148+h/2+6])rect(c,0,y,300,3,mint)
     }
     if(j&&i!==33)rect(c,0,0,300,296,'#081b2e70')
     c.restore()
@@ -444,8 +455,8 @@ function geometry(c,i,b,t,u){
   if(i===25)drawGeometry(c,i,b,t,u)
   else cached(c,'geometry'+i+'/'+u,b,ctx=>drawGeometry(ctx,i,b,t,u))
 }
-function drawGeometry(c,i,b,t,u){
-  studio(c)
+function drawGeometry(c,i,b,t,u,applied=false){
+  if(!applied)studio(c)
   if([0,11,14,15].includes(i)){
     const N=i===0?b?u<.3?36:u<.7?16:8:36:i===11?b?36-2*floor(u*15):36:i===14?6+floor(u*10):44
     const sc=i===0?1-.57*u:1, levels=i===0||i===11?floor(N*.5)+3:28
@@ -462,12 +473,12 @@ function drawGeometry(c,i,b,t,u){
       let s='hsl('+(176+a*23)+' 40% '+(34+29*cos(a*4.9-1.21)+k*.39)+'%)'
       if(i===14&&b)s=stops(c.createLinearGradient(320,0,640,0),['#459192','#9bdecd','#518a92','#20475c','#346879'])
       path(c,s,[...P,...Q,...R,...S])
-      const wire=i===0||i===11
+      const wire=!applied&&(i===0||i===11)
       path(c,wire?'#0b243998':s,[...P,...Q,...R,...S,...P,...R],wire?.88:1.4)
     }
     let top=point(0,levels)
     oval(c,480,top[1],480-top[0],(480-top[0])*.15,'#accfcd')
-    if(i===0||i===11)txt(c,480,488,levels*N*2+' side triangles',mint)
+    if(!applied&&(i===0||i===11))txt(c,480,488,levels*N*2+' side triangles',mint)
     return
   }
   if(i===12||i===13){
@@ -624,9 +635,9 @@ function drawGeometry(c,i,b,t,u){
   }
 }
 
-function atmosphere(c,i,b,t,u){
+function atmosphere(c,i,b,t,u,applied=false){
   const night=i===13||i===14,dusk=i===9,storm=i===15&&b,wind=i===17&&b,dust=i===18&&b
-  const sx=i===12?220+520*u:645,sy=i===0?290-230*u:night?132:dusk?231:152
+  const sx=i===12?applied&&!b?645:220+520*u:645,sy=i===0?290-230*u:night?132:dusk?231:152
   const hi=night?'#071327':dusk?'#483555':dust?'#705952':storm?'#435063':'#15447c'
   const mid=night?'#152d4d':dusk?'#c86057':dust?'#d39465':storm?'#859097':'#659fcc'
   const low=night?'#587499':dusk?'#ffa75d':dust?'#ffdfa0':storm?'#c1bcae':'#f2dfca'
@@ -726,11 +737,11 @@ function atmosphere(c,i,b,t,u){
     for(let y=137;y<540;y+=n)for(let x=0;x<960;x+=n){
       let s=(x-sx)/(y+140), f=pow(sat(.53+sin(s*(dusk?33-21*u:22))*.44+.23*sin(52*s)),2)
       c.globalAlpha=f*(i===7?.47:.08+u*.63)*sat((y-137)/111)*sat((540-y)/135)
-      rect(c,x,y,n-(i===7&&b?2:0),n-(i===7&&b?2:0),dusk?'#ffc06b':'#ffe6ad')
+      rect(c,x,y,n-(i===7&&b&&!applied?2:0),n-(i===7&&b&&!applied?2:0),dusk?'#ffc06b':'#ffe6ad')
     }
     c.restore()
   }
-  if(i===12&&b){
+  if(!applied&&i===12&&b){
     for(let j=-3;j<=3;j++){
       let p=[]
       for(let h=0;h<=60;h++)p.push(480+j*165*sin(PI*h/110),74+h*4)
@@ -823,7 +834,7 @@ function ocean(c,i,b,t,u){
   }
   buf.putImageData(img,0,0);c.drawImage(buf.canvas,0,196,960,344)
 }
-function water(c,i,b,t,u){
+function water(c,i,b,t,u,applied=false){
   const deep='#072837',teal='#238d9e',ice='#baeee7',foam='#faffea'
   if(i===0||i===1||i===5){
     rect(c,0,0,960,540,grad(c,0,246,'#376083','#84bacc','#ffcfa3'))
@@ -836,7 +847,7 @@ function water(c,i,b,t,u){
         let f=a*(.041-z*.026)+j*.56-PI*t,q=sin(f)
         const x=a+(b?u*amp*.92*cos(f):0),Y=y-amp*q
         pts.push(x,Y)
-        if(j===37&&a%40===0)crests.push(x,Y)
+        if(!applied&&j===37&&a%40===0)crests.push(x,Y)
       }
       path(c,grad(c,y-amp,y*.1+amp*1.5,ice,teal,'#125574',deep),[...pts,1040,560,-70,560])
       path(c,'#ebfeff6a',pts,1.3)
@@ -933,7 +944,7 @@ function water(c,i,b,t,u){
       let theta=tangent(X,Y,a)
       oval(c,x,y,8,1.4,'#96e4d894',theta)
     }
-    for(let j=0;j<5;j++)for(let k=0;k<8;k++){
+    if(!applied)for(let j=0;j<5;j++)for(let k=0;k<8;k++){
       let x=k*120+52,y=j*102+60,a=b?u*5*exp(-((x-480)**2+(y-270)**2)/51000):0
       const X=(x-480)*cos(a)+(y-270)*sin(a),Y=(y-270)*cos(a)-(x-480)*sin(a)
       c.save();c.translate(x,y);c.rotate(tangent(X,Y,a));path(c,white,[-19,0,17,0,8,-7,17,0,8,7],2);c.restore()
@@ -967,8 +978,8 @@ function leaf(c,x,y,w,h,a,back,lum){
   path(c,back?'#395c2d':'#b4d97f',[0,0,0,-200],4)
   c.restore()
 }
-function leaves(c,b,u,i){
-  studio(c)
+function leaves(c,b,u,i,applied=false){
+  if(!applied)studio(c)
   if(b)oval(c,575,194,355,355,glow(c,575,194,355,'#ffe392af','#eecd7100'))
   if(i===23){
     leaf(c,384,427,179,349,-.36,false,u)
@@ -985,20 +996,20 @@ function foliage(c,i,b,t,u){
   if(i>=5||i===3)cached(c,'foliage'+i+'/'+u,b,ctx=>drawFoliage(ctx,i,b,t,u))
   else drawFoliage(c,i,b,t,u)
 }
-function drawFoliage(c,i,b,t,u){
+function drawFoliage(c,i,b,t,u,applied=false){
   if(i===6||i===7){leaves(c,b,u,i);return}
   if(i<3){
-    studio(c)
+    if(!applied)studio(c)
     let x=480,y=453,ang=0
     shadow(c,x,y,228,29)
-    const wind=b?u*(.42*sin(3.142*t)+.21*cos(5.236*t)):0
+    const wind=(b||applied&&i===2)?u*(.42*sin(3.142*t)+.21*cos(5.236*t)):0
     for(let j=0;j<7;j++){
       ang=wind*(.5+.26*j)+.16*cos(j)
       let X=x+48*sin(ang),Y=y-48*cos(ang)
       path(c,'#91a960',[x,y,X,Y],10-j)
       let branch=(j%2?1:-1)*1.12+ang+(i===2&&b?u*.44*sin(4*t+j):0)
       leaf(c,X,Y,65,100+j*4,branch,false,1)
-      if(i!==0){
+      if(i!==0&&!applied){
         oval(c,x,y,9,9,'#0c2333');oval(c,x,y,6,6,i===2?amber:mint)
         if(i===2)path(c,amber,[X,Y,X+59*sin(branch),Y-59*cos(branch)],2)
       }
@@ -1035,7 +1046,7 @@ function drawFoliage(c,i,b,t,u){
     }
     return
   }
-  if(i===3&&!b){
+  if(!applied&&i===3&&!b){
     shadow(c,480,460,175,32)
     path(c,'#9ed368',[446,457,451,274,551,93,484,282,488,457])
     return
@@ -1047,7 +1058,7 @@ function drawFoliage(c,i,b,t,u){
       if(i===4&&row===27){
         shadow(c,pos,y,112,26);oval(c,pos,y-43,54,54,glow(c,pos-19,y-74,90,'#fdbb8a','#bc6d47','#553731'))
       }
-      for(let j=0;j<(i===3?14+132*u:i===12?95*u:82);j++){
+      for(let j=0;j<(i===3?applied&&!b?8:14+132*u:i===12?95*u:82);j++){
         let x=hash(row*352+j)*960,h=13+hash(49*j+row)*(.89*row+23),d=x-pos
         let f=i===4&&b?sat(1-hypot(d,y-438)/(55+154*u)):0
         let X=x+8+f*(d>0?1:-1)*68,Y=y-h*(1-f)
@@ -1093,8 +1104,15 @@ function drawFoliage(c,i,b,t,u){
     let y=245+j*68+(hash(k+seed+j*58)-.5)*53*rand
     let h=(83+j*32)*(1+(hash(k+seed+j*15)-.5)*rand)*(i===5?1.45-u*.88:1)
     if(i===11&&b&&y<459-224*u){oval(c,x,y,35,22,'#839c4d');continue}
-    if(i===5&&b&&u>.17){c.strokeStyle=mint;c.lineWidth=1;c.strokeRect(x-h*.32,y-h,h*.64,h)}
-    shadow(c,x,y,72,14);pine(c,x,y,h)
+    if(!applied&&i===5&&b&&u>.17){c.strokeStyle=mint;c.lineWidth=1;c.strokeRect(x-h*.32,y-h,h*.64,h)}
+    shadow(c,x,y,72,14)
+    if(applied&&i===5&&b&&u>.17){
+      const card=canvas(23,34)
+      pine(card,11,34,34)
+      c.drawImage(card.canvas,x-11*h/34,y-h,23*h/34,h)
+    }else pine(c,x,y,h)
   }
 }
+// The practical scenes use the same shading and motion but omit technical overlays.
+Atlas.surfaceTools={sphere,relief,panels,drawGeometry,atmosphere,water,leaves,drawFoliage,pine,house,leaf,canvas,glow,grad,rect,oval,path,shadow,stops,hash,sat,rock,noise,mix}
 })();

@@ -148,7 +148,7 @@
     ['Secondary motion is a delayed response to a larger movement.','The antenna trails each sway and keeps swinging after the body changes direction.','Fixed antenna','Flexible antenna','Sway'],
     ['Retargeting transfers motion between skeletons with different proportions.','The smaller rig copies the larger walker’s joint angles while keeping its own limb lengths.','Original rig','Transfer motion','Stride']
   ]
-  function flag(t,u,on){
+  function flag(t,u,on,finished=false){
     rect(206,81,10,386,lin(206,0,216,0,'#536877',ice,'#5a6a7e'),3);sphere(211,79,10,gold)
     function p(j,k){
       const x=j/50,y=k/16,a=x*10+y*2-t*tau
@@ -158,8 +158,8 @@
       let shade=on?55+27*cos(j*.2+k*.125-t*tau):64
       const color=Math.abs(k-7.5)+abs((j-24.5)*.7)<5.2||k===1||k===14?'hsl(32,90%,'+min(shade+15,92)+'%)':'hsl(165,49%,'+shade+'%)'
       line([p(j,k),p(j+1,k),p(j+1,k+1),p(j,k+1)],color,.9,color)
-      if(j%4===0)line([p(j,k),p(j,k+1)],'#13243242',1)
-      if(k%2===0)line([p(j,k),p(j+1,k)],'#13243242',1)
+      if(!finished&&j%4===0)line([p(j,k),p(j,k+1)],'#13243242',1)
+      if(!finished&&k%2===0)line([p(j,k),p(j+1,k)],'#13243242',1)
     }
   }
   function hair(i,on,t,u){
@@ -176,7 +176,7 @@
       }
     }
   }
-  function face(i,on,t,u){
+  function face(i,on,t,u,finished=false){
     const eye=i===20, skin=i===21, a=t*PI
     if(eye){
       oval(480,279,237,'#492f33',137)
@@ -214,15 +214,16 @@
     }
     curve([470,299],[447,332],[491,322],'#9a483e',5)
     curve([410,366-smile*27],[480,370+57*smile],[550,366-smile*27],'#692d32',12)
-    if(i===19){
+    if(i===19&&!finished){
       for(let j=0;j<=10;j++){
         const k=j/10
         oval(410+140*k,366-smile*27+2*k*(1-k)*(4+84*smile),5,mint,5,ink,2)
       }
     }
   }
-  function characters(ctx,i,on,t,u){
-    start(ctx, i>14&&i<22?550:402)
+  function characters(ctx,i,on,t,u,backdrop){
+    if(backdrop)backdrop()
+    else start(ctx, i>14&&i<22?550:402)
     if(i===15)return flag(t,u,on)
     if(i===16||i===17)return hair(i,on,t,u)
     if(i>=18&&i<=21)return face(i,on,t,u)
@@ -352,8 +353,9 @@
     }
     glow(x,y,r*.67,'#ffe396a8')
   }
-  function physics(ctx,i,on,t,u){
-    start(ctx,401,i===6?'#462533':'#28465a')
+  function physics(ctx,i,on,t,u,backdrop){
+    if(backdrop)backdrop()
+    else start(ctx,401,i===6?'#462533':'#28465a')
     const q=t%2/2,f=t%3,a=t*PI
     if(i<3){
       const count=i===1?(on?1600:80):i===2?26:on?184:0
@@ -512,7 +514,7 @@
     ['Anticipation prepares the viewer for an action by signaling it just before it starts.','The ball leans back and compresses before it springs across the gap.','Instant dash','Wind up','Wind-up depth'],
     ['Follow-through lets attached parts keep moving after the main object stops.','The ribbon swings forward and settles after the ball brakes.','Rigid ribbon','Overrun','Flexibility']
   ]
-  function game(ctx,i,on,t,u){
+  function game(ctx,i,on,t,u,backdrop){
     g=ctx;g.save()
     rect(0,0,960,540,'#0e1521')
     const p=t%3,d=p-1.2,k=u*.8+.2,hit=i===0||i===1||i===7
@@ -554,17 +556,20 @@
         y-=147*sin(PI*clamp(d/.64))
       }
     }
-    start(ctx,455,'#263c57')
+    if(backdrop)backdrop(cam)
+    else start(ctx,455,'#263c57')
     g.translate(cam,0)
-    for(let l=-4;l<=11;l++){
+    if(!backdrop)for(let l=-4;l<=11;l++){
       const z=l*142,top=100+rand(l)*230
       rect(z,top,113,410-top,'#2b425a',8)
       for(let n=top+13;n<380;n+=27){
         rect(z+12,n,16,10,'#456882',3);rect(z+39,n,16,10,'#203953',3)
       }
     }
-    if(i===4){pad(-60,398,507);pad(656,398,420)}
-    else pad(-710,398,2400)
+    if(!backdrop){
+      if(i===4){pad(-60,398,507);pad(656,398,420)}
+      else pad(-710,398,2400)
+    }
     if(hit&&!passed){
       glow(536,361,78,'#f8c37291')
       line([[536,333],[556,357],[536,384],[516,357]],ice,2,gold)
@@ -575,7 +580,7 @@
       glow(536,355,120*(1-d),'#ffdb9399')
       note('+100',536,298-98*d,gold,33)
     }
-    if(i===8||i===10){
+    if(!backdrop&&(i===8||i===10)){
       rect(267,94,426,148,'#0a1220cb',15,'#587487')
       const pts=[]
       for(let j=0;j<=360;j++){
@@ -607,7 +612,7 @@
       note((i===6?'Dash':'Jump')+(down?' pressed':''),480,474,down?ink:ice,19)
     }
     g.restore()
-    if(i===2||i===3)line([[467,276],[480,291],[493,276]],gold,4)
+    if(!backdrop&&(i===2||i===3))line([[467,276],[480,291],[493,276]],gold,4)
   }
   Atlas.add(13,feel,game)
 
@@ -723,6 +728,11 @@
     }
   }
   Atlas.add(14,sound,audioDiagram)
+  // The applied scenes use the same character art and motion timing as the close-ups.
+  Atlas.motionArt={
+    bind(ctx){g=ctx;g.lineCap=g.lineJoin='round'},
+    robot,shadow,face,hair,flag,characters,physics,game,sparks,puff,sphere
+  }
   // Synthesize short, local examples only after an explicit playback request.
   let audio
   window.playExample=(i,on,u)=>{
